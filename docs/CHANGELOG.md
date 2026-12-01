@@ -3,6 +3,12 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.29.0 — 1 Desember 2026
+
+- **Pengajuan absen terlambat.** Peserta yang datang setelah absen harian ditutup, atau lupa absen, kini bisa mengajukan **absen terlambat** dari halaman Absen. Caranya memakai swafoto, lokasi, dan alasan. Pengajuan bisa untuk hari ini (setelah jam tutup) dan untuk hari absen s.d. **2 hari sebelumnya**, satu pengajuan per tanggal.
+- Wajah atau lokasi yang tidak cocok tetap boleh diajukan, tetapi diberi **tanda peringatan** untuk peninjau.
+- Pengajar kelas dan admin program mendapat notifikasi, lalu meninjau di **Pendampingan → Absen Harian**. **Setujui** = absen tercatat **Terlambat** (poin terlambat berlaku, swafoto pengajuan jadi bukti). **Tolak** wajib beralasan. Peserta mendapat notifikasi hasilnya dan melihat riwayat pengajuannya.
+
 ## 1.28.2 — 27 November 2026
 
 - **Perbaikan:** foto akhir sesi gagal terunggah saat sinyal lemah, sehingga sesi tetap *berlangsung*. Server memutus unggahan yang terlalu lambat. Foto dokumentasi kelas (kamera maupun galeri) kini **diperkecil di HP sebelum diunggah** (maks. 1600 px, ±150–300 KB). Unggahan menampilkan **persentase**, dan bila gagal ada tombol **Coba unggah lagi** tanpa perlu memotret ulang.

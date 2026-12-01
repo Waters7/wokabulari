@@ -352,3 +352,7 @@ Acuan: DOCKER.md bagian C–D
 ### Tambahan — 24 Nov 2026 (v1.28.0)
 - [x] Tanda terima konsumsi + tanda tangan (PDF berkop per jadwal, ZIP per minggu untuk rentang > 7 hari) dan alasan peserta tidak menerima konsumsi.
 - Test: 391 lulus. Dicek di 360px: tombol Tanda terima + TTD dan lembar Tidak menerima; PDF dicek dari data demo (1 hari = 3 jadwal, 6 halaman; 7 hari = 42 halaman, sekitar 4 detik).
+
+### Tambahan — 1 Des 2026 (v1.29.0)
+- [x] Pengajuan absen terlambat (swafoto + lokasi + alasan, s.d. 2 hari) dengan persetujuan pengajar kelas/admin program.
+- Test: 401 lulus. Dicek di 360px: halaman Absen peserta (kartu Absen terlambat) dan Pendampingan → Absen Harian (daftar pengajuan).

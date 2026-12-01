@@ -3,6 +3,13 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.30.0 — 1 Desember 2026
+
+- **Nama pengajar di setiap sesi.** Kartu di halaman *Sesi belajar*, judul halaman sesi, dan daftar *Sesi hari ini* peserta kini menampilkan nama pengajar sesuai jadwal. Sesi tanpa pengajar ditandai **Pengajar belum ditentukan**, dan sesi milik sendiri bertanda **Anda**.
+- **Pengajar hanya melihat sesinya.** Pengajar tim hanya melihat dan membuka sesi yang dijadwalkan atas namanya. **Pengajar utama kelas**, admin, dan pimpinan tetap melihat semua sesi kelas, dengan saringan *Semua pengajar*, *Sesi saya*, atau per pengajar.
+- **Tetapkan pengajar sesi.** Admin dan pengajar utama bisa memilih pengajar saat menjadwalkan atau mengubah sesi, misalnya sesi Produktivitas yang pengajarnya menyusul. Pengajar tim selalu menjadwalkan sesi atas namanya sendiri.
+- Pilihan sesi saat membuat tugas, quiz, dan menyalin materi juga hanya memuat sesi yang boleh dilihat pengajar.
+
 ## 1.29.0 — 1 Desember 2026
 
 - **Pengajuan absen terlambat.** Peserta yang datang setelah absen harian ditutup, atau lupa absen, kini bisa mengajukan **absen terlambat** dari halaman Absen. Caranya memakai swafoto, lokasi, dan alasan. Pengajuan bisa untuk hari ini (setelah jam tutup) dan untuk hari absen s.d. **2 hari sebelumnya**, satu pengajuan per tanggal.

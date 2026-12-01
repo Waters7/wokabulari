@@ -1,10 +1,12 @@
 <?php
 
 use App\Actions\Attendance\RecordDailyAttendance;
+use App\Actions\Attendance\SubmitLateAttendance;
 use App\Enums\AttendanceStatus;
 use App\Enums\PointEvent;
 use App\Http\Requests\DailyAttendanceRequest;
 use App\Models\DailyAttendance;
+use App\Models\LateAttendanceRequest;
 use App\Services\Gamification\PointService;
 use App\Support\AttendanceSchedule;
 use Flux\Flux;
@@ -17,6 +19,15 @@ new #[Title('Absen harian')] class extends Component {
     public ?string $error = null;
 
     public int $attempt = 0;
+
+    /** Formulir absen terlambat: tanggal terpilih (Y-m-d), alasan, dan galat terakhir. */
+    public string $lateDate = '';
+
+    public string $lateReason = '';
+
+    public ?string $lateError = null;
+
+    public int $lateAttempt = 0;
 
     #[Computed]
     public function today(): ?DailyAttendance
@@ -62,7 +73,51 @@ new #[Title('Absen harian')] class extends Component {
         }
     }
 
-    public function with(): array
+    /** Buka formulir absen terlambat untuk satu tanggal yang masih bisa diajukan. */
+    public function chooseLate(string $date, SubmitLateAttendance $late): void
+    {
+        $this->authorize('create', LateAttendanceRequest::class);
+        $allowed = collect($late->eligibleDates(auth()->user()))->map->toDateString();
+        $this->lateDate = $allowed->contains($date) ? $date : '';
+        $this->lateError = null;
+    }
+
+    public function cancelLate(): void
+    {
+        $this->reset('lateDate', 'lateReason', 'lateError');
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    public function submitLate(array $payload, SubmitLateAttendance $late): void
+    {
+        $this->authorize('create', LateAttendanceRequest::class);
+        $this->lateError = null;
+
+        $validator = Validator::make($payload, DailyAttendanceRequest::rulesFor());
+        if ($validator->fails()) {
+            $this->lateError = 'Data swafoto tidak lengkap. Ulangi pengambilan wajah.';
+            $this->lateAttempt++;
+
+            return;
+        }
+
+        try {
+            $late->handle(auth()->user(), $this->lateDate, $this->lateReason, $validator->validated());
+        } catch (\InvalidArgumentException $e) {
+            $this->lateError = $e->getMessage();
+            $this->lateAttempt++;
+
+            return;
+        }
+
+        $this->reset('lateDate', 'lateReason');
+        $this->lateAttempt++;
+        Flux::toast(variant: 'success', text: 'Pengajuan absen terlambat terkirim. Tunggu persetujuan pengajar.');
+    }
+
+    public function with(SubmitLateAttendance $late): array
     {
         $user = auth()->user();
         $classroom = $user->activeClassroom();
@@ -70,6 +125,8 @@ new #[Title('Absen harian')] class extends Component {
         $now = now();
 
         return [
+            'lateDates' => $late->eligibleDates($user),
+            'lateRequests' => LateAttendanceRequest::query()->where('user_id', $user->id)->with('reviewer:id,name')->latest('date')->limit(5)->get(),
             'classroom' => $classroom,
             'needsFace' => config('wokabulari.face_verification_enabled') && ! $user->profile?->hasFaceReference(),
             'schedule' => $schedule,
@@ -91,7 +148,9 @@ new #[Title('Absen harian')] class extends Component {
 
     @php($today = $this->today)
 
-    @if ($today && $today->isAttended())
+    @if ($lateDate)
+        {{-- Formulir absen terlambat menggantikan tampilan absen biasa agar hanya satu kamera aktif. --}}
+    @elseif ($today && $today->isAttended())
         <x-card class="text-center">
             <div class="mx-auto mb-3 flex size-16 animate-pop-in items-center justify-center rounded-full bg-woka-50 text-woka dark:bg-hutan-800">
                 <flux:icon.check-badge class="size-10" />
@@ -127,8 +186,8 @@ new #[Title('Absen harian')] class extends Component {
         <x-empty-state icon="clock" title="Absen belum dibuka"
                        :description="'Absen harian dibuka pukul '.jam($schedule->opensAt).' WITA ('.$schedule->hoursLabel().').'" />
     @elseif ($window === 'closed')
-        <x-empty-state icon="lock-closed" title="Absen hari ini sudah ditutup"
-                       :description="'Ditutup pukul '.jam($schedule->closesAt).' WITA. Hubungi pengajar bila ada kendala.'" />
+        <flux:callout icon="lock-closed" color="amber" heading="Absen hari ini sudah ditutup" data-test="closed-notice"
+                      :text="'Ditutup pukul '.jam($schedule->closesAt).' WITA. Terlambat datang? Ajukan absen terlambat di bawah beserta alasannya; pengajar akan meninjau.'" />
     @elseif ($needsFace)
         <flux:callout icon="face-smile" color="amber" heading="Daftarkan wajah dulu" text="Sebelum absen pertama, daftarkan wajah referensi (sekali saja)." />
         <flux:button class="mt-3 w-full" variant="primary" icon="face-smile" :href="route('face.enroll')" wire:navigate>Daftarkan wajah</flux:button>
@@ -161,5 +220,62 @@ new #[Title('Absen harian')] class extends Component {
         <p class="mt-4 text-center text-xs text-hutan/60 dark:text-santan/60">
             Pastikan GPS aktif dan ngana berada di area kelas. Selfie disimpan privat dan hanya dilihat petugas.
         </p>
+    @endif
+
+    {{-- Absen terlambat: setelah absen ditutup atau lupa absen (s.d. 2 hari), dengan swafoto + lokasi + alasan. --}}
+    @if ($classroom && ($lateDate || $lateDates || $lateRequests->isNotEmpty()))
+        <x-card class="mt-4" data-test="late-request">
+            <div class="mb-2 flex items-center gap-2">
+                <flux:icon.clock class="size-5 text-kunyit" />
+                <p class="font-display text-lg font-bold">Absen terlambat</p>
+            </div>
+
+            @if ($lateDate)
+                <p class="text-sm">Pengajuan untuk <strong>{{ tanggal($lateDate, 'l, j F Y') }}</strong>. Tulis alasan, lalu ambil swafoto di lokasi ngana sekarang. Pengajar kelas atau admin program akan meninjau; bila disetujui, absen tercatat <strong>Terlambat</strong>.</p>
+                @if ($needsFace)
+                    <flux:callout icon="face-smile" color="amber" class="mt-3" heading="Daftarkan wajah dulu" text="Pengajuan absen terlambat juga memakai swafoto yang dicocokkan dengan wajah referensi." />
+                    <flux:button class="mt-3 w-full" variant="primary" icon="face-smile" :href="route('face.enroll')" wire:navigate>Daftarkan wajah</flux:button>
+                @else
+                    <div class="mt-4">
+                        <flux:textarea wire:model="lateReason" label="Alasan terlambat" rows="3" data-test="late-reason"
+                                       placeholder="Contoh: ban motor bocor di jalan, tiba di kampus pukul 10.15" />
+                    </div>
+                    @if ($lateError)
+                        <flux:callout icon="exclamation-triangle" color="red" class="mt-3" :text="$lateError" />
+                    @endif
+                    <div class="mt-3">
+                        <x-face-camera mode="verify" action="submitLate" :needs-location="true" start-label="Ambil swafoto & kirim" wire:key="late-{{ $lateAttempt }}" />
+                    </div>
+                @endif
+                <flux:button variant="ghost" class="mt-2 w-full" wire:click="cancelLate">Batal</flux:button>
+            @elseif ($lateDates)
+                <p class="text-sm text-hutan/70 dark:text-santan/70">Datang setelah absen ditutup atau lupa absen? Ajukan dengan swafoto, lokasi, dan alasan, paling lambat {{ \App\Models\LateAttendanceRequest::MAX_DAYS_BACK }} hari setelahnya.</p>
+                <div class="mt-3 grid gap-2">
+                    @foreach ($lateDates as $date)
+                        <flux:button icon="pencil-square" wire:click="chooseLate('{{ $date->toDateString() }}')" wire:key="ld-{{ $date->toDateString() }}">
+                            Ajukan untuk {{ tanggal($date, 'l, j M') }}{{ $date->isToday() ? ' (hari ini)' : '' }}
+                        </flux:button>
+                    @endforeach
+                </div>
+            @endif
+
+            @if ($lateRequests->isNotEmpty() && ! $lateDate)
+                <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-hutan/50 dark:text-santan/50">Pengajuan saya</p>
+                <ul class="mt-1 divide-y divide-zinc-100 dark:divide-hutan-800">
+                    @foreach ($lateRequests as $request)
+                        <li class="py-2 text-sm" wire:key="lr-{{ $request->id }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-semibold">{{ tanggal($request->date, 'l, j M') }}</span>
+                                <flux:badge size="sm" :color="$request->status->color()">{{ $request->status->label() }}</flux:badge>
+                            </div>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ \Illuminate\Support\Str::limit($request->reason, 90) }}</p>
+                            @if ($request->review_note)
+                                <p class="mt-0.5 text-xs">Catatan {{ $request->reviewer?->name ?? 'pengajar' }}: {{ $request->review_note }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </x-card>
     @endif
 </div>

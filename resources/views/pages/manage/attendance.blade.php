@@ -1,10 +1,12 @@
 <?php
 
 use App\Actions\Attendance\ApproveDailyAttendance;
+use App\Actions\Attendance\ReviewLateAttendance;
 use App\Enums\AttendanceStatus;
 use App\Http\Requests\DailyAttendanceRequest;
 use App\Models\Classroom;
 use App\Models\DailyAttendance;
+use App\Models\LateAttendanceRequest;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Support\Facades\Validator;
@@ -34,6 +36,46 @@ new #[Title('Absen harian peserta')] class extends Component {
     public bool $showMark = false;
 
     public bool $showDetail = false;
+
+    /** Tinjauan pengajuan absen terlambat. */
+    public ?int $reviewId = null;
+
+    public bool $reviewApprove = true;
+
+    public string $reviewNote = '';
+
+    public bool $showReview = false;
+
+    public function openReview(int $id, bool $approve): void
+    {
+        $request = LateAttendanceRequest::query()->with('user')->findOrFail($id);
+        $this->authorize('review', $request);
+        $this->resetErrorBag();
+        $this->reviewId = $id;
+        $this->reviewApprove = $approve;
+        $this->reviewNote = '';
+        $this->showReview = true;
+    }
+
+    public function review(ReviewLateAttendance $review): void
+    {
+        $request = LateAttendanceRequest::query()->with('user')->findOrFail($this->reviewId);
+        $this->authorize('review', $request);
+        $this->resetErrorBag();
+
+        try {
+            $review->handle($request, auth()->user(), $this->reviewApprove, $this->reviewNote);
+        } catch (\InvalidArgumentException $e) {
+            $this->addError('reviewNote', $e->getMessage());
+
+            return;
+        }
+
+        $this->showReview = false;
+        Flux::toast(variant: 'success', text: $this->reviewApprove
+            ? "Disetujui. Absen {$request->user->name} tercatat Terlambat."
+            : "Pengajuan {$request->user->name} ditolak.");
+    }
 
     public function mount(): void
     {
@@ -102,7 +144,15 @@ new #[Title('Absen harian peserta')] class extends Component {
                 default => true,
             });
 
+        // Pengajuan absen terlambat yang menunggu, dari peserta semua kelas yang dikelola pengguna.
+        $managedParticipants = \Illuminate\Support\Facades\DB::table('classroom_user')->whereIn('classroom_id', $classrooms->pluck('id'))->pluck('user_id');
+        $lateRequests = LateAttendanceRequest::query()->pending()->whereIn('user_id', $managedParticipants)
+            ->with('user:id,name')->orderBy('date')->orderBy('created_at')->get()
+            ->filter(fn (LateAttendanceRequest $request) => auth()->user()->can('review', $request));
+
         return [
+            'lateRequests' => $lateRequests,
+            'reviewing' => $this->reviewId ? LateAttendanceRequest::with('user:id,name')->find($this->reviewId) : null,
             'classrooms' => $classrooms,
             'rows' => $rows,
             'summary' => [
@@ -134,6 +184,44 @@ new #[Title('Absen harian peserta')] class extends Component {
             <flux:select.option value="late">Terlambat</flux:select.option>
         </flux:select>
     </div>
+
+    @if ($lateRequests->isNotEmpty())
+        <x-card class="mb-4" data-test="late-requests">
+            <div class="mb-3 flex items-center gap-2">
+                <flux:icon.clock class="size-5 text-kunyit" />
+                <p class="font-display text-lg font-bold">Pengajuan absen terlambat</p>
+                <flux:badge size="sm" color="amber">{{ $lateRequests->count() }} menunggu</flux:badge>
+            </div>
+            <ul class="space-y-3">
+                @foreach ($lateRequests as $request)
+                    <li class="flex gap-3 rounded-xl bg-zinc-50 p-3 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800" wire:key="lr-{{ $request->id }}">
+                        @if ($url = $request->selfieUrl())
+                            <a href="{{ $url }}" target="_blank" rel="noopener" class="shrink-0">
+                                <img src="{{ $url }}" alt="Swafoto {{ $request->user->name }}" class="size-16 rounded-lg object-cover" loading="lazy">
+                            </a>
+                        @endif
+                        <div class="min-w-0 flex-1 text-sm">
+                            <p class="font-semibold">{{ $request->user->name }}</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">
+                                Absen {{ tanggal($request->date, 'l, j M') }} · diajukan {{ tanggal($request->created_at, 'j M') }} {{ jam($request->created_at) }}
+                                {{ $request->distance_m !== null ? '· '.angka($request->distance_m).' m dari kelas' : '' }}
+                            </p>
+                            <p class="mt-1 break-words">{{ $request->reason }}</p>
+                            @foreach ($request->warnings ?? [] as $warning)
+                                <p class="mt-1 flex items-start gap-1 text-xs font-semibold text-rica" data-test="late-warning-flag">
+                                    <flux:icon.exclamation-triangle variant="micro" class="mt-0.5 shrink-0" /> {{ $warning }}
+                                </p>
+                            @endforeach
+                            <div class="mt-2 flex flex-wrap gap-2">
+                                <flux:button size="sm" variant="primary" icon="check" wire:click="openReview({{ $request->id }}, true)">Setujui</flux:button>
+                                <flux:button size="sm" variant="danger" icon="x-mark" wire:click="openReview({{ $request->id }}, false)">Tolak</flux:button>
+                            </div>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </x-card>
+    @endif
 
     <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <x-stat label="Peserta" :value="$summary['total']" icon="user-group" />
@@ -199,6 +287,25 @@ new #[Title('Absen harian peserta')] class extends Component {
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">Simpan</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    <flux:modal wire:model.self="showReview" class="w-full max-w-md">
+        <form wire:submit="review" class="space-y-4">
+            <flux:heading size="lg">{{ $reviewApprove ? 'Setujui absen terlambat' : 'Tolak absen terlambat' }}</flux:heading>
+            @if ($reviewing)
+                <flux:text>
+                    {{ $reviewing->user->name }} · {{ tanggal_panjang($reviewing->date) }}.
+                    {{ $reviewApprove ? 'Absen tanggal itu akan tercatat Terlambat (poin terlambat berlaku).' : 'Absen tanggal itu tidak diubah (tetap Alpa bila belum absen).' }}
+                </flux:text>
+            @endif
+            <flux:textarea wire:model="reviewNote" :label="$reviewApprove ? 'Catatan (opsional)' : 'Alasan penolakan'" rows="2"
+                           :placeholder="$reviewApprove ? 'Contoh: sudah dicek, hadir di kelas sejak 10.15' : 'Contoh: alasan tidak dapat diterima'" />
+            <flux:error name="reviewNote" />
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                <flux:button type="submit" :variant="$reviewApprove ? 'primary' : 'danger'">{{ $reviewApprove ? 'Setujui' : 'Tolak' }}</flux:button>
             </div>
         </form>
     </flux:modal>

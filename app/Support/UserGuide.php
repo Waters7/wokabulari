@@ -73,6 +73,7 @@ class UserGuide
                         'Pertama kali, daftarkan wajah dengan mengikuti petunjuk di layar.',
                         'Pastikan berada di area kampus, lalu ambil foto dan kirim. Absen hanya bisa pada hari & jam yang ditentukan angkatan.',
                         'Absen sebelum batas tepat waktu mendapat poin. Lewat batas itu absen tetap bisa, tetapi tercatat Terlambat dan poin berkurang. Bila ditolak, hubungi pengajar/pendamping.',
+                        'Absen sudah ditutup atau lupa absen? Di halaman Absen tekan Ajukan untuk (tanggal), tulis alasan, lalu ambil swafoto di lokasi. Bisa untuk hari ini setelah absen ditutup dan s.d. 2 hari setelahnya. Bila disetujui pengajar, absen tercatat Terlambat.',
                     ]],
                     ['title' => 'Kelas: kode sesi, materi, tugas, quiz', 'steps' => [
                         'Saat sesi berlangsung, buka Input Kode Sesi lalu ketik 6 karakter dari pengajar atau pindai QR di layar.',
@@ -132,7 +133,7 @@ class UserGuide
                         'Tampilkan kode kehadiran (mode proyektor) agar peserta memasukkannya di HP; kode berganti otomatis.',
                         'Tandai manual peserta yang hadir tanpa HP, izin, atau sakit, lalu Akhiri sesi.',
                         'Kehadiran mengajar Anda tercatat otomatis bila Anda membuat kode sesi dan ada peserta yang masuk. Rekap sesi & jam mengajar ada di Mengajar → Laporan Mengajar (bisa diunduh Excel).',
-                        'Absen harian peserta yang perlu ditinjau ada di Pendampingan → Absen Harian.',
+                        'Absen harian peserta yang perlu ditinjau ada di Pendampingan → Absen Harian, termasuk Pengajuan absen terlambat (swafoto, alasan, dan tanda peringatan bila wajah/lokasi tidak cocok): Setujui = tercatat Terlambat, Tolak wajib beralasan.',
                     ]],
                     ['title' => 'Penilaian sesi dan periodik', 'steps' => [
                         'Di halaman sesi, tambahkan komponen penilaian (aspek, bobot, skor maksimal) atau pakai templat, lalu input skor peserta.',

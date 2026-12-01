@@ -6,13 +6,13 @@ use App\Enums\AttendanceStatus;
 use App\Events\DailyAttendanceRecorded;
 use App\Models\DailyAttendance;
 use App\Models\User;
+use App\Services\AttendanceVerifier;
 use App\Services\FaceMatcher;
 use App\Services\ImageService;
 use App\Support\AttendanceSchedule;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use Throwable;
 
 /**
  * Absen harian peserta: verifikasi wajah + geofence di server (SPEC 3.2).
@@ -24,6 +24,7 @@ class RecordDailyAttendance
     public function __construct(
         protected FaceMatcher $faces,
         protected ImageService $images,
+        protected AttendanceVerifier $verifier,
     ) {}
 
     /**
@@ -70,54 +71,10 @@ class RecordDailyAttendance
             throw new InvalidArgumentException('Daftarkan wajah referensi dulu di menu Profil → Wajah referensi.');
         }
 
-        $latitude = isset($payload['latitude']) ? (float) $payload['latitude'] : null;
-        $longitude = isset($payload['longitude']) ? (float) $payload['longitude'] : null;
-        $accuracy = isset($payload['accuracy']) ? (float) $payload['accuracy'] : null;
-
-        $rejection = null;
-        $distance = null;
-        $faceDistance = null;
-
-        // 1. Lokasi
-        if (config('wokabulari.geofence_enabled')) {
-            $location = $classroom->location;
-
-            if (! $location) {
-                throw new InvalidArgumentException('Lokasi kelas belum diatur. Hubungi admin program.');
-            }
-
-            if ($latitude === null || $longitude === null) {
-                $rejection = 'Lokasi GPS tidak terkirim.';
-            } elseif ($accuracy === null || $accuracy > (float) setting('attendance.max_gps_accuracy_m')) {
-                $rejection = 'Akurasi GPS terlalu rendah ('.angka($accuracy).' m). Coba di tempat terbuka.';
-            } else {
-                $distance = round($location->distanceTo($latitude, $longitude), 2);
-                if ($distance > $location->radius_m) {
-                    $rejection = 'Di luar radius lokasi kelas ('.angka($distance).' m dari '.$location->name.').';
-                }
-            }
-        } elseif ($latitude !== null && $longitude !== null && $classroom->location) {
-            $distance = round($classroom->location->distanceTo($latitude, $longitude), 2);
-        }
-
-        // 2. Wajah
-        if ($faceEnabled && $rejection === null) {
-            try {
-                $match = $this->faces->match($profile, $payload['descriptor'] ?? []);
-                $faceDistance = $match['distance'];
-                if (! $match['matched']) {
-                    $rejection = 'Wajah tidak cocok dengan referensi. Coba lagi dengan pencahayaan yang baik.';
-                }
-            } catch (InvalidArgumentException) {
-                $rejection = 'Data wajah tidak terbaca. Ulangi pengambilan wajah.';
-            }
-        } elseif (! empty($payload['descriptor']) && $profile?->hasFaceReference()) {
-            try {
-                $faceDistance = $this->faces->match($profile, $payload['descriptor'])['distance'];
-            } catch (Throwable) {
-                $faceDistance = null;
-            }
-        }
+        // Lokasi lalu wajah; masalah pertama menjadi alasan penolakan.
+        $check = $this->verifier->check($user, $classroom, $payload);
+        $rejection = $check['problems'][0] ?? null;
+        ['latitude' => $latitude, 'longitude' => $longitude, 'accuracy' => $accuracy, 'distance' => $distance, 'face_distance' => $faceDistance] = $check;
 
         $selfiePath = null;
         if (! empty($payload['selfie'])) {

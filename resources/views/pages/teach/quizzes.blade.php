@@ -185,7 +185,7 @@ new #[Title('Quiz & ujian')] class extends Component {
                 ->latest()
                 ->paginate(15),
             'classrooms' => $classrooms,
-            'sessions' => filled($this->form['classroom_id'] ?? null) ? LearningSession::query()->where('classroom_id', $this->form['classroom_id'])->orderByDesc('date')->limit(40)->get() : collect(),
+            'sessions' => filled($this->form['classroom_id'] ?? null) ? LearningSession::query()->forTeacher(auth()->user())->where('classroom_id', $this->form['classroom_id'])->orderByDesc('date')->limit(40)->get() : collect(),
             'types' => QuizType::cases(),
             'aspects' => LanguageAspect::cases(),
             'visibilities' => ResultVisibility::cases(),

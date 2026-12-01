@@ -31,15 +31,18 @@ test('admin mengatur pengajar utama dan pengajar lain dalam satu kelas', functio
     $this->actingAs(programAdmin())->get(route('master.classrooms'))->assertSee($co->name);
 });
 
-test('pengajar lain punya akses mengajar yang sama dengan pengajar utama', function () {
+test('pengajar lain punya akses kelas, tetapi sesi hanya yang atas namanya', function () {
     $classroom = Classroom::factory()->withParticipants(1)->create();
     $co = teacher();
     $classroom->teachers()->attach($co->id);
     $session = LearningSession::factory()->for($classroom)->create(['teacher_id' => $classroom->teacher_id]);
+    $own = LearningSession::factory()->for($classroom)->create(['teacher_id' => $co->id]);
     $outsider = teacher();
 
     expect($co->can('teach', $classroom))->toBeTrue()
-        ->and($co->can('update', $session))->toBeTrue()
+        ->and($co->can('update', $session))->toBeFalse()
+        ->and($co->can('update', $own))->toBeTrue()
+        ->and($classroom->teacher->can('update', $own))->toBeTrue()
         ->and($co->can('view', $classroom->participants->first()))->toBeTrue()
         ->and(Classroom::query()->managedBy($co)->pluck('id')->all())->toBe([$classroom->id])
         ->and($outsider->can('teach', $classroom))->toBeFalse()

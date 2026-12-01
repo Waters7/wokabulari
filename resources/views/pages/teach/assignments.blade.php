@@ -171,7 +171,7 @@ new #[Title('Tugas')] class extends Component {
                 ->paginate(15),
             'classrooms' => $classrooms,
             'sessions' => filled($this->form['classroom_id'] ?? null)
-                ? LearningSession::query()->where('classroom_id', $this->form['classroom_id'])->where('status', '!=', 'cancelled')->orderByDesc('date')->limit(40)->get()
+                ? LearningSession::query()->forTeacher(auth()->user())->where('classroom_id', $this->form['classroom_id'])->where('status', '!=', 'cancelled')->orderByDesc('date')->limit(40)->get()
                 : collect(),
             'types' => SubmissionType::cases(),
             'aspects' => LanguageAspect::cases(),

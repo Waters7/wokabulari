@@ -177,7 +177,7 @@ new #[Title('Detail sesi')] class extends Component {
 
 <div>
     <x-page-header :title="$session->topic" :back="route('teach.sessions.index')"
-                   :subtitle="tanggal_panjang($session->date).' · '.$session->timeRange().' · '.$session->classroom->label()">
+                   :subtitle="tanggal_panjang($session->date).' · '.$session->timeRange().' · '.$session->classroom->label().' · Pengajar: '.($session->teacher?->name ?? 'belum ditentukan')">
         <x-slot:actions>
             <x-status-badge :status="$session->status" size="lg" />
             @if ($canManage)

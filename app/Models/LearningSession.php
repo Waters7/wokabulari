@@ -33,7 +33,7 @@ class LearningSession extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['date', 'start_time', 'end_time', 'topic', 'status'])->logOnlyDirty()->dontLogEmptyChanges()->useLogName('sesi');
+        return LogOptions::defaults()->logOnly(['teacher_id', 'date', 'start_time', 'end_time', 'topic', 'status'])->logOnlyDirty()->dontLogEmptyChanges()->useLogName('sesi');
     }
 
     public function classroom(): BelongsTo
@@ -86,6 +86,7 @@ class LearningSession extends Model
         return $this->hasMany(SessionMaterial::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /** Sesi yang boleh dilihat pengajar: semua sesi kelas yang ia pegang sebagai pengajar utama, selain itu hanya sesi atas namanya. */
     public function scopeForTeacher(Builder $query, User $user): void
     {
         if ($user->can('session.view-all')) {
@@ -93,8 +94,20 @@ class LearningSession extends Model
         }
 
         $query->where(fn (Builder $q) => $q
-            ->whereHas('classroom', fn (Builder $c) => $c->taughtBy($user))
-            ->orWhere('teacher_id', $user->id));
+            ->where('learning_sessions.teacher_id', $user->id)
+            ->orWhereHas('classroom', fn (Builder $c) => $c->where('classrooms.teacher_id', $user->id)));
+    }
+
+    /** Sesi yang dijadwalkan untuk pengajar: atas namanya, atau sesi tanpa pengajar di kelas yang ia pegang sebagai pengajar utama. */
+    public function scopeAssignedTo(Builder $query, User|int $user): void
+    {
+        $id = $user instanceof User ? $user->id : $user;
+
+        $query->where(fn (Builder $q) => $q
+            ->where('learning_sessions.teacher_id', $id)
+            ->orWhere(fn (Builder $n) => $n
+                ->whereNull('learning_sessions.teacher_id')
+                ->whereHas('classroom', fn (Builder $c) => $c->where('classrooms.teacher_id', $id))));
     }
 
     public function scopeOnDate(Builder $query, CarbonInterface|string $date): void

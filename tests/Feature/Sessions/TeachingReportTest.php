@@ -80,6 +80,9 @@ test('pengajar melihat dan mengunduh laporan mengajarnya sendiri; status tampil 
     Excel::assertDownloaded('laporan-mengajar-2026-11-02.xlsx', fn (ReportExport $export) => count($export->sheets()) === 2);
 
     $this->actingAs($this->lead)->get(route('teach.sessions.show', $this->a))->assertSee('data-test="teaching-status"', false)->assertSee('sudah tercatat');
+    // Pengajar tim hanya membuka sesi atas namanya (DECISIONS #92).
+    $this->actingAs($this->co)->get(route('teach.sessions.show', $this->c))->assertForbidden();
+    $this->c->update(['teacher_id' => $this->co->id]);
     $this->actingAs($this->co)->get(route('teach.sessions.show', $this->c))->assertSee('setelah peserta pertama masuk');
     $this->actingAs(participant())->get(route('teach.report'))->assertForbidden();
 });

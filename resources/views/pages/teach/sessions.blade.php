@@ -5,8 +5,10 @@ use App\Enums\SessionStatus;
 use App\Http\Requests\LearningSessionRequest;
 use App\Models\Classroom;
 use App\Models\LearningSession;
+use App\Models\User;
 use Flux\Flux;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
@@ -20,6 +22,10 @@ new #[Title('Sesi belajar')] class extends Component {
     #[Url]
     public ?int $classroom = null;
 
+    /** Saringan pengajar: 'mine' (sesi saya), 'all' (semua pengajar), atau id pengajar (khusus admin/pimpinan). */
+    #[Url]
+    public string $show = '';
+
     public bool $showForm = false;
 
     public ?int $editingId = null;
@@ -30,7 +36,26 @@ new #[Title('Sesi belajar')] class extends Component {
     public function mount(): void
     {
         $this->week = $this->week ?: now()->startOfWeek()->toDateString();
+        // Admin, pimpinan, dan pengajar utama melihat semua sesi; pengajar lain hanya sesinya.
+        $this->show = $this->show ?: ($this->canSeeAll() ? 'all' : 'mine');
         $this->resetForm();
+    }
+
+    protected function seesAll(): bool
+    {
+        return auth()->user()->can('classroom.manage') || auth()->user()->can('session.view-all');
+    }
+
+    /** Boleh melihat semua sesi: admin/pimpinan, atau pengajar utama minimal satu kelas. */
+    protected function canSeeAll(): bool
+    {
+        return $this->seesAll() || $this->classrooms()->contains('teacher_id', auth()->id());
+    }
+
+    /** Boleh menetapkan pengajar sesi di kelas ini: admin atau pengajar utama kelas. */
+    protected function canAssign(mixed $classroomId): bool
+    {
+        return $this->seesAll() || $this->classrooms()->firstWhere('id', (int) $classroomId)?->teacher_id === auth()->id();
     }
 
     protected function classrooms()
@@ -38,10 +63,30 @@ new #[Title('Sesi belajar')] class extends Component {
         return Classroom::query()->active()->managedBy(auth()->user())->with('language')->orderBy('name')->get();
     }
 
+    /** Pengajar yang terdaftar di kelas (pengajar utama + tim). */
+    protected function teachersOf(mixed $classroomId): Collection
+    {
+        $classroom = $this->classrooms()->firstWhere('id', (int) $classroomId);
+
+        return $classroom
+            ? $classroom->teachers()->orderBy('name')->get(['users.id', 'users.name'])
+            : collect();
+    }
+
+    public function updatedFormClassroomId(): void
+    {
+        $ids = $this->teachersOf($this->form['classroom_id'])->pluck('id');
+        if (filled($this->form['teacher_id']) && ! $ids->contains((int) $this->form['teacher_id'])) {
+            $this->form['teacher_id'] = $ids->contains(auth()->id()) ? auth()->id() : '';
+        }
+    }
+
     protected function resetForm(): void
     {
+        $classroomId = $this->classroom ?? $this->classrooms()->first()?->id;
         $this->form = [
-            'classroom_id' => $this->classroom ?? $this->classrooms()->first()?->id,
+            'classroom_id' => $classroomId,
+            'teacher_id' => $this->teachersOf($classroomId)->contains('id', auth()->id()) ? auth()->id() : '',
             'date' => today()->toDateString(),
             'start_time' => '08:00',
             'end_time' => '10:00',
@@ -75,6 +120,7 @@ new #[Title('Sesi belajar')] class extends Component {
         $this->editingId = $id;
         $this->form = [
             'classroom_id' => $session->classroom_id,
+            'teacher_id' => $session->teacher_id ?? '',
             'date' => $session->date->toDateString(),
             'start_time' => substr($session->start_time, 0, 5),
             'end_time' => substr($session->end_time, 0, 5),
@@ -100,15 +146,25 @@ new #[Title('Sesi belajar')] class extends Component {
         $classroom = $this->classrooms()->firstWhere('id', $this->form['classroom_id']);
         abort_unless($classroom, 403);
 
+        $teacherId = filled($this->form['teacher_id'] ?? null) ? (int) $this->form['teacher_id'] : null;
+        $current = $this->editingId ? LearningSession::find($this->editingId)?->teacher_id : null;
+        if (! $this->canAssign($classroom->id)) {
+            // Pengajar tim tidak memindahkan sesi ke pengajar lain.
+            $teacherId = $this->editingId ? $current : auth()->id();
+        } elseif ($teacherId && $teacherId !== $current && ! $this->teachersOf($classroom->id)->contains('id', $teacherId)) {
+            throw ValidationException::withMessages(['form.teacher_id' => 'Pengajar ini tidak terdaftar di kelas tersebut.']);
+        }
+
         if ($this->editingId) {
             $session = LearningSession::findOrFail($this->editingId);
             $this->authorize('update', $session);
-            $session->update(collect($validator->validated())->only(['classroom_id', 'date', 'start_time', 'end_time', 'topic', 'objectives'])->all());
+            $session->update([...collect($validator->validated())->only(['classroom_id', 'date', 'start_time', 'end_time', 'topic', 'objectives'])->all(), 'teacher_id' => $teacherId]);
             Flux::toast(variant: 'success', text: 'Sesi diperbarui.');
         } else {
             $this->authorize('create', LearningSession::class);
             try {
-                $created = $schedule->handle($classroom, $validator->validated(), auth()->id());
+                // Tanpa pilihan pengajar → jatuh ke pengajar utama kelas.
+                $created = $schedule->handle($classroom, $validator->validated(), $teacherId);
             } catch (\InvalidArgumentException $e) {
                 throw ValidationException::withMessages(['form.weekdays' => $e->getMessage()]);
             }
@@ -139,12 +195,23 @@ new #[Title('Sesi belajar')] class extends Component {
         $start = Carbon::parse($this->week)->startOfWeek();
         $end = $start->copy()->endOfWeek();
         $classrooms = $this->classrooms();
-
-        $sessions = LearningSession::query()
-            ->with(['classroom.language'])
-            ->withCount(['attendances as present_count' => fn ($q) => $q->whereIn('status', ['present', 'late'])])
+        $seesAll = $this->seesAll();
+        $canSeeAll = $seesAll || $classrooms->contains('teacher_id', auth()->id());
+        if (! $canSeeAll) {
+            $this->show = 'mine';
+        }
+        $teacherFilter = $canSeeAll && ctype_digit($this->show) ? (int) $this->show : null;
+        // Batas lihat: admin/pimpinan semua; pengajar utama semua sesi kelasnya; pengajar lain sesinya saja.
+        $visible = LearningSession::query()
             ->whereIn('classroom_id', $classrooms->pluck('id'))
+            ->when(! $seesAll, fn ($q) => $q->forTeacher(auth()->user()));
+
+        $sessions = (clone $visible)
+            ->with(['classroom.language', 'teacher:id,name'])
+            ->withCount(['attendances as present_count' => fn ($q) => $q->whereIn('status', ['present', 'late'])])
             ->when($this->classroom, fn ($q) => $q->where('classroom_id', $this->classroom))
+            ->when($this->show === 'mine', fn ($q) => $q->assignedTo(auth()->user()))
+            ->when($teacherFilter, fn ($q) => $q->where('teacher_id', $teacherFilter))
             ->whereDateBetween('date', $start->toDateString(), $end->toDateString())
             ->orderBy('date')->orderBy('start_time')
             ->get()
@@ -155,6 +222,13 @@ new #[Title('Sesi belajar')] class extends Component {
             'days' => collect(range(0, 6))->map(fn ($i) => $start->copy()->addDays($i)),
             'sessions' => $sessions,
             'classrooms' => $classrooms,
+            'canSeeAll' => $canSeeAll,
+            // Saring per pengajar yang punya sesi dalam batas lihat ini.
+            'teacherOptions' => $canSeeAll
+                ? User::query()->whereIn('id', (clone $visible)->whereNotNull('teacher_id')->select('teacher_id'))->orderBy('name')->get(['id', 'name'])
+                : collect(),
+            'canAssignTeacher' => $this->showForm && $this->canAssign($this->form['classroom_id'] ?? null),
+            'formTeachers' => $this->showForm ? $this->teachersOf($this->form['classroom_id'] ?? null) : collect(),
             'weekdayNames' => [1 => 'Sen', 2 => 'Sel', 3 => 'Rab', 4 => 'Kam', 5 => 'Jum', 6 => 'Sab', 7 => 'Min'],
         ];
     }
@@ -175,13 +249,28 @@ new #[Title('Sesi belajar')] class extends Component {
             <p class="font-display text-lg font-bold">{{ tanggal($start, 'j M') }} – {{ tanggal($start->copy()->endOfWeek()) }}</p>
             <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" aria-label="Minggu berikutnya" />
         </div>
-        <flux:select wire:model.live="classroom" class="sm:max-w-xs">
-            <flux:select.option value="">Semua kelas saya</flux:select.option>
-            @foreach ($classrooms as $c)
-                <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
-            @endforeach
-        </flux:select>
+        <div @class(['gap-2 sm:flex sm:max-w-lg sm:flex-1 sm:justify-end', 'grid grid-cols-2' => $canSeeAll])>
+            @if ($canSeeAll)
+                <flux:select wire:model.live="show" aria-label="Saring pengajar" class="sm:max-w-56">
+                    <flux:select.option value="all">Semua pengajar</flux:select.option>
+                    <flux:select.option value="mine">Sesi saya</flux:select.option>
+                    @foreach ($teacherOptions as $t)
+                        <flux:select.option :value="(string) $t->id">{{ $t->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endif
+            <flux:select wire:model.live="classroom" aria-label="Saring kelas" class="sm:max-w-xs">
+                <flux:select.option value="">Semua kelas saya</flux:select.option>
+                @foreach ($classrooms as $c)
+                    <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
+                @endforeach
+            </flux:select>
+        </div>
     </div>
+
+    @if ($show === 'mine')
+        <p class="mb-3 text-sm text-hutan/70 dark:text-santan/70">Menampilkan sesi yang dijadwalkan untuk Anda.</p>
+    @endif
 
     <div class="space-y-4">
         @foreach ($days as $day)
@@ -197,6 +286,13 @@ new #[Title('Sesi belajar')] class extends Component {
                             <a href="{{ route('teach.sessions.show', $session) }}" wire:navigate class="min-w-0 flex-1">
                                 <p class="text-xs font-semibold text-hutan/60 dark:text-santan/60">{{ $session->timeRange() }} · {{ $session->classroom->language->flag() }} {{ $session->classroom->label() }}</p>
                                 <p class="font-display text-lg font-bold hover:text-woka">{{ $session->topic }}</p>
+                                <p @class(['mt-0.5 flex items-center gap-1.5 text-sm font-medium', 'text-hutan/80 dark:text-santan/80' => $session->teacher, 'text-amber-700 dark:text-amber-400' => ! $session->teacher])>
+                                    <flux:icon.user class="size-4 shrink-0" />
+                                    <span class="truncate">{{ $session->teacher?->name ?? 'Pengajar belum ditentukan' }}</span>
+                                    @if ($session->teacher_id === auth()->id())
+                                        <span class="shrink-0 rounded-full bg-woka/10 px-2 py-0.5 text-xs font-semibold text-woka dark:bg-woka-light/15 dark:text-woka-light">Anda</span>
+                                    @endif
+                                </p>
                                 <div class="mt-1 flex flex-wrap items-center gap-2">
                                     <x-status-badge :status="$session->status" />
                                     @if (in_array($session->status, [SessionStatus::Ongoing, SessionStatus::Completed], true))
@@ -228,11 +324,19 @@ new #[Title('Sesi belajar')] class extends Component {
     <flux:modal wire:model.self="showForm" class="w-full max-w-lg">
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? 'Ubah sesi' : 'Jadwalkan sesi' }}</flux:heading>
-            <flux:select wire:model="form.classroom_id" label="Kelas">
+            <flux:select wire:model.live="form.classroom_id" label="Kelas">
                 @foreach ($classrooms as $c)
                     <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
+            @if ($canAssignTeacher)
+                <flux:select wire:model="form.teacher_id" label="Pengajar" description="Sesi hanya tampil di jadwal pengajar ini (dan pengajar utama kelas).">
+                    <flux:select.option value="">— Belum ditentukan —</flux:select.option>
+                    @foreach ($formTeachers as $t)
+                        <flux:select.option :value="$t->id">{{ $t->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endif
             <flux:input wire:model="form.date" type="date" :label="$form['repeat'] ? 'Mulai tanggal' : 'Tanggal'" />
             <div class="grid grid-cols-2 gap-3">
                 <flux:input wire:model="form.start_time" type="time" label="Jam mulai" />

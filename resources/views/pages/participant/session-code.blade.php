@@ -59,7 +59,7 @@ new #[Title('Input kode sesi')] class extends Component {
         return [
             'dailyDone' => DailyAttendance::query()->where('user_id', $user->id)->whereDate('date', today())->whereIn('status', ['present', 'late'])->exists(),
             'todaySessions' => LearningSession::query()->whereIn('classroom_id', $classroomIds)->whereDate('date', today())
-                ->where('status', '!=', SessionStatus::Cancelled)->orderBy('start_time')->get(),
+                ->where('status', '!=', SessionStatus::Cancelled)->with('teacher:id,name')->orderBy('start_time')->get(),
             'myRecords' => SessionAttendance::query()->where('user_id', $user->id)->whereHas('session', fn ($q) => $q->whereDate('date', today()))->get()->keyBy('learning_session_id'),
             'needsLocation' => (bool) setting('session.validate_location'),
         ];
@@ -119,6 +119,9 @@ new #[Title('Input kode sesi')] class extends Component {
                 <x-card wire:key="ts-{{ $s->id }}" class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <p class="truncate font-semibold">{{ $s->topic }}</p>
+                        @if ($s->teacher)
+                            <p class="truncate text-sm text-hutan/80 dark:text-santan/80">{{ $s->teacher->name }}</p>
+                        @endif
                         <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $s->timeRange() }} · <x-status-badge :status="$s->status" /></p>
                     </div>
                     @if ($r = $myRecords->get($s->id))

@@ -32,5 +32,11 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Nilai uji yang tidak bergantung pada .env lokal (CI memakai .env.example). -->
+        <env name="APP_URL" value="http://localhost"/>
+        <env name="PARTICIPANT_DEFAULT_PASSWORD" value="sandi-awal-uji"/>
+        <env name="FACE_VERIFICATION_ENABLED" value="false"/>
+        <env name="GEOFENCE_ENABLED" value="false"/>
+        <env name="TRIAL_ADMIN_PASSWORD" value=""/>
     </php>
 </phpunit>

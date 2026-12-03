@@ -119,7 +119,6 @@ class DemoSeeder extends Seeder
             Vendor::query()->updateOrCreate(['name' => $vendor], ['contact_person' => 'Ibu '.explode(' ', $vendor)[1], 'phone' => '6281355500'.(str_contains($vendor, 'Rica') ? '01' : '02'), 'address' => 'Manado', 'is_active' => true]);
         }
 
-
         // Seeder data contoh fase berikutnya, berurutan (dijalankan bila sudah ada).
         foreach (self::PHASE_SEEDERS as $seeder) {
             if (class_exists($class = 'Database\\Seeders\\Demo\\'.$seeder)) {

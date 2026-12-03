@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     Storage::fake('private');
@@ -177,5 +178,5 @@ test('halaman input konsumsi: makan utama selalu tampil, snack ditambah bila ter
 
     $this->actingAs(participant())->get(route('meals.deliveries.index'))->assertForbidden();
     $this->actingAs(staff([StaffUnit::Dormitory]))->get(route('meals.deliveries.create'))->assertForbidden();
-    expect(\Spatie\Permission\Models\Role::query()->where('name', 'vendor')->exists())->toBeFalse();
+    expect(Role::query()->where('name', 'vendor')->exists())->toBeFalse();
 });

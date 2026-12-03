@@ -30,7 +30,7 @@ test('templat import bank kosakata berisi kolom, contoh sesuai bahasa, dan petun
 
 test('import dari templat: baris contoh masuk dan lembar Petunjuk diabaikan', function () {
     $language = zhLanguage();
-    $file = UploadedFile::fake()->createWithContent('kosakata.xlsx', Excel::raw(new VocabularyTemplateExport($language), \Maatwebsite\Excel\Excel::XLSX));
+    $file = UploadedFile::fake()->createWithContent('kosakata.xlsx', Excel::raw(new VocabularyTemplateExport($language), Maatwebsite\Excel\Excel::XLSX));
 
     Livewire::actingAs(teacher())->test('pages::manage.words')
         ->call('openImport')

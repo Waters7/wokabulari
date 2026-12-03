@@ -22,7 +22,9 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.3'
+          # Sama dengan container produksi; composer.lock membutuhkan PHP 8.4.
+          php-version: '8.4'
+          extensions: exif, gd, intl, zip, pdo_sqlite
           tools: composer:v2
           coverage: none
 
@@ -31,8 +33,14 @@ jobs:
         with:
           node-version: '22'
 
+      # Tanpa `composer setup`: test memakai SQLite di memori (phpunit.xml), jadi tidak perlu MySQL/migrasi.
       - name: Setup Application
-        run: composer setup
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
 
       - name: Run CI Checks
         run: composer ci:check

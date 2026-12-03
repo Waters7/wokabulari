@@ -199,7 +199,8 @@ test('reset kata sandi massal ke sandi awal dan wajib ganti', function () {
 
     Livewire::actingAs(programAdmin())->test('pages::master.participants')
         ->set('selected', $users->pluck('id')->all())
-        ->call('resetSelectedPasswords')
+        ->call('openPassword')
+        ->call('applyPassword')
         ->assertSet('selected', []);
 
     $users->each(function ($user) {
@@ -211,7 +212,7 @@ test('reset kata sandi massal ke sandi awal dan wajib ganti', function () {
 
     Livewire::actingAs(teacher())->test('pages::master.participants')
         ->set('selected', [$untouched->id])
-        ->call('resetSelectedPasswords')
+        ->call('openPassword')
         ->assertForbidden();
 });
 

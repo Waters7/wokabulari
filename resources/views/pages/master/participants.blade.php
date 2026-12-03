@@ -9,10 +9,12 @@ use App\Actions\Participants\ImportParticipants;
 use App\Actions\Participants\RestoreParticipants;
 use App\Actions\Participants\SaveParticipant;
 use App\Actions\Participants\SetParticipantGender;
+use App\Actions\Participants\SetParticipantPassword;
 use App\Enums\Gender;
 use App\Enums\GuardianRelationship;
 use App\Http\Requests\BulkClassroomRequest;
 use App\Http\Requests\BulkDormRequest;
+use App\Http\Requests\ParticipantPasswordRequest;
 use App\Http\Requests\ParticipantRequest;
 use App\Imports\ParticipantRowsImport;
 use App\Livewire\Concerns\WithCrudModal;
@@ -68,6 +70,17 @@ new #[Title('Peserta')] class extends Component {
     public ?int $bulkRoom = null;
 
     public string $bulkGender = '';
+
+    public bool $showPassword = false;
+
+    /** @var list<int> Peserta yang kata sandinya sedang diatur */
+    public array $passwordTargets = [];
+
+    public string $passwordMode = 'default';
+
+    public string $newPassword = '';
+
+    public bool $passwordMustChange = true;
 
     protected function modelClass(): string
     {
@@ -205,38 +218,54 @@ new #[Title('Peserta')] class extends Component {
         return $this->status === 'deleted' && auth()->user()->can('participant.manage');
     }
 
-    public function resetPassword(int $id): void
-    {
-        $user = $this->findModel($id);
-        $this->authorize('update', $user);
-
-        try {
-            app(SaveParticipant::class)->resetPassword($user);
-            Flux::toast(variant: 'success', text: "Kata sandi {$user->name} dikembalikan ke sandi awal.");
-        } catch (InvalidArgumentException $e) {
-            Flux::toast(variant: 'danger', text: $e->getMessage());
-        }
-    }
-
-    /** Reset massal kata sandi peserta terpilih ke sandi awal. */
-    public function resetSelectedPasswords(SaveParticipant $save): void
+    /** Buka form atur kata sandi: satu peserta ($id) atau peserta terpilih. */
+    public function openPassword(?int $id = null): void
     {
         abort_unless(auth()->user()->can('participant.manage'), 403);
 
-        if ($this->selected === []) {
-            return;
+        if ($id !== null) {
+            $this->authorize('update', $this->findModel($id));
         }
 
+        $this->resetErrorBag();
+        $this->passwordTargets = $id !== null ? [$id] : array_map('intval', $this->selected);
+        $this->passwordMode = 'default';
+        $this->newPassword = '';
+        $this->passwordMustChange = true;
+        $this->showPassword = $this->passwordTargets !== [];
+    }
+
+    public function applyPassword(SetParticipantPassword $setPassword): void
+    {
+        abort_unless(auth()->user()->can('participant.manage'), 403);
+        $data = $this->validateBulk(ParticipantPasswordRequest::rulesFor(), ParticipantPasswordRequest::messagesFor(), [
+            'user_ids' => $this->passwordTargets, 'mode' => $this->passwordMode,
+            'password' => $this->newPassword, 'must_change' => $this->passwordMustChange,
+        ], ParticipantPasswordRequest::attributesFor());
+
+        $custom = $data['mode'] === 'custom';
+        $mustChange = ! $custom || $data['must_change'];
+
         try {
-            $count = $save->resetPasswords($this->selected, auth()->user());
+            $count = $setPassword->handle($data['user_ids'], $custom ? $data['password'] : null, $mustChange, auth()->user());
         } catch (InvalidArgumentException $e) {
             Flux::toast(variant: 'danger', text: $e->getMessage());
 
             return;
         }
 
-        $this->reset('selected');
-        Flux::toast(variant: 'success', text: "Kata sandi {$count} peserta dikembalikan ke sandi awal; wajib diganti saat login berikutnya.");
+        $who = $count === 1 ? User::query()->find($data['user_ids'][0])?->name : "{$count} peserta";
+        $message = ($custom ? "Kata sandi baru {$who} disimpan" : "Kata sandi {$who} dikembalikan ke sandi awal")
+            .($mustChange ? '; wajib diganti saat login berikutnya.' : '.');
+
+        // Kosongkan pilihan bila yang diatur adalah peserta terpilih (aksi massal).
+        if ($this->selected !== [] && array_map('intval', $this->selected) == $this->passwordTargets) {
+            $this->reset('selected');
+        }
+
+        $this->showPassword = false;
+        $this->reset('newPassword', 'passwordTargets');
+        Flux::toast(variant: 'success', text: $message);
     }
 
     public function openImport(): void
@@ -432,12 +461,13 @@ new #[Title('Peserta')] class extends Component {
      * @param  array<string, mixed>  $rules
      * @param  array<string, string>  $messages
      * @param  array<string, mixed>  $input
+     * @param  array<string, string>  $attributes
      * @return array<string, mixed>
      */
-    protected function validateBulk(array $rules, array $messages, array $input): array
+    protected function validateBulk(array $rules, array $messages, array $input, array $attributes = []): array
     {
         $this->resetErrorBag();
-        $validator = Validator::make($input, $rules, $messages);
+        $validator = Validator::make($input, $rules, $messages, $attributes);
 
         if ($validator->fails()) {
             throw \Illuminate\Validation\ValidationException::withMessages(collect($validator->errors()->messages())
@@ -501,6 +531,9 @@ new #[Title('Peserta')] class extends Component {
                 : collect(),
             'classSummary' => [],
             'dormPlan' => null,
+            'passwordTargetName' => $this->showPassword && count($this->passwordTargets) === 1
+                ? User::query()->find($this->passwordTargets[0])?->name
+                : null,
             ...$this->bulkPreview($classrooms),
         ];
     }
@@ -622,7 +655,7 @@ new #[Title('Peserta')] class extends Component {
                                         <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi" />
                                         <flux:menu>
                                             <flux:menu.item icon="pencil-square" wire:click="edit({{ $participant->id }})">Ubah</flux:menu.item>
-                                            <flux:menu.item icon="key" wire:click="resetPassword({{ $participant->id }})" wire:confirm="Kembalikan kata sandi {{ $participant->name }} ke sandi awal?">Reset kata sandi</flux:menu.item>
+                                            <flux:menu.item icon="key" wire:click="openPassword({{ $participant->id }})" data-test="password-{{ $participant->id }}">Atur kata sandi</flux:menu.item>
                                             <flux:menu.separator />
                                             <flux:menu.item icon="trash" variant="danger" wire:click="delete({{ $participant->id }})" wire:confirm="Hapus peserta {{ $participant->name }}? Akun tidak bisa login dan keluar dari kamar asrama. Riwayat tetap tersimpan dan bisa dipulihkan dari filter Terhapus.">Hapus</flux:menu.item>
                                         </flux:menu>
@@ -660,8 +693,7 @@ new #[Title('Peserta')] class extends Component {
                     <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi lain" class="text-santan!" />
                     <flux:menu>
                         @if ($canManage)
-                            <flux:menu.item icon="key" wire:click="resetSelectedPasswords"
-                                            wire:confirm="Kembalikan kata sandi {{ count($selected) }} peserta ke sandi awal? Mereka wajib menggantinya saat login berikutnya.">Reset kata sandi</flux:menu.item>
+                            <flux:menu.item icon="key" wire:click="openPassword" data-test="password-selected">Atur kata sandi</flux:menu.item>
                             <flux:menu.item icon="trash" variant="danger" wire:click="deleteSelected" data-test="delete-selected"
                                             wire:confirm="Hapus {{ count($selected) }} peserta terpilih? Akun mereka tidak bisa login, hilang dari daftar dan laporan, dan keluar dari kamar asrama. Riwayat tetap tersimpan dan bisa dipulihkan dari filter Terhapus.">Hapus peserta</flux:menu.item>
                         @endif
@@ -717,6 +749,36 @@ new #[Title('Peserta')] class extends Component {
                             </ul>
                         </div>
                     @endif
+                @endif
+
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">Simpan</flux:button>
+                </div>
+            </form>
+        </flux:modal>
+
+        <flux:modal wire:model.self="showPassword" class="w-full max-w-lg">
+            <form wire:submit="applyPassword" class="space-y-4" data-test="password-form">
+                <div>
+                    <flux:heading size="lg">Atur kata sandi {{ $passwordTargetName ?? count($passwordTargets).' peserta' }}</flux:heading>
+                    <flux:text class="mt-1">Sampaikan kata sandi kepada peserta secara langsung atau lewat pesan pribadi.</flux:text>
+                </div>
+                <flux:error name="selected" />
+
+                <flux:radio.group wire:model.live="passwordMode" label="Kata sandi">
+                    <flux:radio value="default" label="Kembalikan ke sandi awal" description="Sandi awal program; peserta wajib menggantinya saat login berikutnya." />
+                    <flux:radio value="custom" label="Atur kata sandi baru" description="Isi sendiri kata sandi untuk peserta." />
+                </flux:radio.group>
+
+                @if ($passwordMode === 'custom')
+                    <div class="space-y-3 rounded-xl bg-santan p-3 dark:bg-hutan-800">
+                        <flux:input wire:model="newPassword" label="Kata sandi baru" type="password" viewable autocomplete="new-password"
+                                    description="Minimal 8 karakter, berisi huruf dan angka." data-test="new-password" />
+                        <flux:error name="password" />
+                        <flux:checkbox wire:model="passwordMustChange" label="Wajib diganti saat login berikutnya"
+                                       description="Matikan bila peserta boleh terus memakai kata sandi ini." />
+                    </div>
                 @endif
 
                 <div class="flex justify-end gap-2">

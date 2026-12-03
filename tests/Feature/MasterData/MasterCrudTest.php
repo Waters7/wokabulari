@@ -99,7 +99,10 @@ test('admin mengatur ulang kata sandi peserta ke sandi awal', function () {
     $participant = participant();
 
     Livewire::actingAs(programAdmin())->test('pages::master.participants')
-        ->call('resetPassword', $participant->id);
+        ->call('openPassword', $participant->id)
+        ->assertSet('showPassword', true)
+        ->call('applyPassword')
+        ->assertHasNoErrors();
 
     $participant->refresh();
     expect($participant->must_change_password)->toBeTrue()

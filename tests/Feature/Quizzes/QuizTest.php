@@ -629,7 +629,10 @@ test('cetak quiz: lembar peserta tanpa kunci, lembar pengajar dengan kunci, dan 
         ->assertSee('→ dokter')
         ->set('part', 'hasil')
         ->assertDontSee('你好 artinya?')
-        ->assertSeeInOrder(['Hasil', 'Angel Rondonuwu', 'Perlu dinilai', 'Belum mengerjakan']);
+        ->assertSeeInOrder(['Hasil', 'Angel Rondonuwu', 'Perlu dinilai', 'Belum mengerjakan'])
+        // Tabel hasil berkolom tetap agar tidak melebihi lebar kertas.
+        ->assertSeeHtml('data-test="results-table"')
+        ->assertSeeHtml('table-fixed');
 
     $this->actingAs($classroom->teacher)->get(route('teach.quizzes.show', $quiz))
         ->assertSee(route('teach.quizzes.print', ['quiz' => $quiz, 'bagian' => 'soal']), false)

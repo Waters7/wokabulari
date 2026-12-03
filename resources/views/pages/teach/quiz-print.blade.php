@@ -169,11 +169,15 @@ new #[Title('Cetak quiz')] class extends Component {
                     @if ($results['missing']->isNotEmpty()) · belum mengerjakan {{ $results['missing']->count() }}@endif
                 </p>
                 <div class="overflow-x-auto print:overflow-visible">
-                    <table class="min-w-full text-sm">
+                    {{-- Lebar kolom tetap agar tabel tidak melebihi kertas; nama panjang turun ke baris berikut --}}
+                    <table class="w-full min-w-[36rem] table-fixed text-sm print:min-w-0" data-test="results-table">
+                        <colgroup>
+                            <col class="w-10"><col><col class="w-28"><col class="w-20"><col class="w-16"><col class="w-20"><col class="w-24">
+                        </colgroup>
                         <thead>
                             <tr class="border-b-2 border-woka text-left text-xs uppercase">
-                                <th class="py-1.5 pe-2">#</th><th class="py-1.5 pe-2">Nama</th><th class="py-1.5 pe-2">NIS</th><th class="py-1.5 pe-2 text-right">Skor</th>
-                                <th class="py-1.5 pe-2 text-right">Nilai</th><th class="py-1.5 pe-2">Predikat</th><th class="py-1.5">Status</th>
+                                <th class="py-1.5 pe-2">No</th><th class="py-1.5 pe-2">Nama</th><th class="py-1.5 pe-2">NIS</th><th class="py-1.5 pe-2 text-right">Skor</th>
+                                <th class="py-1.5 pe-2 text-right">Nilai</th><th class="py-1.5 pe-2 text-center">Predikat</th><th class="py-1.5">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-woka-100 dark:divide-hutan-800">
@@ -182,19 +186,19 @@ new #[Title('Cetak quiz')] class extends Component {
                                     $attempt = $row['attempt'];
                                 @endphp
                                 <tr wire:key="pr-{{ $attempt->id }}" class="break-inside-avoid">
-                                    <td class="py-1.5 pe-2 font-bold">{{ $row['rank'] ?? '–' }}</td>
-                                    <td class="py-1.5 pe-2 font-semibold">{{ $attempt->user->name }}</td>
-                                    <td class="py-1.5 pe-2">{{ $attempt->user->username }}</td>
-                                    <td class="whitespace-nowrap py-1.5 pe-2 text-right tabular-nums">{{ $attempt->score !== null ? poin($attempt->score).'/'.poin($attempt->max_score) : '–' }}</td>
-                                    <td class="py-1.5 pe-2 text-right font-bold tabular-nums">{{ $attempt->percentage !== null ? angka($attempt->percentage, 1) : '–' }}</td>
-                                    <td class="py-1.5 pe-2">{{ $grades->grade($attempt->percentage) ?? '–' }}</td>
-                                    <td class="py-1.5">{{ $attempt->status->label() }}</td>
+                                    <td class="py-1.5 pe-2 align-top font-bold tabular-nums">{{ $row['rank'] ?? '–' }}</td>
+                                    <td class="break-words py-1.5 pe-2 align-top font-semibold">{{ $attempt->user->name }}</td>
+                                    <td class="break-words py-1.5 pe-2 align-top">{{ $attempt->user->username ?: '–' }}</td>
+                                    <td class="whitespace-nowrap py-1.5 pe-2 text-right align-top tabular-nums">{{ $attempt->score !== null ? poin($attempt->score).'/'.poin($attempt->max_score) : '–' }}</td>
+                                    <td class="py-1.5 pe-2 text-right align-top font-bold tabular-nums">{{ $attempt->percentage !== null ? angka($attempt->percentage, 1) : '–' }}</td>
+                                    <td class="py-1.5 pe-2 text-center align-top">{{ $grades->grade($attempt->percentage) ?? '–' }}</td>
+                                    <td class="py-1.5 align-top">{{ $attempt->status->label() }}</td>
                                 </tr>
                             @endforeach
                             @foreach ($results['missing'] as $user)
                                 <tr wire:key="pm-{{ $user->id }}" class="text-hutan/60 dark:text-santan/60">
-                                    <td class="py-1.5 pe-2">–</td><td class="py-1.5 pe-2">{{ $user->name }}</td><td class="py-1.5 pe-2">{{ $user->username }}</td>
-                                    <td colspan="4" class="py-1.5">Belum mengerjakan</td>
+                                    <td class="py-1.5 pe-2 align-top">–</td><td class="break-words py-1.5 pe-2 align-top">{{ $user->name }}</td><td class="break-words py-1.5 pe-2 align-top">{{ $user->username ?: '–' }}</td>
+                                    <td colspan="4" class="py-1.5 align-top">Belum mengerjakan</td>
                                 </tr>
                             @endforeach
                         </tbody>

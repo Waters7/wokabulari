@@ -214,7 +214,22 @@ select:focus[data-flux-control] {
 }
 
 /* Cetak (rapor, soal & hasil quiz, dll.): hanya isi halaman, tanpa menu samping, header, dan navigasi bawah */
+@page {
+    size: A4;
+    margin: 15mm 12mm;
+}
+
 @media print {
+    /* Huruf dokumen resmi: jelas dibaca (angka 1 tidak mirip huruf l); teks Mandarin/Jepang tetap Noto */
+    body,
+    h1, h2, h3, .font-display {
+        font-family: Arial, Helvetica, 'Liberation Sans', sans-serif !important;
+    }
+
+    :lang(zh), :lang(ja), .text-cjk {
+        font-family: var(--font-cjk) !important;
+    }
+
     [data-flux-sidebar],
     [data-flux-header],
     [data-flux-toast-group] {

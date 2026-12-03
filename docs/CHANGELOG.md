@@ -3,6 +3,11 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.31.1 — 3 Desember 2026
+
+- **Cetak dan PDF lebih rapi.** Halaman cetak kini memakai huruf formal yang jelas dibaca (angka 1 tidak lagi mirip huruf l). Ukuran kertas A4 dengan margin tetap. Berlaku untuk cetak soal dan hasil quiz serta rapor.
+- **Tabel hasil quiz tidak lagi keluar halaman.** Lebar kolomnya tetap, dan nama yang panjang turun ke baris berikutnya. NIS yang kosong ditandai "–".
+
 ## 1.31.0 — 3 Desember 2026
 
 - **Atur kata sandi peserta.** Di halaman *Peserta*, menu **Atur kata sandi** (per peserta atau untuk peserta terpilih) kini punya dua pilihan:

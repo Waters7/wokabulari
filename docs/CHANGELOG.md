@@ -3,6 +3,13 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.31.0 — 3 Desember 2026
+
+- **Atur kata sandi peserta.** Di halaman *Peserta*, menu **Atur kata sandi** (per peserta atau untuk peserta terpilih) kini punya dua pilihan:
+  - **Kembalikan ke sandi awal.** Peserta wajib menggantinya saat login berikutnya.
+  - **Atur kata sandi baru.** Admin mengisi sendiri kata sandinya (minimal 8 karakter, huruf dan angka). Admin juga bisa memilih apakah peserta wajib menggantinya saat login berikutnya.
+- Hanya akun peserta yang diubah. Kata sandi tidak tercatat di log aktivitas.
+
 ## 1.30.0 — 1 Desember 2026
 
 - **Nama pengajar di setiap sesi.** Kartu di halaman *Sesi belajar*, judul halaman sesi, dan daftar *Sesi hari ini* peserta kini menampilkan nama pengajar sesuai jadwal. Sesi tanpa pengajar ditandai **Pengajar belum ditentukan**, dan sesi milik sendiri bertanda **Anda**.

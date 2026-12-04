@@ -3,6 +3,10 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.31.2 — 4 Desember 2026
+
+- **Margin kiri dan kanan cetakan kini rata.** Isi halaman cetak tidak lagi menempel di tepi kiri kertas, walaupun di dialog cetak browser dipilih *Margin: Tidak ada*. Margin kiri dan kanan tetap 12 mm. Berlaku untuk semua halaman cetak: soal dan hasil quiz, rapor, dan lainnya.
+
 ## 1.31.1 — 3 Desember 2026
 
 - **Cetak dan PDF lebih rapi.** Halaman cetak kini memakai huruf formal yang jelas dibaca (angka 1 tidak lagi mirip huruf l). Ukuran kertas A4 dengan margin tetap. Berlaku untuk cetak soal dan hasil quiz serta rapor.

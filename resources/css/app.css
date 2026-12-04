@@ -214,9 +214,10 @@ select:focus[data-flux-control] {
 }
 
 /* Cetak (rapor, soal & hasil quiz, dll.): hanya isi halaman, tanpa menu samping, header, dan navigasi bawah */
+/* Margin kiri-kanan dipasang di isi halaman (bukan @page) agar tetap rata 12 mm walau dialog cetak memilih Margin: Tidak ada. */
 @page {
     size: A4;
-    margin: 15mm 12mm;
+    margin: 15mm 0;
 }
 
 @media print {
@@ -237,9 +238,15 @@ select:focus[data-flux-control] {
     }
 
     [data-flux-main] {
-        padding: 0 !important;
+        padding: 0 12mm !important;
         margin: 0 !important;
         max-width: none !important;
+    }
+
+    /* Garis warna Kemenkes di atas halaman sejajar dengan isi */
+    body > .bg-kemenkes-stripe {
+        left: 12mm !important;
+        right: 12mm !important;
     }
 
     body {

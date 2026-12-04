@@ -3,6 +3,13 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.32.0 — 4 Desember 2026
+
+- **Hapus sesi yang dibatalkan.** Di halaman *Sesi belajar*, sesi berstatus *Dibatalkan* kini punya menu **Hapus sesi** (tombol ⋮), sehingga jadwal tetap rapi.
+  - Hanya sesi yang sudah dibatalkan yang bisa dihapus. Sesi terjadwal dibatalkan dulu.
+  - Sesi yang masih berisi materi, quiz, tugas, presensi, komponen nilai, dokumentasi, atau catatan tidak bisa dihapus. Pindahkan atau hapus isinya dulu.
+  - Sesi yang dihapus tercatat di log aktivitas dan masih bisa dipulihkan oleh admin.
+
 ## 1.31.2 — 4 Desember 2026
 
 - **Margin kiri dan kanan cetakan kini rata.** Isi halaman cetak tidak lagi menempel di tepi kiri kertas, walaupun di dialog cetak browser dipilih *Margin: Tidak ada*. Margin kiri dan kanan tetap 12 mm. Berlaku untuk semua halaman cetak: soal dan hasil quiz, rapor, dan lainnya.

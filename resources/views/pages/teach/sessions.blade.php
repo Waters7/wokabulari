@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Sessions\DeleteCancelledSession;
 use App\Actions\Sessions\ScheduleSessions;
 use App\Enums\SessionStatus;
 use App\Http\Requests\LearningSessionRequest;
@@ -190,6 +191,22 @@ new #[Title('Sesi belajar')] class extends Component {
         Flux::toast(text: 'Sesi dibatalkan.');
     }
 
+    public function destroy(int $id, DeleteCancelledSession $delete): void
+    {
+        $session = LearningSession::findOrFail($id);
+        $this->authorize('delete', $session);
+
+        try {
+            $delete->handle($session);
+        } catch (InvalidArgumentException $e) {
+            Flux::toast(variant: 'danger', text: $e->getMessage());
+
+            return;
+        }
+
+        Flux::toast(text: 'Sesi yang dibatalkan sudah dihapus dari jadwal.');
+    }
+
     public function with(): array
     {
         $start = Carbon::parse($this->week)->startOfWeek();
@@ -310,6 +327,15 @@ new #[Title('Sesi belajar')] class extends Component {
                                             <flux:menu.item icon="x-circle" variant="danger" wire:click="cancel({{ $session->id }})" wire:confirm="Batalkan sesi ini?">Batalkan</flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
+                                @elseif ($session->status === SessionStatus::Cancelled)
+                                    @can('delete', $session)
+                                        <flux:dropdown align="end">
+                                            <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi" />
+                                            <flux:menu>
+                                                <flux:menu.item icon="trash" variant="danger" wire:click="destroy({{ $session->id }})" wire:confirm="Hapus sesi yang dibatalkan ini dari jadwal?">Hapus sesi</flux:menu.item>
+                                            </flux:menu>
+                                        </flux:dropdown>
+                                    @endcan
                                 @endif
                             </div>
                         </div>

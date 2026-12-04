@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\DateOnly;
 use App\Enums\SessionStatus;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,9 +13,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * Tipe ditulis eksplisit: Larastan tidak membaca casts() model ini sehingga kolom terbaca sebagai string dari migrasi,
+ * dan relasi tanpa generik terbaca sebagai Model.
+ *
+ * @property SessionStatus $status
+ * @property CarbonImmutable $date
+ * @property Carbon|null $started_at
+ * @property Carbon|null $ended_at
+ * @property-read Classroom|null $classroom
+ * @property-read User|null $teacher
+ */
 class LearningSession extends Model
 {
     use HasFactory, LogsActivity, SoftDeletes;

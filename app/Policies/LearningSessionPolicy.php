@@ -33,9 +33,10 @@ class LearningSessionPolicy
         return $user->can('session.manage') && ($this->teaches($user, $session) || $user->can('classroom.manage'));
     }
 
+    /** Hanya sesi yang sudah dibatalkan yang bisa dihapus (sesi terjadwal dibatalkan dulu). */
     public function delete(User $user, LearningSession $session): bool
     {
-        return $this->update($user, $session) && $session->status === SessionStatus::Scheduled;
+        return $this->update($user, $session) && $session->status === SessionStatus::Cancelled;
     }
 
     /** Input komponen, skor, dan catatan sesi. */

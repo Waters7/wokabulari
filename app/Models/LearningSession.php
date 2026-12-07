@@ -7,9 +7,11 @@ use App\Enums\SessionStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -27,6 +29,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $ended_at
  * @property-read Classroom|null $classroom
  * @property-read User|null $teacher
+ * @property-read Collection<int, User> $coTeachers
  */
 class LearningSession extends Model
 {
@@ -57,6 +60,32 @@ class LearningSession extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'teacher_id');
+    }
+
+    /**
+     * Pengajar pendamping: ikut melihat dan mengelola sesi selain pengajar sesi.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function coTeachers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'learning_session_teacher')->withTimestamps();
+    }
+
+    /** Pengajar sesi atau salah satu pengajar pendampingnya. */
+    public function isTaughtBy(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        if ($this->teacher_id === $user->id) {
+            return true;
+        }
+
+        return $this->relationLoaded('coTeachers')
+            ? $this->coTeachers->contains('id', $user->id)
+            : $this->coTeachers()->whereKey($user->id)->exists();
     }
 
     public function codes(): HasMany
@@ -99,7 +128,7 @@ class LearningSession extends Model
         return $this->hasMany(SessionMaterial::class)->orderBy('sort_order')->orderBy('id');
     }
 
-    /** Sesi yang boleh dilihat pengajar: semua sesi kelas yang ia pegang sebagai pengajar utama, selain itu hanya sesi atas namanya. */
+    /** Sesi yang boleh dilihat pengajar: semua sesi kelas yang ia pegang sebagai pengajar utama, selain itu hanya sesi atas namanya atau yang ia dampingi. */
     public function scopeForTeacher(Builder $query, User $user): void
     {
         if ($user->can('session.view-all')) {
@@ -108,16 +137,18 @@ class LearningSession extends Model
 
         $query->where(fn (Builder $q) => $q
             ->where('learning_sessions.teacher_id', $user->id)
+            ->orWhereHas('coTeachers', fn (Builder $t) => $t->whereKey($user->id))
             ->orWhereHas('classroom', fn (Builder $c) => $c->where('classrooms.teacher_id', $user->id)));
     }
 
-    /** Sesi yang dijadwalkan untuk pengajar: atas namanya, atau sesi tanpa pengajar di kelas yang ia pegang sebagai pengajar utama. */
+    /** Sesi yang dijadwalkan untuk pengajar: atas namanya, sebagai pendamping, atau sesi tanpa pengajar di kelas yang ia pegang sebagai pengajar utama. */
     public function scopeAssignedTo(Builder $query, User|int $user): void
     {
         $id = $user instanceof User ? $user->id : $user;
 
         $query->where(fn (Builder $q) => $q
             ->where('learning_sessions.teacher_id', $id)
+            ->orWhereHas('coTeachers', fn (Builder $t) => $t->whereKey($id))
             ->orWhere(fn (Builder $n) => $n
                 ->whereNull('learning_sessions.teacher_id')
                 ->whereHas('classroom', fn (Builder $c) => $c->where('classrooms.teacher_id', $id))));

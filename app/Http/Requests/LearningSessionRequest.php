@@ -24,6 +24,8 @@ class LearningSessionRequest extends FormRequest
         return [
             'classroom_id' => ['required', 'exists:classrooms,id'],
             'teacher_id' => ['nullable', 'integer', 'exists:users,id'],
+            'co_teacher_ids' => ['array', 'max:10'],
+            'co_teacher_ids.*' => ['integer', 'distinct', 'exists:users,id'],
             'date' => ['required', 'date'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],

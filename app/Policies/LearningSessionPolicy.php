@@ -45,9 +45,9 @@ class LearningSessionPolicy
         return $user->can('assessment.manage') && $this->teaches($user, $session);
     }
 
-    /** Pengajar sesi itu sendiri, atau pengajar utama kelas (melihat semua sesi kelasnya). Pengajar tim lain hanya sesinya. */
+    /** Pengajar sesi, pengajar pendamping sesi, atau pengajar utama kelas (melihat semua sesi kelasnya). Pengajar tim lain hanya sesinya. */
     protected function teaches(User $user, LearningSession $session): bool
     {
-        return $session->teacher_id === $user->id || $session->classroom?->teacher_id === $user->id;
+        return $session->classroom?->teacher_id === $user->id || $session->isTaughtBy($user);
     }
 }

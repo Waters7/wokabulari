@@ -41,7 +41,7 @@ new #[Title('Detail sesi')] class extends Component {
     public function mount(LearningSession $session): void
     {
         $this->authorize('view', $session);
-        $this->session = $session->load(['classroom.language', 'teacher']);
+        $this->session = $session->load(['classroom.language', 'teacher', 'coTeachers:id,name']);
     }
 
     public function start(ManageSessionCode $codes, SessionDocumentationRule $rule): void
@@ -177,7 +177,7 @@ new #[Title('Detail sesi')] class extends Component {
 
 <div>
     <x-page-header :title="$session->topic" :back="route('teach.sessions.index')"
-                   :subtitle="tanggal_panjang($session->date).' · '.$session->timeRange().' · '.$session->classroom->label().' · Pengajar: '.($session->teacher?->name ?? 'belum ditentukan')">
+                   :subtitle="tanggal_panjang($session->date).' · '.$session->timeRange().' · '.$session->classroom->label().' · Pengajar: '.($session->teacher?->name ?? 'belum ditentukan').($session->coTeachers->isNotEmpty() ? ' · Pendamping: '.$session->coTeachers->pluck('name')->implode(', ') : '')">
         <x-slot:actions>
             <x-status-badge :status="$session->status" size="lg" />
             @if ($canManage)

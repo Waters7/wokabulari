@@ -3,6 +3,13 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.33.0 — 7 Desember 2026
+
+- **Pengajar pendamping per sesi.** Satu sesi kini bisa diisi beberapa pengajar, misalnya praktikum lapangan yang didampingi tiga orang.
+  - Di halaman *Sesi belajar*, admin program atau pengajar utama kelas memilih **Pengajar pendamping** saat menjadwalkan atau mengubah sesi. Pilihannya diambil dari tim pengajar kelas.
+  - Pendamping melihat sesi itu di jadwalnya (termasuk saringan *Sesi saya*) dan bisa membukanya: kode presensi, dokumentasi, penilaian, dan mengakhiri sesi.
+  - Nama pendamping tampil di kartu sesi dan di halaman sesi. Saringan per pengajar juga menampilkan sesi yang ia dampingi.
+
 ## 1.32.0 — 4 Desember 2026
 
 - **Hapus sesi yang dibatalkan.** Di halaman *Sesi belajar*, sesi berstatus *Dibatalkan* kini punya menu **Hapus sesi** (tombol ⋮), sehingga jadwal tetap rapi.

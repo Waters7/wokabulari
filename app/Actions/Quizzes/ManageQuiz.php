@@ -2,21 +2,30 @@
 
 namespace App\Actions\Quizzes;
 
+use App\Actions\Assessments\SyncSourceComponent;
+use App\Enums\AttemptStatus;
+use App\Enums\ComponentSource;
 use App\Enums\QuizStatus;
+use App\Enums\QuizType;
 use App\Models\Classroom;
 use App\Models\LearningSession;
 use App\Models\Quiz;
+use App\Models\SessionAssessmentComponent;
+use App\Models\SessionScore;
 use App\Models\User;
 use App\Notifications\QuizPublishedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
- * Buat/ubah quiz, susun soal dari bank, terbitkan, tutup, dan rilis hasil.
+ * Buat/ubah quiz, susun soal dari bank, terbitkan, tutup, rilis hasil, duplikat, dan pindah sesi/jenis.
  */
 class ManageQuiz
 {
+    public function __construct(protected SyncSourceComponent $components) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -26,6 +35,10 @@ class ManageQuiz
 
         if ($session && $session->classroom_id !== $classroom->id) {
             throw new InvalidArgumentException('Sesi tidak berada di kelas yang sama.');
+        }
+
+        if ($quiz?->exists && $quiz->classroom_id !== $classroom->id && $quiz->attempts()->exists()) {
+            throw new InvalidArgumentException('Kelas tidak bisa diganti karena quiz sudah dikerjakan peserta.');
         }
 
         $quiz ??= new Quiz(['status' => QuizStatus::Draft, 'teacher_id' => $teacher->id]);
@@ -49,7 +62,99 @@ class ManageQuiz
             'score_scale' => (int) ($data['score_scale'] ?? 100),
         ])->save();
 
+        $this->syncSessionComponent($quiz);
+
         return $quiz;
+    }
+
+    /**
+     * Pindahkan quiz (termasuk yang sudah dikerjakan) ke sesi lain di kelas yang sama dan/atau ganti jenisnya.
+     * Nilai peserta di komponen sesi ikut pindah; rekap N-Gain mengikuti jenis yang baru.
+     */
+    public function relocate(Quiz $quiz, ?LearningSession $session, QuizType $type, string $title): Quiz
+    {
+        if ($session && $session->classroom_id !== $quiz->classroom_id) {
+            throw new InvalidArgumentException('Sesi tujuan harus di kelas yang sama.');
+        }
+
+        DB::transaction(function () use ($quiz, $session, $type, $title) {
+            $quiz->update(['learning_session_id' => $session?->id, 'type' => $type, 'title' => $title]);
+            $this->syncSessionComponent($quiz);
+        });
+
+        return $quiz->refresh();
+    }
+
+    /**
+     * Salin quiz beserta soal, poin, dan bagiannya menjadi draf baru (mis. pretest → post test di jam lain).
+     * Pengerjaan peserta tidak ikut disalin.
+     *
+     * @param  array{type: string, title: string, learning_session_id?: int|string|null, opens_at?: string|null, closes_at?: string|null}  $data
+     */
+    public function duplicate(Quiz $source, User $teacher, array $data): Quiz
+    {
+        return DB::transaction(function () use ($source, $teacher, $data) {
+            $copy = $this->save(Classroom::query()->findOrFail($source->classroom_id), $teacher, [
+                'learning_session_id' => $data['learning_session_id'] ?? null,
+                'type' => $data['type'],
+                'title' => $data['title'],
+                'instructions' => $source->instructions,
+                'aspect' => $source->aspect,
+                'opens_at' => $data['opens_at'] ?? null,
+                'closes_at' => $data['closes_at'] ?? null,
+                'duration_minutes' => $source->duration_minutes,
+                'max_attempts' => $source->max_attempts,
+                'passing_score' => $source->passing_score,
+                'shuffle_questions' => $source->shuffle_questions,
+                'shuffle_options' => $source->shuffle_options,
+                'result_visibility' => $source->result_visibility,
+                'reading_display' => $source->reading_display,
+                'score_scale' => $source->score_scale,
+            ]);
+
+            // Salin baris pivot apa adanya: urutan, poin khusus quiz, dan bagian.
+            $rows = DB::table('quiz_question')->where('quiz_id', $source->id)->orderBy('sort_order')->get(['question_id', 'sort_order', 'points', 'section']);
+            foreach ($rows as $row) {
+                $copy->questions()->attach($row->question_id, ['sort_order' => $row->sort_order, 'points' => $row->points, 'section' => $row->section]);
+            }
+
+            return $copy;
+        });
+    }
+
+    /**
+     * Samakan komponen nilai otomatis quiz dengan sesinya: pindah bersama quiz, ikut ganti nama,
+     * dan berisi nilai terbaik tiap peserta. Quiz tanpa sesi tidak punya komponen.
+     */
+    public function syncSessionComponent(Quiz $quiz): void
+    {
+        $existing = SessionAssessmentComponent::query()->where('source', ComponentSource::Quiz)->where('source_id', $quiz->id)->get();
+        $session = $quiz->learning_session_id ? LearningSession::find($quiz->learning_session_id) : null;
+
+        if (! $session) {
+            $existing->each->delete();
+
+            return;
+        }
+
+        $best = $quiz->attempts()->where('status', AttemptStatus::Graded)
+            ->selectRaw('user_id, max(percentage) as best')->groupBy('user_id')->pluck('best', 'user_id');
+
+        if ($existing->isEmpty() && $best->isEmpty()) {
+            return;
+        }
+
+        // Pertahankan satu komponen (bobotnya mungkin sudah disesuaikan pengajar) lalu pindahkan ke sesi quiz.
+        $keep = $existing->firstWhere('learning_session_id', $session->id) ?? $existing->first();
+        $existing->reject(fn ($c) => $keep && $c->is($keep))->each->delete();
+        $keep?->update(['learning_session_id' => $session->id]);
+
+        $component = $this->components->ensure($session, ComponentSource::Quiz, $quiz->id, 'Quiz: '.Str::limit($quiz->title, 60), $quiz->aspect);
+
+        SessionScore::query()->where('session_assessment_component_id', $component->id)->whereNotIn('user_id', $best->keys())->delete();
+        foreach ($best as $userId => $percentage) {
+            $this->components->setScore($component, (int) $userId, $percentage !== null ? (float) $percentage : null);
+        }
     }
 
     /**

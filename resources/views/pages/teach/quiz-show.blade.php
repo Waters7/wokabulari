@@ -5,6 +5,7 @@ use App\Enums\AttemptStatus;
 use App\Enums\QuizStatus;
 use App\Enums\QuizType;
 use App\Http\Requests\QuizRequest;
+use App\Models\LearningSession;
 use App\Models\QuestionBank;
 use App\Models\Quiz;
 use App\Services\QuizAnalytics;
@@ -38,6 +39,16 @@ new #[Title('Detail quiz')] class extends Component {
 
     /** @var array<string, string> jenis soal => poin */
     public array $typePoints = [];
+
+    public bool $showDuplicate = false;
+
+    /** @var array<string, mixed> */
+    public array $dup = [];
+
+    public bool $showRelocate = false;
+
+    /** @var array<string, mixed> */
+    public array $relocation = [];
 
     public function mount(Quiz $quiz): void
     {
@@ -169,6 +180,124 @@ new #[Title('Detail quiz')] class extends Component {
         $this->run(fn () => $manage->releaseResults($this->quiz), 'Hasil dirilis ke peserta.');
     }
 
+    /** Judul mengikuti jenis: "Pre-test: X" ↔ "Post-test: X". Jenis lain tidak diubah. */
+    protected static function retitle(string $title, string $type): string
+    {
+        $base = preg_replace('/^(pre|post)[\s-]?test\s*:\s*/i', '', $title);
+
+        return match ($type) {
+            QuizType::Pretest->value => 'Pre-test: '.$base,
+            QuizType::Posttest->value => 'Post-test: '.$base,
+            default => $title,
+        };
+    }
+
+    /** Sesi di kelas quiz ini (tim pengajar kelas boleh mengelola quiz-nya). */
+    protected function sessionOptions()
+    {
+        return LearningSession::query()->where('classroom_id', $this->quiz->classroom_id)->orderByDesc('date')->orderByDesc('start_time')->get();
+    }
+
+    protected function sessionInClassroom(mixed $id): ?LearningSession
+    {
+        return filled($id) ? LearningSession::query()->where('classroom_id', $this->quiz->classroom_id)->find($id) : null;
+    }
+
+    /** @param array<string, list<string>> $errors */
+    protected function failWith(string $prefix, array $errors): never
+    {
+        throw ValidationException::withMessages(collect($errors)->mapWithKeys(fn ($m, $k) => [$prefix.'.'.$k => $m])->all());
+    }
+
+    public function openDuplicate(): void
+    {
+        $this->authorize('manage', $this->quiz);
+        $this->authorize('create', Quiz::class);
+        $this->resetErrorBag();
+        $type = match ($this->quiz->type) {
+            QuizType::Pretest => QuizType::Posttest->value,
+            QuizType::Posttest => QuizType::Pretest->value,
+            default => $this->quiz->type->value,
+        };
+        $title = in_array($type, [QuizType::Pretest->value, QuizType::Posttest->value], true) && $type !== $this->quiz->type->value
+            ? self::retitle($this->quiz->title, $type)
+            : $this->quiz->title.' (salinan)';
+        $this->dup = [
+            'type' => $type,
+            'title' => $title,
+            'learning_session_id' => $this->quiz->learning_session_id ?? '',
+            'opens_at' => $this->quiz->opens_at?->format('Y-m-d\TH:i') ?? '',
+            'closes_at' => $this->quiz->closes_at?->format('Y-m-d\TH:i') ?? '',
+        ];
+        $this->showDuplicate = true;
+    }
+
+    public function updatedDupType(string $value): void
+    {
+        $this->dup['title'] = self::retitle((string) ($this->dup['title'] ?? ''), $value);
+    }
+
+    public function duplicate(ManageQuiz $manage): void
+    {
+        $this->authorize('manage', $this->quiz);
+        $this->authorize('create', Quiz::class);
+        $this->resetErrorBag();
+
+        $validator = Validator::make($this->dup, QuizRequest::duplicateRules(), [], ['title' => 'judul', 'opens_at' => 'waktu buka', 'closes_at' => 'waktu tutup', 'learning_session_id' => 'sesi']);
+        if ($validator->fails()) {
+            $this->failWith('dup', $validator->errors()->messages());
+        }
+        $data = $validator->validated();
+        if (filled($data['learning_session_id'] ?? null) && ! $this->sessionInClassroom($data['learning_session_id'])) {
+            $this->failWith('dup', ['learning_session_id' => ['Sesi harus di kelas yang sama.']]);
+        }
+
+        $copy = $manage->duplicate($this->quiz, auth()->user(), $data);
+        session()->flash('status', 'Quiz diduplikat sebagai draf dengan '.$copy->questions()->count().' soal yang sama. Periksa jadwalnya lalu terbitkan.');
+        $this->redirectRoute('teach.quizzes.show', ['quiz' => $copy, 'tab' => 'soal'], navigate: true);
+    }
+
+    public function openRelocate(): void
+    {
+        $this->authorize('manage', $this->quiz);
+        $this->resetErrorBag();
+        $this->relocation = [
+            'learning_session_id' => $this->quiz->learning_session_id ?? '',
+            'type' => $this->quiz->type->value,
+            'title' => $this->quiz->title,
+        ];
+        $this->showRelocate = true;
+    }
+
+    public function updatedRelocationType(string $value): void
+    {
+        $this->relocation['title'] = self::retitle((string) ($this->relocation['title'] ?? ''), $value);
+    }
+
+    public function relocate(ManageQuiz $manage): void
+    {
+        $this->authorize('manage', $this->quiz);
+        $this->resetErrorBag();
+
+        $validator = Validator::make($this->relocation, QuizRequest::relocateRules(), [], ['title' => 'judul', 'learning_session_id' => 'sesi']);
+        if ($validator->fails()) {
+            $this->failWith('relocation', $validator->errors()->messages());
+        }
+        $data = $validator->validated();
+        $session = $this->sessionInClassroom($data['learning_session_id'] ?? null);
+        if (filled($data['learning_session_id'] ?? null) && ! $session) {
+            $this->failWith('relocation', ['learning_session_id' => ['Sesi harus di kelas yang sama.']]);
+        }
+
+        $manage->relocate($this->quiz, $session, QuizType::from($data['type']), $data['title']);
+        $this->quiz->load('session');
+        $this->showRelocate = false;
+        $graded = $this->quiz->attempts()->where('status', AttemptStatus::Graded)->distinct()->count('user_id');
+        Flux::toast(variant: 'success', text: $session
+            ? 'Tersimpan. Nilai '.$graded.' peserta kini tercatat di sesi '.tanggal($session->date, 'j M').' · '.$session->topic.'.'
+            : 'Tersimpan. Quiz tidak lagi ditautkan ke sesi, jadi nilainya tidak masuk nilai sesi.');
+    }
+
     public function with(): array
     {
         $questions = $this->quiz->questions()->with('options')->get();
@@ -178,6 +307,9 @@ new #[Title('Detail quiz')] class extends Component {
             'locked' => $this->quiz->attempts()->exists(),
             'isCjk' => $this->quiz->classroom->language->isCjk(),
             'tabs' => ['soal' => 'Soal', 'hasil' => 'Hasil', 'analisis' => 'Analisis butir'] + (in_array($this->quiz->type, [QuizType::Pretest, QuizType::Posttest], true) ? ['ngain' => 'N-Gain'] : []),
+            'sessionOptions' => $this->showDuplicate || $this->showRelocate ? $this->sessionOptions() : collect(),
+            'types' => QuizType::cases(),
+            'gradedCount' => $this->showRelocate ? $this->quiz->attempts()->where('status', AttemptStatus::Graded)->distinct()->count('user_id') : 0,
         ];
 
         if ($this->tab === 'soal') {
@@ -217,6 +349,8 @@ new #[Title('Detail quiz')] class extends Component {
             <x-status-badge :status="$quiz->status" size="lg" />
             <flux:button icon="printer" :href="route('teach.quizzes.print', ['quiz' => $quiz, 'bagian' => $tab === 'hasil' ? 'hasil' : 'soal'])" wire:navigate data-test="quiz-print">Cetak</flux:button>
             <flux:button icon="arrow-down-tray" :href="route('teach.quizzes.excel', $quiz)" data-test="quiz-excel">Excel</flux:button>
+            <flux:button icon="document-duplicate" wire:click="openDuplicate" data-test="quiz-duplicate">Duplikat</flux:button>
+            <flux:button icon="arrows-right-left" wire:click="openRelocate" data-test="quiz-relocate">Pindah sesi/jenis</flux:button>
             @if ($quiz->status === QuizStatus::Draft)
                 <flux:button variant="primary" icon="paper-airplane" wire:click="publish">Terbitkan</flux:button>
             @elseif ($quiz->status === QuizStatus::Published)
@@ -231,6 +365,10 @@ new #[Title('Detail quiz')] class extends Component {
             @endif
         </x-slot:actions>
     </x-page-header>
+
+    @if (session('status'))
+        <flux:callout class="mb-4" icon="check-circle" color="green" :text="session('status')" data-test="quiz-show-status" />
+    @endif
 
     <div class="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-white p-1 ring-1 ring-woka-100 dark:bg-hutan-900 dark:ring-hutan-800" role="tablist">
         @foreach ($tabs as $key => $label)
@@ -448,4 +586,60 @@ new #[Title('Detail quiz')] class extends Component {
         </div>
         <p class="mt-2 text-xs text-hutan/60 dark:text-santan/60">N-Gain = (post − pre) / (100 − pre). Tinggi ≥ 0,7; sedang 0,3–0,7; rendah &lt; 0,3.</p>
     @endif
+
+    {{-- Duplikat: soal sama, jadwal/jenis berbeda (mis. pretest → post test). --}}
+    <flux:modal wire:model.self="showDuplicate" class="w-full max-w-lg">
+        <form wire:submit="duplicate" class="space-y-4" data-test="duplicate-form">
+            <div>
+                <flux:heading size="lg">Duplikat quiz</flux:heading>
+                <flux:text class="mt-1">{{ $questions->count() }} soal beserta poin dan pengaturannya disalin menjadi draf baru. Nilai peserta tidak ikut disalin.</flux:text>
+            </div>
+            <flux:select wire:model.live="dup.type" label="Jenis">
+                @foreach ($types as $t)
+                    <flux:select.option :value="$t->value">{{ $t->label() }}</flux:select.option>
+                @endforeach
+            </flux:select>
+            <flux:input wire:model="dup.title" label="Judul" />
+            <flux:select wire:model="dup.learning_session_id" label="Tautkan ke sesi (opsional)">
+                <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
+                @foreach ($sessionOptions as $s)
+                    <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} {{ substr((string) $s->start_time, 0, 5) }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
+                @endforeach
+            </flux:select>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <flux:input wire:model="dup.opens_at" type="datetime-local" label="Dibuka" />
+                <flux:input wire:model="dup.closes_at" type="datetime-local" label="Ditutup" />
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary" icon="document-duplicate">Buat salinan</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    {{-- Pindah sesi / ganti jenis: boleh untuk quiz yang sudah dikerjakan; nilai ikut pindah. --}}
+    <flux:modal wire:model.self="showRelocate" class="w-full max-w-lg">
+        <form wire:submit="relocate" class="space-y-4" data-test="relocate-form">
+            <div>
+                <flux:heading size="lg">Pindah sesi atau ganti jenis</flux:heading>
+                <flux:text class="mt-1">Soal dan jawaban peserta tidak berubah. {{ $gradedCount ? 'Nilai '.$gradedCount.' peserta ikut pindah ke sesi tujuan.' : 'Belum ada nilai peserta.' }}</flux:text>
+            </div>
+            <flux:select wire:model="relocation.learning_session_id" label="Sesi tujuan">
+                <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
+                @foreach ($sessionOptions as $s)
+                    <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} {{ substr((string) $s->start_time, 0, 5) }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
+                @endforeach
+            </flux:select>
+            <flux:select wire:model.live="relocation.type" label="Jenis" description="Rekap N-Gain memasangkan pretest dan posttest terakhir di kelas.">
+                @foreach ($types as $t)
+                    <flux:select.option :value="$t->value">{{ $t->label() }}</flux:select.option>
+                @endforeach
+            </flux:select>
+            <flux:input wire:model="relocation.title" label="Judul" />
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary" icon="arrows-right-left">Simpan</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 </div>

@@ -69,6 +69,29 @@ class ManageComponents
         $component->delete();
     }
 
+    /**
+     * Pindahkan komponen manual beserta semua skornya ke sesi lain di kelas yang sama
+     * (mis. nilai post test yang tercatat di sesi teori dipindah ke sesi praktik).
+     */
+    public function moveToSession(SessionAssessmentComponent $component, LearningSession $target): SessionAssessmentComponent
+    {
+        if (! $component->isEditable()) {
+            throw new InvalidArgumentException('Komponen otomatis ikut pindah bersama quiz/tugasnya. Pindahkan dari halaman quiz atau tugas tersebut.');
+        }
+
+        if ($target->classroom_id !== $component->session->classroom_id) {
+            throw new InvalidArgumentException('Sesi tujuan harus di kelas yang sama.');
+        }
+
+        if ($target->id === $component->learning_session_id) {
+            throw new InvalidArgumentException('Komponen sudah berada di sesi tersebut.');
+        }
+
+        $component->update(['learning_session_id' => $target->id]);
+
+        return $component->refresh();
+    }
+
     public function saveAsTemplate(SessionAssessmentComponent $component, User $teacher): AssessmentComponentTemplate
     {
         return AssessmentComponentTemplate::query()->updateOrCreate(

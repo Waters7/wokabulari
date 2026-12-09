@@ -32,6 +32,7 @@ class SessionAssessmentComponent extends Model
         return LogOptions::defaults()->logOnly(['name', 'aspect', 'weight', 'max_score'])->logOnlyDirty()->dontLogEmptyChanges()->useLogName('nilai');
     }
 
+    /** @return BelongsTo<LearningSession, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(LearningSession::class, 'learning_session_id');

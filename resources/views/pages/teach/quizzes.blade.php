@@ -250,7 +250,7 @@ new #[Title('Quiz & ujian')] class extends Component {
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? 'Pengaturan quiz' : 'Quiz baru' }}</flux:heading>
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model.live="form.classroom_id" label="Kelas">
+                <flux:select wire:model.live="form.classroom_id" label="Kelas" :disabled="$editingAttempts > 0">
                     @foreach ($classrooms as $c)
                         <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                     @endforeach
@@ -264,7 +264,7 @@ new #[Title('Quiz & ujian')] class extends Component {
             <flux:input wire:model="form.title" label="Judul" />
             <flux:textarea wire:model="form.instructions" label="Petunjuk" rows="2" />
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model="form.learning_session_id" label="Tautkan ke sesi (opsional)">
+                <flux:select wire:model="form.learning_session_id" label="Tautkan ke sesi (opsional)" :description="$editingAttempts > 0 ? 'Nilai peserta ikut pindah bila sesi diganti.' : null">
                     <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
                     @foreach ($sessions as $s)
                         <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>

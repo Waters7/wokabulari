@@ -25,6 +25,9 @@ new class extends Component {
 
     public bool $saveAsTemplate = false;
 
+    /** Sesi tujuan saat memindahkan komponen manual beserta skornya; kosong = tetap di sesi ini. */
+    public string $moveTo = '';
+
     public bool $showTemplates = false;
 
     /** @var list<int> */
@@ -62,7 +65,19 @@ new class extends Component {
         $this->resetErrorBag();
         $this->editingComponentId = $id;
         $this->component = ['name' => $component->name, 'aspect' => $component->aspect->value, 'weight' => $component->weight, 'max_score' => $component->max_score];
+        $this->moveTo = '';
         $this->showComponent = true;
+    }
+
+    /** Sesi lain di kelas yang sama yang juga boleh dinilai pengguna ini. */
+    protected function moveTargets()
+    {
+        $user = auth()->user();
+
+        return LearningSession::query()->with(['classroom', 'coTeachers:id'])
+            ->where('classroom_id', $this->session->classroom_id)->whereKeyNot($this->session->id)
+            ->orderByDesc('date')->orderByDesc('start_time')->get()
+            ->filter(fn (LearningSession $s) => $user->can('assess', $s))->values();
     }
 
     public function saveComponent(ManageComponents $components): void
@@ -87,6 +102,33 @@ new class extends Component {
 
         if ($this->saveAsTemplate) {
             $components->saveAsTemplate($saved, auth()->user());
+        }
+
+        if ($this->editingComponentId && filled($this->moveTo)) {
+            $move = Validator::make(['learning_session_id' => $this->moveTo], AssessmentComponentRequest::moveRules(), [], ['learning_session_id' => 'sesi tujuan']);
+            if ($move->fails()) {
+                throw ValidationException::withMessages(['moveTo' => $move->errors()->first('learning_session_id')]);
+            }
+
+            $target = $this->moveTargets()->firstWhere('id', (int) $this->moveTo);
+            if (! $target) {
+                $this->addError('moveTo', 'Sesi tujuan harus di kelas yang sama dan Anda nilai.');
+
+                return;
+            }
+
+            try {
+                $components->moveToSession($saved, $target);
+            } catch (\InvalidArgumentException $e) {
+                $this->addError('moveTo', $e->getMessage());
+
+                return;
+            }
+
+            $this->showComponent = false;
+            Flux::toast(variant: 'success', text: 'Komponen "'.$saved->name.'" dan '.$saved->scores()->count().' nilainya dipindah ke sesi '.tanggal($target->date, 'j M').' · '.$target->topic.'.');
+
+            return;
         }
 
         $this->showComponent = false;
@@ -160,6 +202,7 @@ new class extends Component {
             'templates' => AssessmentComponentTemplate::query()->where('teacher_id', auth()->id())->orderBy('name')->get(),
             'aspects' => LanguageAspect::cases(),
             'canAssess' => $this->canAssess(),
+            'moveTargets' => $this->showComponent && $this->editingComponentId ? $this->moveTargets() : collect(),
         ];
     }
 }; ?>
@@ -191,6 +234,9 @@ new class extends Component {
                                 <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="editComponent({{ $c->id }})" aria-label="Ubah" />
                                 <x-confirm-button action="deleteComponent({{ $c->id }})" size="xs" title="Hapus komponen {{ $c->name }}?" message="Semua skor komponen ini ikut terhapus." />
                             </div>
+                        @elseif ($canAssess && $c->source === \App\Enums\ComponentSource::Quiz && $c->source_id)
+                            {{-- Nilai quiz dipindah/diubah jenisnya dari halaman quiz. --}}
+                            <flux:button size="xs" variant="ghost" icon="arrow-top-right-on-square" class="-me-2 -mt-1" :href="route('teach.quizzes.show', $c->source_id)" wire:navigate aria-label="Buka quiz" />
                         @endif
                     </div>
                     <div class="mt-1 flex flex-wrap gap-1">
@@ -287,6 +333,14 @@ new class extends Component {
             @unless ($editingComponentId)
                 <flux:checkbox wire:model="saveAsTemplate" label="Simpan juga sebagai template saya" />
             @endunless
+            @if ($editingComponentId && $moveTargets->isNotEmpty())
+                <flux:select wire:model="moveTo" label="Pindahkan ke sesi lain" description="Komponen beserta semua nilainya pindah ke sesi tujuan." data-test="component-move">
+                    <flux:select.option value="">– Tetap di sesi ini –</flux:select.option>
+                    @foreach ($moveTargets as $s)
+                        <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} {{ substr((string) $s->start_time, 0, 5) }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endif
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">Simpan</flux:button>

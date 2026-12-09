@@ -32,6 +32,16 @@ class AssessmentComponentRequest extends FormRequest
     }
 
     /**
+     * Pindah komponen (beserta skornya) ke sesi lain; kosong = tetap di sesi ini.
+     *
+     * @return array<string, mixed>
+     */
+    public static function moveRules(): array
+    {
+        return ['learning_session_id' => ['nullable', 'integer', 'exists:learning_sessions,id']];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function noteRules(): array

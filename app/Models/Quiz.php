@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property LanguageAspect $aspect
+ */
 class Quiz extends Model
 {
     use HasFactory, LogsActivity, SoftDeletes;

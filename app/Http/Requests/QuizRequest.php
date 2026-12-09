@@ -48,6 +48,36 @@ class QuizRequest extends FormRequest
     }
 
     /**
+     * Duplikat quiz: soal dan pengaturan disalin, jenis/judul/sesi/jadwal boleh berbeda.
+     *
+     * @return array<string, mixed>
+     */
+    public static function duplicateRules(): array
+    {
+        return [
+            'type' => ['required', Rule::enum(QuizType::class)],
+            'title' => ['required', 'string', 'max:200'],
+            'learning_session_id' => ['nullable', 'integer', 'exists:learning_sessions,id'],
+            'opens_at' => ['nullable', 'date'],
+            'closes_at' => ['nullable', 'date', 'after:opens_at'],
+        ];
+    }
+
+    /**
+     * Pindah quiz ke sesi lain dan/atau ganti jenis (nilai ikut pindah).
+     *
+     * @return array<string, mixed>
+     */
+    public static function relocateRules(): array
+    {
+        return [
+            'learning_session_id' => ['nullable', 'integer', 'exists:learning_sessions,id'],
+            'type' => ['required', Rule::enum(QuizType::class)],
+            'title' => ['required', 'string', 'max:200'],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function bankRules(): array

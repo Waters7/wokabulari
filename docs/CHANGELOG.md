@@ -3,6 +3,16 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.34.0 — 10 Desember 2026
+
+- **Duplikat quiz.** Di halaman detail quiz ada tombol **Duplikat** untuk membuat pretest dan post test dengan soal yang sama di jam berbeda.
+  - Soal, poin, bagian, dan pengaturan disalin menjadi draf baru. Pengerjaan dan nilai peserta tidak ikut disalin.
+  - Jenis, judul, sesi, serta jam buka dan tutup bisa diatur saat menyalin. Dari pretest, salinannya otomatis disarankan sebagai post test, dan judul "Pre-test: …" berubah menjadi "Post-test: …".
+- **Pindah sesi atau ganti jenis tes yang sudah dikerjakan.** Tombol **Pindah sesi/jenis** di halaman detail quiz memindahkan pretest/post test ke sesi lain di kelas yang sama, dan bisa mengganti jenisnya.
+  - Nilai peserta di tab Nilai sesi ikut pindah, dan rekap N-Gain memakai jenis yang baru.
+- **Nilai manual bisa dipindah ke sesi lain.** Pada tab Nilai sesi, dialog ubah komponen punya pilihan **Pindahkan ke sesi lain**. Komponen beserta semua nilainya pindah ke sesi tujuan, misalnya nilai post test yang tercatat di sesi teori dipindah ke sesi praktik. Komponen dari quiz punya tombol menuju halaman quiz-nya.
+- **Perbaikan:** mengganti sesi quiz yang sudah dikerjakan lewat *Pengaturan quiz* kini ikut memindahkan nilainya. Sebelumnya nilai tertinggal di sesi lama. Kelas quiz yang sudah dikerjakan tidak bisa diganti.
+
 ## 1.33.0 — 7 Desember 2026
 
 - **Pengajar pendamping per sesi.** Satu sesi kini bisa diisi beberapa pengajar, misalnya praktikum lapangan yang didampingi tiga orang.

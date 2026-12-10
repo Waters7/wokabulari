@@ -78,6 +78,22 @@ class QuizRequest extends FormRequest
     }
 
     /**
+     * Import quiz dari templat Excel: kelas, sesi, dan jadwal dipilih di form; sisanya dari berkas.
+     *
+     * @return array<string, mixed>
+     */
+    public static function importRules(): array
+    {
+        return [
+            'classroom_id' => ['required', 'integer', 'exists:classrooms,id'],
+            'learning_session_id' => ['nullable', 'integer', 'exists:learning_sessions,id'],
+            'opens_at' => ['nullable', 'date'],
+            'closes_at' => ['nullable', 'date', 'after:opens_at'],
+            'file' => ['required', 'file', 'mimes:xlsx,xls', 'max:5120'],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function bankRules(): array

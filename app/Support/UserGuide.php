@@ -145,6 +145,7 @@ class UserGuide
                         'Unggah materi ke Bank Materi lalu tautkan ke sesi.',
                         'Buat Tugas dengan tenggat dan aturan terlambat, terbitkan, lalu nilai pengumpulan (bisa dengan umpan balik suara).',
                         'Susun soal di Bank Soal (bisa impor templat Excel), buat Quiz & Ujian, dan nilai jawaban esai di Perlu Dinilai.',
+                        'Cara cepat membuat pretest/posttest: Quiz & Ujian → Import Excel → Unduh templat. Isi lembar Pengaturan dan Soal, pilih kelas, sesi, dan jadwal, lalu unggah. Quiz dibuat sebagai draf; periksa lalu Terbitkan. Post test dengan soal sama dibuat dengan tombol Duplikat.',
                         'Di detail quiz: Cetak membuka lembar siap cetak (lembar peserta tanpa kunci, lembar pengajar dengan kunci, atau hasil); Excel mengunduh soal + kunci, hasil, nilai per soal, dan jawaban tiap peserta.',
                         'Rekap & Rapor: centang beberapa quiz (mis. pretest pilihan ganda + esai) untuk menjumlahkan poinnya jadi satu nilai akhir dan peringkat; tab Rapor peserta berisi akumulasi semua penilaian dan bisa diunduh PDF.',
                     ]],

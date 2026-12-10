@@ -3,6 +3,16 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.35.0 — 10 Desember 2026
+
+- **Import quiz/pretest/posttest dari Excel.** Di halaman *Quiz & ujian* ada tombol **Import Excel** dengan tautan **Unduh templat Excel**.
+  - Templat berisi empat lembar: *Petunjuk*, *Pengaturan* (judul, jenis, aspek, durasi, nilai lulus, jumlah percobaan, acak soal/opsi, waktu hasil ditampilkan), *Soal* (satu baris satu soal, kolom tipe berupa pilihan), dan *Contoh* untuk tiap tipe soal.
+  - Kelas, sesi, dan jadwal buka–tutup dipilih saat mengunggah. Quiz langsung dibuat sebagai draf lengkap dengan urutan, bagian, poin, dan kunci jawaban. Soalnya disimpan di bank soal baru dengan nama yang sama.
+  - Bila ada baris yang salah, tidak ada yang disimpan. Semua kesalahan ditampilkan beserta nomor barisnya agar bisa diperbaiki sekaligus.
+  - Soal menyimak boleh diimport tanpa audio; pengajar diingatkan menambahkan audionya dari bank soal sebelum terbit.
+  - Post test dengan soal yang sama cukup dibuat lewat tombol **Duplikat** di halaman pretest.
+- Impor bank soal kini menerima kunci pilihan ganda berhuruf besar atau bertitik (mis. "B" atau "b."), dan tipe kosong dianggap pilihan ganda.
+
 ## 1.34.0 — 10 Desember 2026
 
 - **Duplikat quiz.** Di halaman detail quiz ada tombol **Duplikat** untuk membuat pretest dan post test dengan soal yang sama di jam berbeda.

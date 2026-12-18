@@ -78,7 +78,7 @@ class UserGuide
                     ['title' => 'Kelas: kode sesi, materi, tugas, quiz', 'steps' => [
                         'Saat sesi berlangsung, buka Input Kode Sesi lalu ketik 6 karakter dari pengajar atau pindai QR di layar.',
                         'Materi sesi ada di Materi; tugas di Tugas — kumpulkan sebelum tenggat (teks, berkas, foto, atau rekaman suara).',
-                        'Kerjakan quiz di Quiz & Ujian. Perhatikan sisa waktu; jawaban terkumpul otomatis saat waktu habis.',
+                        'Kerjakan quiz di Quiz & Ujian. Perhatikan sisa waktu; jawaban terkumpul otomatis saat waktu habis. Quiz yang sudah kamu kerjakan atau sudah ditutup, beserta nilainya, ada di tombol Selesai.',
                         'Lihat nilai, grafik perkembangan, dan masukan pengajar di Nilai & Masukan.',
                     ]],
                     ['title' => 'Izin dan sakit', 'steps' => [
@@ -144,7 +144,9 @@ class UserGuide
                     ['title' => 'Materi, tugas, dan quiz', 'steps' => [
                         'Unggah materi ke Bank Materi lalu tautkan ke sesi.',
                         'Buat Tugas dengan tenggat dan aturan terlambat, terbitkan, lalu nilai pengumpulan (bisa dengan umpan balik suara).',
-                        'Susun soal di Bank Soal (bisa impor templat Excel), buat Quiz & Ujian, dan nilai jawaban esai di Perlu Dinilai.',
+                        'Susun soal di Bank Soal (bisa impor templat Excel), buat Quiz & Ujian, dan nilai jawaban esai di Perlu Dinilai. Daftar Quiz & Ujian dikelompokkan per minggu dengan minggu berjalan di atas; draf ada di tombol Draf, dan quiz yang sudah ditutup di tombol Sudah lewat.',
+                        'Paling cepat dari halaman sesi: buka tab Quiz & test, tekan Pretest, Posttest, Quiz, atau Import Excel. Kelas, sesi, jadwal, dan judul sudah terisi; pengaturan yang jarang diubah ada di Pengaturan lain.',
+                        'Di halaman quiz, tombol Tulis menambah soal baru langsung ke quiz (pilihan ganda, benar/salah, isian singkat, esai); soalnya juga tersimpan di bank soal. Quiz draf menampilkan langkah Isi soal → Cek poin & jadwal → Terbitkan.',
                         'Cara cepat membuat pretest/posttest: Quiz & Ujian → Import Excel → Unduh templat. Isi lembar Pengaturan dan Soal, pilih kelas, sesi, dan jadwal, lalu unggah. Quiz dibuat sebagai draf; periksa lalu Terbitkan. Post test dengan soal sama dibuat dengan tombol Duplikat.',
                         'Di detail quiz: Cetak membuka lembar siap cetak (lembar peserta tanpa kunci, lembar pengajar dengan kunci, atau hasil); Excel mengunduh soal + kunci, hasil, nilai per soal, dan jawaban tiap peserta.',
                         'Rekap & Rapor: centang beberapa quiz (mis. pretest pilihan ganda + esai) untuk menjumlahkan poinnya jadi satu nilai akhir dan peringkat; tab Rapor peserta berisi akumulasi semua penilaian dan bisa diunduh PDF.',

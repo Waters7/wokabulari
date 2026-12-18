@@ -3,6 +3,24 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.36.0 — 18 Desember 2026
+
+- **Daftar quiz per minggu.** *Quiz & ujian* (pengajar) dikelompokkan per minggu Senin–Minggu, mis. "Minggu ini · 14–20 Des", dengan minggu berjalan di atas.
+  - Tiga tombol: **Berjalan** (sudah terbit dan belum tutup), **Draf** (belum terbit, tanpa kelompok minggu karena jadwalnya ditentukan pengajar), dan **Sudah lewat** (ditutup atau waktu tutupnya terlewati, yang terbaru di atas). Jumlah tiap tombol mengikuti saringan kelas dan jenis.
+  - Peserta mendapat tombol **Berjalan** (bisa dikerjakan dan akan datang) dan **Selesai** (sudah dikerjakan atau sudah ditutup, beserta nilainya, per minggu).
+  - Tombol yang dipilih tersimpan di alamat halaman, jadi tetap sama setelah dimuat ulang.
+- **Tab Quiz & test di halaman sesi.** Menampilkan quiz, pretest, dan posttest yang ditautkan ke sesi itu (pretest di atas, posttest di bawah).
+  - Tombol **Pretest**, **Posttest**, **Quiz**, dan **Import Excel** membuka form dengan kelas dan sesi sudah terisi. Bila sesinya belum lewat, jadwal ikut terisi: dibuka saat sesi mulai, pretest/posttest ditutup saat sesi selesai.
+  - Pimpinan melihat daftarnya tanpa tombol buat.
+- **Form quiz baru lebih ringkas.** Kelas, jenis, sesi, judul, jadwal, dan durasi di atas. Petunjuk, aspek, jumlah percobaan, nilai lulus, skala, tampilan hasil, bacaan, dan acak soal dilipat di **Pengaturan lain** beserta ringkasan nilainya. Bagian ini terbuka sendiri bila ada isian yang salah di dalamnya.
+  - Judul diusulkan dari jenis dan topik sesi, mis. "Pretest: Merawat Lansia", dan ikut berganti selama belum diketik sendiri.
+  - Mengganti kelas mengosongkan pilihan sesi.
+- **Tulis soal baru di halaman quiz.** Tombol **Tulis** di tab Soal menambah soal pilihan ganda, benar/salah, isian singkat, atau esai langsung ke quiz tanpa pindah halaman.
+  - Soal juga tersimpan di bank soal: bank yang sedang dipilih bila milik pengajar, atau bank baru bernama quiz itu. **Simpan & tulis lagi** membiarkan form terbuka untuk soal berikutnya.
+  - Soal menyimak, menjodohkan, nada, dan berbicara tetap dibuat lewat Bank soal.
+- **Langkah quiz draf.** Quiz draf menampilkan langkah **Isi soal → Cek poin & jadwal → Terbitkan** dengan centang, peringatan bila waktu tutup sudah lewat, tautan **Ubah jadwal**, dan tombol Terbitkan.
+  - Halaman quiz kini punya tautan ke sesinya dan tombol **Pengaturan**. Pengaturan yang dibuka dari halaman quiz kembali ke halaman quiz setelah disimpan.
+
 ## 1.35.0 — 10 Desember 2026
 
 - **Import quiz/pretest/posttest dari Excel.** Di halaman *Quiz & ujian* ada tombol **Import Excel** dengan tautan **Unduh templat Excel**.

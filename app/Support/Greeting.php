@@ -12,10 +12,10 @@ class Greeting
         $hour = (int) now()->format('G');
 
         $time = match (true) {
-            $hour < 11 => 'Selamat pagi',
-            $hour < 15 => 'Selamat siang',
-            $hour < 18 => 'Selamat sore',
-            default => 'Selamat malam',
+            $hour < 11 => __('Selamat pagi'),
+            $hour < 15 => __('Selamat siang'),
+            $hour < 18 => __('Selamat sore'),
+            default => __('Selamat malam'),
         };
 
         // "Bapak Yosef Lumowa" → "Bapak Yosef" (sapaan ikut nama depan).
@@ -28,11 +28,11 @@ class Greeting
     public static function tagline(): string
     {
         $lines = [
-            'Sudah siap belajar hari ini?',
-            'Ayo, kita belajar bersama!',
-            'Satu kata baru hari ini, satu langkah ke dunia.',
-            'Kaya Kosakata, Torang Go Global!',
-            'Jangan lupa absen dan kumpulkan tugas!',
+            __('Sudah siap belajar hari ini?'),
+            __('Ayo, kita belajar bersama!'),
+            __('Satu kata baru hari ini, satu langkah ke dunia.'),
+            __('Kaya Kosakata, Torang Go Global!'),
+            __('Jangan lupa absen dan kumpulkan tugas!'),
         ];
 
         return $lines[now()->dayOfYear % count($lines)];

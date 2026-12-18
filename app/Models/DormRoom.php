@@ -41,6 +41,6 @@ class DormRoom extends Model
 
     public function label(): string
     {
-        return 'Kamar '.$this->number;
+        return __('Kamar :number', ['number' => $this->number]);
     }
 }

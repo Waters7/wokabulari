@@ -12,10 +12,10 @@ enum MaterialType: string
     public function label(): string
     {
         return match ($this) {
-            self::File => 'Berkas',
-            self::Audio => 'Audio',
-            self::Video => 'Video',
-            self::Link => 'Tautan',
+            self::File => __('Berkas'),
+            self::Audio => __('Audio'),
+            self::Video => __('Video'),
+            self::Link => __('Tautan'),
         };
     }
 

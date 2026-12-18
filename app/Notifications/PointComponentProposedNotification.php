@@ -17,12 +17,12 @@ class PointComponentProposedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Pengajuan komponen poin: '.$this->component->name;
+        return __('Pengajuan komponen poin: :this', ['this' => $this->component->name]);
     }
 
     public function body(): string
     {
-        return ($this->component->proposer?->name ?? 'Pengajar').' mengajukan '.$this->component->pointsLabel().' poin ('.$this->component->category->label().'). Tinjau di Komponen Poin.';
+        return __(':value mengajukan :points_label poin (:this). Tinjau di Komponen Poin.', ['value' => ($this->component->proposer?->name ?? __('Pengajar')), 'points_label' => $this->component->pointsLabel(), 'this' => $this->component->category->label()]);
     }
 
     public function url(): ?string

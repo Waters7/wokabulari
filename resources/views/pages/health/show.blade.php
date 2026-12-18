@@ -49,7 +49,7 @@ new #[Title('Detail laporan sakit')] class extends Component {
         $this->authorize('handle', $report);
         $this->resetErrorBag();
 
-        $validator = Validator::make($this->action, HealthReportRequest::actionRules(), [], ['action_type' => 'tindakan', 'next_check_at' => 'jadwal pantau berikutnya']);
+        $validator = Validator::make($this->action, HealthReportRequest::actionRules(), [], ['action_type' => __('tindakan'), 'next_check_at' => __('jadwal pantau berikutnya')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['action.'.$k => $m])->all());
         }
@@ -63,7 +63,7 @@ new #[Title('Detail laporan sakit')] class extends Component {
         }
 
         $this->resetAction();
-        Flux::toast(variant: 'success', text: 'Tindakan dicatat.');
+        Flux::toast(variant: 'success', text: __('Tindakan dicatat.'));
     }
 
     public function sickLeave(bool $approve, HandleHealthReport $handle): void
@@ -72,14 +72,14 @@ new #[Title('Detail laporan sakit')] class extends Component {
         $this->authorize('handle', $report);
 
         try {
-            $handle->confirmSickLeave($report, auth()->user(), $approve, $approve ? null : 'Tidak perlu izin kelas menurut petugas');
+            $handle->confirmSickLeave($report, auth()->user(), $approve, $approve ? null : __('Tidak perlu izin kelas menurut petugas'));
         } catch (\InvalidArgumentException $e) {
             Flux::toast(variant: 'danger', text: $e->getMessage());
 
             return;
         }
 
-        Flux::toast(variant: 'success', text: $approve ? 'Izin sakit kelas dikonfirmasi.' : 'Izin sakit kelas ditolak.');
+        Flux::toast(variant: 'success', text: $approve ? __('Izin sakit kelas dikonfirmasi.') : __('Izin sakit kelas ditolak.'));
     }
 
     public function requestMeal(HandleHealthReport $handle): void
@@ -89,14 +89,14 @@ new #[Title('Detail laporan sakit')] class extends Component {
         $this->resetErrorBag();
 
         if (mb_strlen(trim($this->mealRequest)) < 3) {
-            $this->addError('mealRequest', 'Tulis kebutuhan makanannya.');
+            $this->addError('mealRequest', __('Tulis kebutuhan makanannya.'));
 
             return;
         }
 
         $handle->requestSpecialMeal($report, auth()->user(), $this->mealRequest, $this->mealToRoom, MealType::tryFrom($this->mealType)?->value);
         $this->mealRequest = '';
-        Flux::toast(variant: 'success', text: 'Permintaan dikirim ke unit konsumsi.');
+        Flux::toast(variant: 'success', text: __('Permintaan dikirim ke unit konsumsi.'));
     }
 
     public function with(): array
@@ -114,10 +114,10 @@ new #[Title('Detail laporan sakit')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header :title="$report->user->name" :subtitle="'Laporan '.tanggal_jam($report->reported_at).' WITA'" :back="auth()->user()->can('viewAny', App\Models\HealthReport::class) ? route('health.index') : null" />
+    <x-page-header :title="$report->user->name" :subtitle="__('Laporan :reported_at WITA', ['reported_at' => tanggal_jam($report->reported_at)])" :back="auth()->user()->can('viewAny', App\Models\HealthReport::class) ? route('health.index') : null" />
 
     @if ($report->is_emergency && $report->status->isOpen())
-        <flux:callout icon="exclamation-triangle" color="red" class="mb-4" heading="DARURAT" text="Segera datangi peserta. Gunakan tombol telepon di bawah." />
+        <flux:callout icon="exclamation-triangle" color="red" class="mb-4" :heading="__('DARURAT')" :text="__('Segera datangi peserta. Gunakan tombol telepon di bawah.')" />
     @endif
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -128,29 +128,29 @@ new #[Title('Detail laporan sakit')] class extends Component {
                     <x-status-badge :status="$report->severity" size="lg" />
                 </div>
                 <dl class="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">Gejala</dt><dd class="font-semibold">{{ implode(', ', $report->symptomLabels()) ?: '-' }}</dd></div>
-                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">Suhu</dt><dd class="font-semibold">{{ $report->temperature ? $report->temperature.' °C' : '-' }}</dd></div>
-                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">Sejak</dt><dd>{{ $report->started_at ? tanggal_jam($report->started_at) : '-' }}</dd></div>
-                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">Dilaporkan oleh</dt><dd>{{ $report->isSelfReported() ? 'Peserta sendiri' : $report->reporter?->name }}</dd></div>
-                    <div class="sm:col-span-2"><dt class="text-xs text-hutan/60 dark:text-santan/60">Keterangan</dt><dd>{{ $report->description ?: '-' }}</dd></div>
+                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Gejala') }}</dt><dd class="font-semibold">{{ implode(', ', $report->symptomLabels()) ?: '-' }}</dd></div>
+                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Suhu') }}</dt><dd class="font-semibold">{{ $report->temperature ? $report->temperature.' °C' : '-' }}</dd></div>
+                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Sejak') }}</dt><dd>{{ $report->started_at ? tanggal_jam($report->started_at) : '-' }}</dd></div>
+                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Dilaporkan oleh') }}</dt><dd>{{ $report->isSelfReported() ? __('Peserta sendiri') : $report->reporter?->name }}</dd></div>
+                    <div class="sm:col-span-2"><dt class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Keterangan') }}</dt><dd>{{ $report->description ?: '-' }}</dd></div>
                 </dl>
                 @if ($report->photo_path)
-                    <a href="{{ $report->photoUrl() }}" target="_blank" class="mt-3 inline-block text-sm font-semibold text-woka underline">Lihat foto</a>
+                    <a href="{{ $report->photoUrl() }}" target="_blank" class="mt-3 inline-block text-sm font-semibold text-woka underline">{{ __('Lihat foto') }}</a>
                 @endif
             </x-card>
 
-            <x-card title="Timeline penanganan">
+            <x-card :title="__('Timeline penanganan')">
                 @if ($report->actions->isEmpty())
-                    <p class="text-sm text-hutan/60 dark:text-santan/60">Belum ada tindakan.</p>
+                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada tindakan.') }}</p>
                 @else
                     <ol class="space-y-3 border-s-2 border-woka-100 ps-4 dark:border-hutan-800">
                         @foreach ($report->actions as $act)
                             <li wire:key="act-{{ $act->id }}">
                                 <p class="font-semibold">{{ $act->action_type->label() }} <span class="text-sm font-normal text-hutan/60 dark:text-santan/60">· {{ tanggal_jam($act->acted_at) }} · {{ $act->handler?->name }}</span></p>
-                                @if ($act->medicine)<p class="text-sm">Obat: {{ $act->medicine }} {{ $act->dosage }}</p>@endif
-                                @if ($act->referral_place)<p class="text-sm">Rujukan: {{ $act->referral_place }}</p>@endif
+                                @if ($act->medicine)<p class="text-sm">{{ __('Obat: :medicine :dosage', ['medicine' => $act->medicine, 'dosage' => $act->dosage]) }}</p>@endif
+                                @if ($act->referral_place)<p class="text-sm">{{ __('Rujukan: :referral_place', ['referral_place' => $act->referral_place]) }}</p>@endif
                                 @if ($act->condition_note)<p class="text-sm text-hutan/70 dark:text-santan/70">{{ $act->condition_note }}</p>@endif
-                                @if ($act->next_check_at)<p class="text-xs text-kunyit-700">Pantau lagi {{ tanggal_jam($act->next_check_at) }}</p>@endif
+                                @if ($act->next_check_at)<p class="text-xs text-kunyit-700">{{ __('Pantau lagi :date', ['date' => tanggal_jam($act->next_check_at)]) }}</p>@endif
                             </li>
                         @endforeach
                     </ol>
@@ -158,54 +158,54 @@ new #[Title('Detail laporan sakit')] class extends Component {
 
                 @if ($canHandle)
                     <form wire:submit="addAction" class="mt-5 space-y-3 border-t border-woka-100 pt-4 dark:border-hutan-800">
-                        <flux:select wire:model.live="action.action_type" label="Tindakan">
+                        <flux:select wire:model.live="action.action_type" :label="__('Tindakan')">
                             @foreach ($actionTypes as $type)
                                 <flux:select.option :value="$type->value">{{ $type->label() }}</flux:select.option>
                             @endforeach
                         </flux:select>
                         @if (($action['action_type'] ?? '') === 'medication')
                             <div class="grid grid-cols-2 gap-3">
-                                <flux:input wire:model="action.medicine" label="Obat" placeholder="Paracetamol 500 mg" />
-                                <flux:input wire:model="action.dosage" label="Dosis" placeholder="3×1 sesudah makan" />
+                                <flux:input wire:model="action.medicine" :label="__('Obat')" :placeholder="__('Paracetamol 500 mg')" />
+                                <flux:input wire:model="action.dosage" :label="__('Dosis')" :placeholder="__('3×1 sesudah makan')" />
                             </div>
                         @endif
                         @if (($action['action_type'] ?? '') === 'referral')
-                            <flux:input wire:model="action.referral_place" label="Tempat rujukan" placeholder="RSUP Prof. Kandou" />
+                            <flux:input wire:model="action.referral_place" :label="__('Tempat rujukan')" :placeholder="__('RSUP Prof. Kandou')" />
                         @endif
-                        <flux:textarea wire:model="action.condition_note" label="Catatan kondisi" rows="2" />
-                        <flux:input wire:model="action.next_check_at" type="datetime-local" label="Jadwal pantau berikutnya (opsional)" />
-                        <flux:button type="submit" variant="primary" icon="plus">Catat tindakan</flux:button>
+                        <flux:textarea wire:model="action.condition_note" :label="__('Catatan kondisi')" rows="2" />
+                        <flux:input wire:model="action.next_check_at" type="datetime-local" :label="__('Jadwal pantau berikutnya (opsional)')" />
+                        <flux:button type="submit" variant="primary" icon="plus">{{ __('Catat tindakan') }}</flux:button>
                     </form>
                 @endif
             </x-card>
         </div>
 
         <div class="min-w-0 space-y-4">
-            <x-card title="Peserta">
-                <p class="text-sm">{{ $report->dormitory?->name ?? 'Asrama ?' }}@if ($report->room) · Kamar {{ $report->room->number }}@endif</p>
+            <x-card :title="__('Peserta')">
+                <p class="text-sm">{{ $report->dormitory?->name ?? __('Asrama ?') }}@if ($report->room) {{ __('· Kamar :number', ['number' => $report->room->number]) }}@endif</p>
                 <div class="mt-3 grid gap-2">
                     @if ($report->user->phone)
-                        <flux:button icon="phone" :href="'tel:+'.$report->user->phone">Telepon peserta</flux:button>
+                        <flux:button icon="phone" :href="'tel:+'.$report->user->phone">{{ __('Telepon peserta') }}</flux:button>
                     @endif
                     @if ($profile?->emergency_contact_phone)
-                        <flux:button icon="phone" :href="'tel:+'.$profile->emergency_contact_phone">Kontak darurat: {{ $profile->emergency_contact_name }}</flux:button>
+                        <flux:button icon="phone" :href="'tel:+'.$profile->emergency_contact_phone">{{ __('Kontak darurat: :emergency_contact_name', ['emergency_contact_name' => $profile->emergency_contact_name]) }}</flux:button>
                     @endif
                     @if ($profile?->hasGuardianContact() && $profile->guardian_phone !== $profile->emergency_contact_phone)
-                        <flux:button icon="phone" :href="'tel:+'.$profile->guardian_phone">{{ $profile->guardian_relationship?->label() ?? 'Orang tua/wali' }}: {{ $profile->guardian_name }}</flux:button>
+                        <flux:button icon="phone" :href="'tel:+'.$profile->guardian_phone">{{ $profile->guardian_relationship?->label() ?? __('Orang tua/wali') }}: {{ $profile->guardian_name }}</flux:button>
                     @endif
                     @foreach ($report->user->allGuardians as $guardian)
                         @if ($guardian->phone && $guardian->phone !== $profile?->guardian_phone)
-                            <flux:button icon="phone" variant="ghost" :href="'tel:+'.$guardian->phone">Wali: {{ $guardian->name }}</flux:button>
+                            <flux:button icon="phone" variant="ghost" :href="'tel:+'.$guardian->phone">{{ __('Wali: :name', ['name' => $guardian->name]) }}</flux:button>
                         @endif
                     @endforeach
                 </div>
                 <dl class="mt-4 space-y-2 text-sm">
-                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">Alergi</dt><dd @class(['font-semibold', 'text-rica' => $profile?->hasAllergies()])>{{ $profile?->allergies ?: '-' }}</dd></div>
-                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">Riwayat penyakit</dt><dd>{{ $profile?->medical_history ?: '-' }}</dd></div>
+                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Alergi') }}</dt><dd @class(['font-semibold', 'text-rica' => $profile?->hasAllergies()])>{{ $profile?->allergies ?: '-' }}</dd></div>
+                    <div><dt class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Riwayat penyakit') }}</dt><dd>{{ $profile?->medical_history ?: '-' }}</dd></div>
                 </dl>
             </x-card>
 
-            <x-card title="Izin sakit kelas">
+            <x-card :title="__('Izin sakit kelas')">
                 @if ($leave = $report->sickLeave)
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-sm">{{ $leave->periodLabel() }}</p>
@@ -213,35 +213,35 @@ new #[Title('Detail laporan sakit')] class extends Component {
                     </div>
                     @if ($canHandle && $leave->status === ReviewStatus::Pending)
                         <div class="mt-3 flex gap-2">
-                            <flux:button size="sm" variant="primary" icon="check" wire:click="sickLeave(true)">Konfirmasi</flux:button>
-                            <flux:button size="sm" variant="ghost" wire:click="sickLeave(false)">Tidak perlu</flux:button>
+                            <flux:button size="sm" variant="primary" icon="check" wire:click="sickLeave(true)">{{ __('Konfirmasi') }}</flux:button>
+                            <flux:button size="sm" variant="ghost" wire:click="sickLeave(false)">{{ __('Tidak perlu') }}</flux:button>
                         </div>
                     @endif
                 @else
-                    <p class="text-sm text-hutan/60 dark:text-santan/60">Sudah ada izin sakit untuk hari ini atau tidak dibuat.</p>
+                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Sudah ada izin sakit untuk hari ini atau tidak dibuat.') }}</p>
                 @endif
             </x-card>
 
-            <x-card title="Makanan khusus">
+            <x-card :title="__('Makanan khusus')">
                 @foreach ($report->specialMeals as $meal)
                     <div class="flex items-center justify-between gap-2 py-1 text-sm" wire:key="sm-{{ $meal->id }}">
-                        <span class="min-w-0">{{ $meal->request }}@if ($meal->delivered_to_room) · antar kamar @endif</span>
+                        <span class="min-w-0">{{ $meal->request }}@if ($meal->delivered_to_room) {{ __('· antar kamar') }} @endif</span>
                         <x-status-badge :status="$meal->status" />
                     </div>
                 @endforeach
                 @if ($canHandle)
                     <form wire:submit="requestMeal" class="mt-3 space-y-2">
-                        <flux:input wire:model="mealRequest" placeholder="Bubur, tanpa pedas" />
+                        <flux:input wire:model="mealRequest" :placeholder="__('Bubur, tanpa pedas')" />
                         <div class="flex items-center gap-2">
                             <flux:select wire:model="mealType" size="sm" class="flex-1">
-                                <flux:select.option value="">Sepanjang hari</flux:select.option>
+                                <flux:select.option value="">{{ __('Sepanjang hari') }}</flux:select.option>
                                 @foreach ($mealTypes as $type)
                                     <flux:select.option :value="$type->value">{{ $type->label() }}</flux:select.option>
                                 @endforeach
                             </flux:select>
-                            <flux:checkbox wire:model="mealToRoom" label="Antar" />
+                            <flux:checkbox wire:model="mealToRoom" :label="__('Antar')" />
                         </div>
-                        <flux:button type="submit" size="sm" icon="paper-airplane">Kirim ke konsumsi</flux:button>
+                        <flux:button type="submit" size="sm" icon="paper-airplane">{{ __('Kirim ke konsumsi') }}</flux:button>
                     </form>
                 @endif
             </x-card>

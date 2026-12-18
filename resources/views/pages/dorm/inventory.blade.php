@@ -52,14 +52,14 @@ new #[Title('Inventaris kamar')] class extends Component {
         $item = $this->editingId ? DormInventory::query()->findOrFail($this->editingId) : new DormInventory;
         $this->authorize($item->exists ? 'update' : 'create', $item->exists ? $item : DormInventory::class);
 
-        $validator = Validator::make($this->form, DormRequestRequest::inventoryRules(), [], ['dorm_room_id' => 'kamar', 'item_name' => 'nama barang', 'quantity' => 'jumlah', 'condition' => 'kondisi']);
+        $validator = Validator::make($this->form, DormRequestRequest::inventoryRules(), [], ['dorm_room_id' => __('kamar'), 'item_name' => __('nama barang'), 'quantity' => __('jumlah'), 'condition' => __('kondisi')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['form.'.$k => $m])->all());
         }
 
         $item->fill($validator->validated())->save();
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Inventaris tersimpan.');
+        Flux::toast(variant: 'success', text: __('Inventaris tersimpan.'));
     }
 
     public function delete(int $id): void
@@ -67,7 +67,7 @@ new #[Title('Inventaris kamar')] class extends Component {
         $item = DormInventory::query()->findOrFail($id);
         $this->authorize('delete', $item);
         $item->delete();
-        Flux::toast(text: 'Barang dihapus.');
+        Flux::toast(text: __('Barang dihapus.'));
     }
 
     public function with(): array
@@ -83,7 +83,7 @@ new #[Title('Inventaris kamar')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header title="Inventaris kamar" subtitle="Barang di setiap kamar beserta jumlah dan kondisinya." />
+    <x-page-header :title="__('Inventaris kamar')" :subtitle="__('Barang di setiap kamar beserta jumlah dan kondisinya.')" />
 
     <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
         @foreach ($dormitories as $item)
@@ -98,9 +98,9 @@ new #[Title('Inventaris kamar')] class extends Component {
 
     <div class="space-y-4">
         @forelse ($dormitory?->rooms ?? [] as $room)
-            <x-card :title="'Kamar '.$room->number" :subtitle="'Lantai '.$room->floor.' · kapasitas '.$room->capacity" wire:key="room-{{ $room->id }}">
+            <x-card :title="__('Kamar :number', ['number' => $room->number])" :subtitle="__('Lantai :floor · kapasitas :capacity', ['floor' => $room->floor, 'capacity' => $room->capacity])" wire:key="room-{{ $room->id }}">
                 <x-slot:action>
-                    <flux:button size="sm" icon="plus" wire:click="create({{ $room->id }})">Barang</flux:button>
+                    <flux:button size="sm" icon="plus" wire:click="create({{ $room->id }})">{{ __('Barang') }}</flux:button>
                 </x-slot:action>
                 @forelse ($room->inventories as $inv)
                     <div class="flex items-center justify-between gap-2 border-t border-woka-100 py-2 first:border-0 dark:border-hutan-800" wire:key="inv-{{ $inv->id }}">
@@ -110,40 +110,40 @@ new #[Title('Inventaris kamar')] class extends Component {
                         </div>
                         <div class="flex shrink-0 items-center gap-1">
                             <x-status-badge :status="$inv->condition" />
-                            <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="edit({{ $inv->id }})" aria-label="Ubah" />
-                            <x-confirm-button action="delete({{ $inv->id }})" title="Hapus barang ini?" />
+                            <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="edit({{ $inv->id }})" :aria-label="__('Ubah')" />
+                            <x-confirm-button action="delete({{ $inv->id }})" :title="__('Hapus barang ini?')" />
                         </div>
                     </div>
                 @empty
-                    <p class="text-sm text-hutan/60 dark:text-santan/60">Belum ada barang tercatat.</p>
+                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada barang tercatat.') }}</p>
                 @endforelse
             </x-card>
         @empty
-            <x-empty-state icon="archive-box" title="Belum ada kamar" description="Tambahkan kamar di menu Asrama & Kamar." />
+            <x-empty-state icon="archive-box" :title="__('Belum ada kamar')" :description="__('Tambahkan kamar di menu Asrama & Kamar.')" />
         @endforelse
     </div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-sm">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah barang' : 'Barang baru' }}</flux:heading>
-            <flux:select wire:model="form.dorm_room_id" label="Kamar">
+            <flux:heading size="lg">{{ $editingId ? __('Ubah barang') : __('Barang baru') }}</flux:heading>
+            <flux:select wire:model="form.dorm_room_id" :label="__('Kamar')">
                 @foreach ($dormitory?->rooms ?? [] as $room)
-                    <flux:select.option :value="$room->id">Kamar {{ $room->number }}</flux:select.option>
+                    <flux:select.option :value="$room->id">{{ __('Kamar :number', ['number' => $room->number]) }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:input wire:model="form.item_name" label="Nama barang" placeholder="Kasur" />
+            <flux:input wire:model="form.item_name" :label="__('Nama barang')" :placeholder="__('Kasur')" />
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="form.quantity" type="number" min="0" label="Jumlah" />
-                <flux:select wire:model="form.condition" label="Kondisi">
+                <flux:input wire:model="form.quantity" type="number" min="0" :label="__('Jumlah')" />
+                <flux:select wire:model="form.condition" :label="__('Kondisi')">
                     @foreach ($conditions as $c)
                         <flux:select.option :value="$c->value">{{ $c->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>
-            <flux:input wire:model="form.note" label="Catatan (opsional)" />
+            <flux:input wire:model="form.note" :label="__('Catatan (opsional)')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

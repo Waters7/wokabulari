@@ -114,11 +114,11 @@ new #[Title('Survei')] class extends Component {
 
         try {
             $evaluation = $save->handle($validator->validated(), auth()->user(), $this->evaluation);
-            $message = 'Survei tersimpan.';
+            $message = __('Survei tersimpan.');
 
             if ($andPublish && ! $evaluation->isPublished()) {
                 $notified = $publish->publish($evaluation, auth()->user());
-                $message = $notified ? "Survei terbit; {$notified} responden diberi tahu." : 'Survei terbit dan akan dibuka sesuai jadwal.';
+                $message = $notified ? __('Survei terbit; :notified responden diberi tahu.', ['notified' => $notified]) : __('Survei terbit dan akan dibuka sesuai jadwal.');
             }
         } catch (\InvalidArgumentException $e) {
             $this->addError('form.closes_at', $e->getMessage());
@@ -143,8 +143,8 @@ new #[Title('Survei')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header :title="$evaluation ? 'Ubah survei' : 'Survei baru'" :back="route('manage.evaluations.index')"
-                   subtitle="Pilih angkatan dan responden, atur tenggat, lalu susun pertanyaan." />
+    <x-page-header :title="$evaluation ? __('Ubah survei') : __('Survei baru')" :back="route('manage.evaluations.index')"
+                   :subtitle="__('Pilih angkatan dan responden, atur tenggat, lalu susun pertanyaan.')" />
 
     @if (session('status'))
         <flux:callout icon="check-circle" color="green" class="mb-4" :text="session('status')" />
@@ -152,57 +152,57 @@ new #[Title('Survei')] class extends Component {
 
     @if ($locked)
         <flux:callout icon="lock-closed" color="amber" class="mb-4"
-                      heading="Sudah ada jawaban masuk"
-                      text="Agar hasil tetap sahih, sasaran dan pertanyaan dikunci. Judul, keterangan, dan tenggat masih bisa diubah." />
+                      :heading="__('Sudah ada jawaban masuk')"
+                      :text="__('Agar hasil tetap sahih, sasaran dan pertanyaan dikunci. Judul, keterangan, dan tenggat masih bisa diubah.')" />
     @endif
 
     <form wire:submit="save" class="space-y-4">
-        <x-card title="Informasi">
+        <x-card :title="__('Informasi')">
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:input wire:model="form.title" label="Judul" class="sm:col-span-2" required />
-                <flux:select wire:model="form.category" label="Jenis" :disabled="$locked">
+                <flux:input wire:model="form.title" :label="__('Judul')" class="sm:col-span-2" required />
+                <flux:select wire:model="form.category" :label="__('Jenis')" :disabled="$locked">
                     @foreach ($categories as $category)
                         <flux:select.option :value="$category->value">{{ $category->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:switch wire:model="form.is_anonymous" label="Anonim" :disabled="$locked"
-                             description="Nama responden tidak disimpan; hanya hash pencegah isi ganda." />
-                <flux:textarea wire:model="form.description" label="Keterangan untuk responden" rows="2" class="sm:col-span-2"
-                               placeholder="Bantu kami memperbaiki fasilitas belajar dan asrama." />
+                <flux:switch wire:model="form.is_anonymous" :label="__('Anonim')" :disabled="$locked"
+                             :description="__('Nama responden tidak disimpan; hanya hash pencegah isi ganda.')" />
+                <flux:textarea wire:model="form.description" :label="__('Keterangan untuk responden')" rows="2" class="sm:col-span-2"
+                               :placeholder="__('Bantu kami memperbaiki fasilitas belajar dan asrama.')" />
             </div>
         </x-card>
 
-        <x-card title="Sasaran & tenggat">
+        <x-card :title="__('Sasaran & tenggat')">
             <div class="space-y-4">
-                <flux:checkbox.group wire:model="form.batch_ids" label="Angkatan" :disabled="$locked">
+                <flux:checkbox.group wire:model="form.batch_ids" :label="__('Angkatan')" :disabled="$locked">
                     <div class="grid gap-2 sm:grid-cols-2">
                         @foreach ($batches as $batch)
-                            <flux:checkbox :value="(string) $batch->id" :label="$batch->name.($batch->is_active ? ' (aktif)' : '')" />
+                            <flux:checkbox :value="(string) $batch->id" :label="$batch->name.($batch->is_active ? __(' (aktif)') : '')" />
                         @endforeach
                     </div>
                 </flux:checkbox.group>
                 <flux:error name="form.batch_ids" />
 
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <flux:switch wire:model="form.target_participants" label="Peserta angkatan" :disabled="$locked" />
-                    <flux:switch wire:model="form.target_teachers" label="Tim pengajar angkatan" :disabled="$locked"
-                                 description="Pengajar yang mengajar kelas di angkatan terpilih." />
+                    <flux:switch wire:model="form.target_participants" :label="__('Peserta angkatan')" :disabled="$locked" />
+                    <flux:switch wire:model="form.target_teachers" :label="__('Tim pengajar angkatan')" :disabled="$locked"
+                                 :description="__('Pengajar yang mengajar kelas di angkatan terpilih.')" />
                 </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <flux:input wire:model="form.opens_at" type="datetime-local" label="Dibuka (opsional)" :disabled="$locked"
-                                description="Kosongkan agar langsung dibuka saat terbit." />
-                    <flux:input wire:model="form.closes_at" type="datetime-local" label="Tenggat" required />
+                    <flux:input wire:model="form.opens_at" type="datetime-local" :label="__('Dibuka (opsional)')" :disabled="$locked"
+                                :description="__('Kosongkan agar langsung dibuka saat terbit.')" />
+                    <flux:input wire:model="form.closes_at" type="datetime-local" :label="__('Tenggat')" required />
                 </div>
                 <flux:error name="form.target_participants" />
             </div>
         </x-card>
 
-        <x-card :title="'Pertanyaan ('.count($questions).')'">
+        <x-card :title="__('Pertanyaan (:count)', ['count' => count($questions)])">
             @unless ($locked)
                 <x-slot:action>
                     <flux:button size="sm" icon="sparkles" wire:click="useTemplate"
-                                 wire:confirm="Ganti semua pertanyaan dengan templat jenis survei terpilih?">Pakai templat</flux:button>
+                                 wire:confirm="{{ __('Ganti semua pertanyaan dengan templat jenis survei terpilih?') }}">{{ __('Pakai templat') }}</flux:button>
                 </x-slot:action>
             @endunless
             <flux:error name="questions" />
@@ -214,34 +214,34 @@ new #[Title('Survei')] class extends Component {
                             <span class="text-sm font-bold">#{{ $i + 1 }}</span>
                             @unless ($locked)
                                 <div class="flex">
-                                    <flux:button size="xs" variant="ghost" icon="chevron-up" wire:click="moveQuestion({{ $i }}, -1)" aria-label="Naik" :disabled="$i === 0" />
-                                    <flux:button size="xs" variant="ghost" icon="chevron-down" wire:click="moveQuestion({{ $i }}, 1)" aria-label="Turun" :disabled="$i === count($questions) - 1" />
-                                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="removeQuestion({{ $i }})" aria-label="Hapus pertanyaan" />
+                                    <flux:button size="xs" variant="ghost" icon="chevron-up" wire:click="moveQuestion({{ $i }}, -1)" :aria-label="__('Naik')" :disabled="$i === 0" />
+                                    <flux:button size="xs" variant="ghost" icon="chevron-down" wire:click="moveQuestion({{ $i }}, 1)" :aria-label="__('Turun')" :disabled="$i === count($questions) - 1" />
+                                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="removeQuestion({{ $i }})" :aria-label="__('Hapus pertanyaan')" />
                                 </div>
                             @endunless
                         </div>
 
                         @if ($locked)
                             <p class="text-sm font-semibold">{{ $question['body'] }}</p>
-                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ EvaluationQuestionType::from($question['type'])->label() }} · {{ $question['aspect'] ?: 'Umum' }} · {{ EvaluationAudience::from($question['audience'])->label() }}</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ EvaluationQuestionType::from($question['type'])->label() }} · {{ $question['aspect'] ?: __('Umum') }} · {{ EvaluationAudience::from($question['audience'])->label() }}</p>
                         @else
                             <div class="grid gap-2 sm:grid-cols-3">
-                                <flux:select wire:model.live="questions.{{ $i }}.type" label="Tipe" size="sm">
+                                <flux:select wire:model.live="questions.{{ $i }}.type" :label="__('Tipe')" size="sm">
                                     @foreach ($types as $type)
                                         <flux:select.option :value="$type->value">{{ $type->label() }}</flux:select.option>
                                     @endforeach
                                 </flux:select>
-                                <flux:input wire:model="questions.{{ $i }}.aspect" label="Aspek" size="sm" placeholder="Ruang kelas" />
-                                <flux:select wire:model="questions.{{ $i }}.audience" label="Untuk" size="sm">
+                                <flux:input wire:model="questions.{{ $i }}.aspect" :label="__('Aspek')" size="sm" :placeholder="__('Ruang kelas')" />
+                                <flux:select wire:model="questions.{{ $i }}.audience" :label="__('Untuk')" size="sm">
                                     @foreach ($audiences as $audience)
                                         <flux:select.option :value="$audience->value">{{ $audience->label() }}</flux:select.option>
                                     @endforeach
                                 </flux:select>
-                                <flux:textarea wire:model="questions.{{ $i }}.body" label="Pertanyaan" rows="2" class="sm:col-span-3" />
+                                <flux:textarea wire:model="questions.{{ $i }}.body" :label="__('Pertanyaan')" rows="2" class="sm:col-span-3" />
                                 @if ($question['type'] === 'choice')
-                                    <flux:textarea wire:model="questions.{{ $i }}.options" label="Pilihan (satu per baris)" rows="3" class="sm:col-span-3" />
+                                    <flux:textarea wire:model="questions.{{ $i }}.options" :label="__('Pilihan (satu per baris)')" rows="3" class="sm:col-span-3" />
                                 @endif
-                                <flux:switch wire:model="questions.{{ $i }}.is_required" label="Wajib diisi" class="sm:col-span-3" />
+                                <flux:switch wire:model="questions.{{ $i }}.is_required" :label="__('Wajib diisi')" class="sm:col-span-3" />
                             </div>
                         @endif
                     </div>
@@ -250,18 +250,18 @@ new #[Title('Survei')] class extends Component {
 
             @unless ($locked)
                 <div class="mt-3 flex flex-wrap gap-2">
-                    <flux:button size="sm" icon="plus" wire:click="addQuestion('likert')">Skala 1–5</flux:button>
-                    <flux:button size="sm" icon="plus" wire:click="addQuestion('choice')">Pilihan ganda</flux:button>
-                    <flux:button size="sm" icon="plus" wire:click="addQuestion('text')">Isian</flux:button>
+                    <flux:button size="sm" icon="plus" wire:click="addQuestion('likert')">{{ __('Skala 1–5') }}</flux:button>
+                    <flux:button size="sm" icon="plus" wire:click="addQuestion('choice')">{{ __('Pilihan ganda') }}</flux:button>
+                    <flux:button size="sm" icon="plus" wire:click="addQuestion('text')">{{ __('Isian') }}</flux:button>
                 </div>
             @endunless
         </x-card>
 
         <div class="flex flex-wrap justify-end gap-2">
-            <flux:button :href="route('manage.evaluations.index')" wire:navigate variant="ghost">Batal</flux:button>
-            <flux:button type="submit">{{ $evaluation?->isPublished() ? 'Simpan' : 'Simpan draf' }}</flux:button>
+            <flux:button :href="route('manage.evaluations.index')" wire:navigate variant="ghost">{{ __('Batal') }}</flux:button>
+            <flux:button type="submit">{{ $evaluation?->isPublished() ? __('Simpan') : __('Simpan draf') }}</flux:button>
             @unless ($evaluation?->isPublished())
-                <flux:button variant="primary" icon="paper-airplane" wire:click="saveAndPublish">Simpan & terbitkan</flux:button>
+                <flux:button variant="primary" icon="paper-airplane" wire:click="saveAndPublish">{{ __('Simpan & terbitkan') }}</flux:button>
             @endunless
         </div>
     </form>

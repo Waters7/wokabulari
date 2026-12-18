@@ -40,8 +40,8 @@ class ParticipantPasswordRequest extends FormRequest
     public static function messagesFor(): array
     {
         return [
-            'user_ids.required' => 'Pilih peserta dulu.',
-            'password.required' => 'Isi kata sandi baru.',
+            'user_ids.required' => __('Pilih peserta dulu.'),
+            'password.required' => __('Isi kata sandi baru.'),
         ];
     }
 
@@ -50,6 +50,6 @@ class ParticipantPasswordRequest extends FormRequest
      */
     public static function attributesFor(): array
     {
-        return ['password' => 'kata sandi baru'];
+        return ['password' => __('kata sandi baru')];
     }
 }

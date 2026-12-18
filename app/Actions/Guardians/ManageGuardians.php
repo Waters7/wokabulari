@@ -28,7 +28,7 @@ class ManageGuardians
     public function invite(User $participant, User $by, ?string $phone = null, ?string $email = null, ?string $relationship = null): GuardianInvitation
     {
         if (! $participant->isParticipant()) {
-            throw new InvalidArgumentException('Undangan wali hanya untuk peserta.');
+            throw new InvalidArgumentException(__('Undangan wali hanya untuk peserta.'));
         }
 
         $invitation = GuardianInvitation::query()->create([
@@ -56,7 +56,7 @@ class ManageGuardians
     public function shareCode(User $participant): GuardianInvitation
     {
         if (! $participant->isParticipant()) {
-            throw new InvalidArgumentException('Kode wali hanya untuk peserta.');
+            throw new InvalidArgumentException(__('Kode wali hanya untuk peserta.'));
         }
 
         return GuardianInvitation::query()->where('participant_id', $participant->id)->where('created_by', $participant->id)->usable()->latest()->first()
@@ -73,7 +73,7 @@ class ManageGuardians
         $invitation = GuardianInvitation::query()->with('participant')->where('code', strtoupper(trim($code)))->first();
 
         if (! $invitation || ! $invitation->isUsable()) {
-            throw new InvalidArgumentException('Kode undangan tidak valid atau sudah kedaluwarsa. Minta kode baru ke anak atau panitia.');
+            throw new InvalidArgumentException(__('Kode undangan tidak valid atau sudah kedaluwarsa. Minta kode baru ke anak atau panitia.'));
         }
 
         return $invitation;
@@ -90,7 +90,7 @@ class ManageGuardians
         $phone = Phone::normalize($data['phone']);
 
         if (User::query()->where('phone', $phone)->exists()) {
-            throw new InvalidArgumentException('Nomor HP ini sudah terdaftar. Silakan masuk lalu tautkan anak dari menu Hubungkan Anak.');
+            throw new InvalidArgumentException(__('Nomor HP ini sudah terdaftar. Silakan masuk lalu tautkan anak dari menu Hubungkan Anak.'));
         }
 
         return DB::transaction(function () use ($invitation, $data, $phone) {
@@ -116,7 +116,7 @@ class ManageGuardians
     public function link(User $guardian, string $code, string $relationship): GuardianInvitation
     {
         if (! $guardian->isGuardian()) {
-            throw new InvalidArgumentException('Hanya akun wali yang bisa menautkan anak.');
+            throw new InvalidArgumentException(__('Hanya akun wali yang bisa menautkan anak.'));
         }
 
         $invitation = $this->findUsable($code);
@@ -136,7 +136,7 @@ class ManageGuardians
             ->update(['verified_at' => now(), 'verified_by' => $admin->id, 'updated_at' => now()]);
 
         if (! $updated) {
-            throw new InvalidArgumentException('Hubungan ini tidak menunggu verifikasi.');
+            throw new InvalidArgumentException(__('Hubungan ini tidak menunggu verifikasi.'));
         }
 
         activity('wali')->causedBy($admin)->performedOn($guardian)->withProperties(['peserta' => $participant->name])->log('Memverifikasi hubungan wali');

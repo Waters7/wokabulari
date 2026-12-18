@@ -14,8 +14,8 @@
            class="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-zinc-200/70 transition hover:ring-woka-200 dark:bg-hutan-900 dark:ring-hutan-800">
             <flux:icon.identification class="size-5 shrink-0 text-woka dark:text-woka-light" />
             <span class="min-w-0 flex-1">
-                <span class="block font-semibold">Lengkapi biodata</span>
-                <span class="block text-xs text-hutan/50 dark:text-santan/50">Baru {{ $biodata }}% terisi</span>
+                <span class="block font-semibold">{{ __('Lengkapi biodata') }}</span>
+                <span class="block text-xs text-hutan/50 dark:text-santan/50">{{ __('Baru :biodata% terisi', ['biodata' => $biodata]) }}</span>
             </span>
             <flux:icon.chevron-right class="size-4 shrink-0 text-hutan/40" />
         </a>
@@ -32,10 +32,10 @@
            class="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-zinc-200/70 transition hover:ring-woka-200 dark:bg-hutan-900 dark:ring-hutan-800">
             <flux:icon.trophy class="size-5 shrink-0 text-kunyit-700 dark:text-kunyit" />
             <span class="min-w-0 flex-1">
-                <span class="block text-xs text-hutan/50 dark:text-santan/50">Peserta terbaik minggu ini</span>
-                <span class="block truncate font-semibold">{{ $best['user']->is($me) ? 'Kamu! 🎉' : $best['user']->displayName() }}</span>
+                <span class="block text-xs text-hutan/50 dark:text-santan/50">{{ __('Peserta terbaik minggu ini') }}</span>
+                <span class="block truncate font-semibold">{{ $best['user']->is($me) ? __('Kamu! 🎉') : $best['user']->displayName() }}</span>
             </span>
-            <span class="shrink-0 text-sm font-semibold tabular-nums">{{ angka($best['points']) }} poin</span>
+            <span class="shrink-0 text-sm font-semibold tabular-nums">{{ jumlah(':count poin', $best['points'], ['count' => angka($best['points'])]) }}</span>
         </a>
     @endif
 </div>

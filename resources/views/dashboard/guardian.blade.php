@@ -8,9 +8,9 @@
 
 <div class="space-y-4">
     @if ($pendingApprovals)
-        <flux:callout icon="bell-alert" color="amber" :heading="$pendingApprovals.' izin keluar menunggu persetujuan Bapak/Ibu'">
+        <flux:callout icon="bell-alert" color="amber" :heading="__(':count izin keluar menunggu persetujuan Bapak/Ibu', ['count' => $pendingApprovals])">
             <x-slot:actions>
-                <flux:button size="sm" :href="route('guardian.approvals')" wire:navigate>Lihat</flux:button>
+                <flux:button size="sm" :href="route('guardian.approvals')" wire:navigate>{{ __('Lihat') }}</flux:button>
             </x-slot:actions>
         </flux:callout>
     @endif
@@ -21,18 +21,18 @@
                 <flux:avatar :name="$ward->name" :initials="$ward->initials()" />
                 <div class="min-w-0 flex-1">
                     <p class="truncate font-display text-lg font-bold">{{ $ward->name }}</p>
-                    <p class="truncate text-sm text-hutan/60 dark:text-santan/60">{{ $ward->currentRoomAssignment?->room?->dormitory?->name ?? 'Program SMK Go Global' }}</p>
+                    <p class="truncate text-sm text-hutan/60 dark:text-santan/60">{{ $ward->currentRoomAssignment?->room?->dormitory?->name ?? __('Program SMK Go Global') }}</p>
                 </div>
                 <flux:icon.chevron-right class="size-5 shrink-0 text-hutan/40 dark:text-santan/40" />
             </div>
             <div class="mt-3 flex flex-wrap gap-2 text-xs">
-                <span class="flex items-center gap-1">Kelas: @if ($c = $classToday->get($ward->id)) <x-status-badge :status="$c->status" /> @else <flux:badge size="sm">Belum absen</flux:badge> @endif</span>
-                <span class="flex items-center gap-1">Asrama: @if ($d = $dormToday->get($ward->id)) <x-status-badge :status="$d->status" /> @else <flux:badge size="sm">Belum absen</flux:badge> @endif</span>
+                <span class="flex items-center gap-1">{{ __('Kelas:') }} @if ($c = $classToday->get($ward->id)) <x-status-badge :status="$c->status" /> @else <flux:badge size="sm">{{ __('Belum absen') }}</flux:badge> @endif</span>
+                <span class="flex items-center gap-1">{{ __('Asrama:') }} @if ($d = $dormToday->get($ward->id)) <x-status-badge :status="$d->status" /> @else <flux:badge size="sm">{{ __('Belum absen') }}</flux:badge> @endif</span>
             </div>
         </x-card>
     @empty
-        <x-empty-state icon="link" title="Belum ada anak terhubung" description="Masukkan kode undangan dari panitia atau dari profil anak.">
-            <flux:button :href="route('guardian.link')" wire:navigate variant="primary">Hubungkan anak</flux:button>
+        <x-empty-state icon="link" :title="__('Belum ada anak terhubung')" :description="__('Masukkan kode undangan dari panitia atau dari profil anak.')">
+            <flux:button :href="route('guardian.link')" wire:navigate variant="primary">{{ __('Hubungkan anak') }}</flux:button>
         </x-empty-state>
     @endforelse
 </div>

@@ -24,11 +24,11 @@ class ManageDormRequests
     public function submit(User $participant, array $data, ?UploadedFile $photo = null): DormRequest
     {
         if (! $participant->isParticipant()) {
-            throw new InvalidArgumentException('Keluhan asrama diajukan oleh peserta.');
+            throw new InvalidArgumentException(__('Keluhan asrama diajukan oleh peserta.'));
         }
 
         if (! $participant->livesInDorm()) {
-            throw new InvalidArgumentException('Keluhan asrama hanya untuk peserta yang tinggal di asrama.');
+            throw new InvalidArgumentException(__('Keluhan asrama hanya untuk peserta yang tinggal di asrama.'));
         }
 
         return DormRequest::query()->create([
@@ -45,7 +45,7 @@ class ManageDormRequests
     public function update(DormRequest $request, User $officer, DormRequestStatus $status, ?string $note = null, ?Priority $priority = null): DormRequest
     {
         if ($status === DormRequestStatus::Resolved && blank($note)) {
-            throw new InvalidArgumentException('Catatan penyelesaian wajib diisi.');
+            throw new InvalidArgumentException(__('Catatan penyelesaian wajib diisi.'));
         }
 
         $request->update([

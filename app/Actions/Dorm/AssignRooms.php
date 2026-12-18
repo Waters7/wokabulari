@@ -19,14 +19,14 @@ class AssignRooms
     public function assign(DormRoom $room, User $participant, User $actor): DormRoomAssignment
     {
         if (! $participant->isParticipant()) {
-            throw new InvalidArgumentException('Hanya peserta yang bisa ditempatkan di kamar.');
+            throw new InvalidArgumentException(__('Hanya peserta yang bisa ditempatkan di kamar.'));
         }
 
         $room->loadMissing('dormitory');
         $gender = $participant->profile?->gender;
 
         if ($gender && $room->dormitory->gender !== $gender) {
-            throw new InvalidArgumentException("{$participant->name} tidak bisa ditempatkan di asrama {$room->dormitory->gender->dormLabel()}.");
+            throw new InvalidArgumentException(__(':participant tidak bisa ditempatkan di asrama :dorm_label.', ['participant' => $participant->name, 'dorm_label' => $room->dormitory->gender->dormLabel()]));
         }
 
         $current = $participant->currentRoomAssignment;
@@ -35,7 +35,7 @@ class AssignRooms
         }
 
         if ($room->activeAssignments()->count() >= $room->capacity) {
-            throw new InvalidArgumentException("Kamar {$room->number} sudah penuh.");
+            throw new InvalidArgumentException(__('Kamar :number sudah penuh.', ['number' => $room->number]));
         }
 
         $assignment = DB::transaction(function () use ($room, $participant) {
@@ -78,16 +78,16 @@ class AssignRooms
             $gender = $user->profile?->gender;
 
             if ($user->profile?->lives_in_dorm === false) {
-                $skipped[$user->id] = 'Tidak tinggal di asrama';
+                $skipped[$user->id] = __('Tidak tinggal di asrama');
             } elseif ($user->currentRoomAssignment) {
-                $skipped[$user->id] = 'Sudah di kamar '.$user->currentRoomAssignment->room?->number;
+                $skipped[$user->id] = __('Sudah di kamar :number', ['number' => $user->currentRoomAssignment->room?->number]);
             } elseif (! $gender) {
-                $skipped[$user->id] = 'Jenis kelamin belum diisi';
+                $skipped[$user->id] = __('Jenis kelamin belum diisi');
             } elseif ($room = $rooms->first(fn (DormRoom $room) => $room->dormitory->gender === $gender && $free[$room->id] > 0)) {
                 $placements[$user->id] = $room->id;
                 $free[$room->id]--;
             } else {
-                $skipped[$user->id] = 'Kamar asrama '.mb_strtolower($gender->dormLabel()).' penuh';
+                $skipped[$user->id] = __('Kamar asrama :dorm_label penuh', ['dorm_label' => mb_strtolower($gender->dormLabel())]);
             }
         }
 

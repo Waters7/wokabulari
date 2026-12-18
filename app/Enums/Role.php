@@ -14,15 +14,7 @@ enum Role: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::SuperAdmin => 'Super Admin',
-            self::Leader => 'Pimpinan',
-            self::ProgramAdmin => 'Admin Program',
-            self::Teacher => 'Pengajar',
-            self::Staff => 'Tim Kerja',
-            self::Participant => 'Peserta',
-            self::Guardian => 'Orang Tua/Wali',
-        };
+        return teks('role-labels.'.$this->value);
     }
 
     public function color(): string

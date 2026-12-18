@@ -55,8 +55,8 @@ class PointAward extends Model
     public function description(): string
     {
         $context = match (true) {
-            $this->assignment !== null => 'Tugas: '.$this->assignment->title,
-            $this->quiz !== null => 'Quiz: '.$this->quiz->title,
+            $this->assignment !== null => __('Tugas: :this', ['this' => $this->assignment->title]),
+            $this->quiz !== null => __('Quiz: :this', ['this' => $this->quiz->title]),
             default => null,
         };
 

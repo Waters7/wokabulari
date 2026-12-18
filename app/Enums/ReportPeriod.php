@@ -19,10 +19,10 @@ enum ReportPeriod: string
     public function label(): string
     {
         return match ($this) {
-            self::Daily => 'Harian',
-            self::Weekly => 'Mingguan',
-            self::Monthly => 'Bulanan',
-            self::Range => 'Rentang',
+            self::Daily => __('Harian'),
+            self::Weekly => __('Mingguan'),
+            self::Monthly => __('Bulanan'),
+            self::Range => __('Rentang'),
         };
     }
 

@@ -87,7 +87,7 @@ class DormRoster
                 $attendance->fill([
                     'dormitory_id' => $dormitory->id,
                     'status' => $row['status'] === DormAttendanceStatus::Rejected || $row['status'] === null ? DormAttendanceStatus::NotPresent : $row['status'],
-                    'note' => $attendance->note ?? 'Ditutup otomatis',
+                    'note' => $attendance->note ?? __('Ditutup otomatis'),
                 ])->save();
                 $created++;
             }
@@ -108,12 +108,12 @@ class DormRoster
 
         DormExitPermit::query()->whereIn('user_id', $userIds)->covering(CarbonImmutable::parse($date))->get()
             ->each(function (DormExitPermit $permit) use (&$flags) {
-                $flags[$permit->user_id][] = 'Izin keluar ('.$permit->type->label().')';
+                $flags[$permit->user_id][] = __('Izin keluar (:permit)', ['permit' => $permit->type->label()]);
             });
 
         HealthReport::query()->whereIn('user_id', $userIds)->open()->get()->unique('user_id')
             ->each(function (HealthReport $report) use (&$flags) {
-                $flags[$report->user_id][] = 'Sakit ('.$report->severity->label().')';
+                $flags[$report->user_id][] = __('Sakit (:report)', ['report' => $report->severity->label()]);
             });
 
         return $flags;

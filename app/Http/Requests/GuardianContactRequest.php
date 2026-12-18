@@ -46,6 +46,6 @@ class GuardianContactRequest extends FormRequest
      */
     public static function attributesFor(): array
     {
-        return ['guardian_name' => 'nama orang tua/wali', 'guardian_relationship' => 'hubungan', 'guardian_phone' => 'No. HP orang tua/wali'];
+        return ['guardian_name' => __('nama orang tua/wali'), 'guardian_relationship' => __('hubungan'), 'guardian_phone' => __('No. HP orang tua/wali')];
     }
 }

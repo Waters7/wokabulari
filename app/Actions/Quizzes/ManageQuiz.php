@@ -34,11 +34,11 @@ class ManageQuiz
         $session = filled($data['learning_session_id'] ?? null) ? LearningSession::find($data['learning_session_id']) : null;
 
         if ($session && $session->classroom_id !== $classroom->id) {
-            throw new InvalidArgumentException('Sesi tidak berada di kelas yang sama.');
+            throw new InvalidArgumentException(__('Sesi tidak berada di kelas yang sama.'));
         }
 
         if ($quiz?->exists && $quiz->classroom_id !== $classroom->id && $quiz->attempts()->exists()) {
-            throw new InvalidArgumentException('Kelas tidak bisa diganti karena quiz sudah dikerjakan peserta.');
+            throw new InvalidArgumentException(__('Kelas tidak bisa diganti karena quiz sudah dikerjakan peserta.'));
         }
 
         $quiz ??= new Quiz(['status' => QuizStatus::Draft, 'teacher_id' => $teacher->id]);
@@ -74,7 +74,7 @@ class ManageQuiz
     public function relocate(Quiz $quiz, ?LearningSession $session, QuizType $type, string $title): Quiz
     {
         if ($session && $session->classroom_id !== $quiz->classroom_id) {
-            throw new InvalidArgumentException('Sesi tujuan harus di kelas yang sama.');
+            throw new InvalidArgumentException(__('Sesi tujuan harus di kelas yang sama.'));
         }
 
         DB::transaction(function () use ($quiz, $session, $type, $title) {
@@ -225,7 +225,7 @@ class ManageQuiz
         [$base, $extra] = [intdiv($cents, $ids->count()), $cents % $ids->count()];
 
         if ($base < 1) {
-            throw new InvalidArgumentException('Total poin terlalu kecil untuk '.$ids->count().' soal.');
+            throw new InvalidArgumentException(__('Total poin terlalu kecil untuk :count soal.', ['count' => $ids->count()]));
         }
 
         DB::transaction(function () use ($quiz, $ids, $base, $extra) {
@@ -273,7 +273,7 @@ class ManageQuiz
     public function publish(Quiz $quiz): void
     {
         if (! $quiz->questions()->exists()) {
-            throw new InvalidArgumentException('Tambahkan soal sebelum menerbitkan quiz.');
+            throw new InvalidArgumentException(__('Tambahkan soal sebelum menerbitkan quiz.'));
         }
 
         $quiz->update(['status' => QuizStatus::Published]);
@@ -296,7 +296,7 @@ class ManageQuiz
     public function delete(Quiz $quiz): void
     {
         if ($quiz->attempts()->exists()) {
-            throw new InvalidArgumentException('Quiz sudah dikerjakan peserta sehingga tidak bisa dihapus. Tutup quiz bila tidak dipakai lagi.');
+            throw new InvalidArgumentException(__('Quiz sudah dikerjakan peserta sehingga tidak bisa dihapus. Tutup quiz bila tidak dipakai lagi.'));
         }
 
         $quiz->delete();
@@ -306,7 +306,7 @@ class ManageQuiz
     protected function ensureEditable(Quiz $quiz): void
     {
         if ($quiz->attempts()->exists()) {
-            throw new InvalidArgumentException('Soal tidak bisa diubah karena quiz sudah dikerjakan peserta.');
+            throw new InvalidArgumentException(__('Soal tidak bisa diubah karena quiz sudah dikerjakan peserta.'));
         }
     }
 }

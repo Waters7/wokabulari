@@ -17,14 +17,14 @@ class SpecialMealNeededNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Makanan khusus: '.$this->request->user->name;
+        return __('Makanan khusus: :this', ['this' => $this->request->user->name]);
     }
 
     public function body(): string
     {
         $room = $this->request->user->currentRoomAssignment?->room;
 
-        return $this->request->request.($this->request->delivered_to_room && $room ? " · antar ke kamar {$room->number}" : '');
+        return $this->request->request.($this->request->delivered_to_room && $room ? __(' · antar ke kamar :number', ['number' => $room->number]) : '');
     }
 
     public function url(): ?string

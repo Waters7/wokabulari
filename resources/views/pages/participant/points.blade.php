@@ -66,11 +66,11 @@ new #[Title('Poin & lencana')] class extends Component {
         return [
             'badge' => $badge->name,
             'description' => $badge->description,
-            'earned' => 'Diraih '.tanggal($badge->pivot->earned_at),
+            'earned' => __('Diraih :earned_at', ['earned_at' => tanggal($badge->pivot->earned_at)]),
             'name' => $user->name,
             'showName' => ! $user->leaderboard_anonymous,
             'classroom' => $user->activeClassroom()?->name,
-            'level' => ($level ? 'Level '.$level->name.' · ' : '').angka($total).' poin',
+            'level' => ($level ? __('Level :level · ', ['level' => $level->name]) : '').jumlah(':count poin', $total, ['count' => angka($total)]),
             'program' => 'SMK Go Global · '.setting('program.organizer'),
             'tagline' => 'Kaya Kosakata, Torang Go Global!',
             'hashtags' => '#SMKGoGlobal #Wokabulari',
@@ -83,7 +83,7 @@ new #[Title('Poin & lencana')] class extends Component {
     public function updatedAnonymous(bool $value): void
     {
         auth()->user()->forceFill(['leaderboard_anonymous' => $value])->save();
-        Flux::toast(text: $value ? 'Nama disembunyikan di peringkat (tampil inisial).' : 'Nama ditampilkan di peringkat.');
+        Flux::toast(text: $value ? __('Nama disembunyikan di peringkat (tampil inisial).') : __('Nama ditampilkan di peringkat.'));
     }
 
     public function with(PointService $points, LevelService $levels): array
@@ -111,17 +111,17 @@ new #[Title('Poin & lencana')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Poin & lencana" subtitle="Kumpulkan poin dari hadir, tugas, quiz, dan rating mingguan. Terlambat absen mengurangi poin.">
+    <x-page-header :title="__('Poin & lencana')" :subtitle="__('Kumpulkan poin dari hadir, tugas, quiz, dan rating mingguan. Terlambat absen mengurangi poin.')">
         <x-slot:actions>
             @if (Route::has('leaderboard'))
-                <flux:button icon="trophy" size="sm" :href="route('leaderboard')" wire:navigate>Peringkat</flux:button>
+                <flux:button icon="trophy" size="sm" :href="route('leaderboard')" wire:navigate>{{ __('Peringkat') }}</flux:button>
             @endif
         </x-slot:actions>
     </x-page-header>
 
     <x-gamification.level-card :progress="$progress" :streak="$streak" :week="$week" class="mb-4" />
 
-    <x-card title="Perjalanan level" class="mb-4">
+    <x-card :title="__('Perjalanan level')" class="mb-4">
         <ol class="flex items-start justify-between gap-1">
             @foreach ($levels as $level)
                 @php($reached = $progress['points'] >= $level->min_points)
@@ -136,7 +136,7 @@ new #[Title('Poin & lencana')] class extends Component {
         </ol>
     </x-card>
 
-    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Lencana</h2>
+    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Lencana') }}</h2>
     <div class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         @foreach ($badges as ['badge' => $badge, 'earned' => $earned])
             <div @class(['rounded-2xl p-3 text-center ring-1', 'bg-white ring-kunyit dark:bg-hutan-900' => $earned, 'bg-santan/60 ring-woka-100 opacity-70 dark:bg-hutan-900/40 dark:ring-hutan-800' => ! $earned]) wire:key="b-{{ $badge->id }}">
@@ -144,28 +144,28 @@ new #[Title('Poin & lencana')] class extends Component {
                     <flux:icon :name="$earned ? ($badge->icon ?? 'trophy') : 'lock-closed'" class="size-6" />
                 </span>
                 <p class="mt-2 text-sm font-semibold leading-tight">{{ $badge->name }}</p>
-                <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ $earned ? 'Diraih '.tanggal($earned) : $badge->description }}</p>
+                <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ $earned ? __('Diraih :date', ['date' => tanggal($earned)]) : $badge->description }}</p>
                 @if ($earned)
-                    <flux:button size="xs" variant="ghost" icon="share" class="mt-2" wire:click="share({{ $badge->id }})">Bagikan</flux:button>
+                    <flux:button size="xs" variant="ghost" icon="share" class="mt-2" wire:click="share({{ $badge->id }})">{{ __('Bagikan') }}</flux:button>
                 @endif
             </div>
         @endforeach
     </div>
 
     <x-card class="mb-5">
-        <flux:switch wire:model.live="anonymous" label="Sembunyikan nama di peringkat" description="Teman hanya melihat inisialmu." />
+        <flux:switch wire:model.live="anonymous" :label="__('Sembunyikan nama di peringkat')" :description="__('Teman hanya melihat inisialmu.')" />
     </x-card>
 
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Riwayat poin</h2>
+        <h2 class="text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Riwayat poin') }}</h2>
         @if ($weekPenalty < 0)
-            <span class="rounded-full bg-rica-50 px-2.5 py-1 text-xs font-semibold text-rica dark:bg-hutan-800" data-test="week-penalty">Pengurangan minggu ini: {{ $weekPenalty }} poin</span>
+            <span class="rounded-full bg-rica-50 px-2.5 py-1 text-xs font-semibold text-rica dark:bg-hutan-800" data-test="week-penalty">{{ __('Pengurangan minggu ini: :week_penalty poin', ['week_penalty' => $weekPenalty]) }}</span>
         @endif
     </div>
-    <flux:radio.group wire:model.live="kind" variant="segmented" size="sm" class="mb-3" aria-label="Jenis riwayat">
-        <flux:radio value="all" label="Semua" class="data-checked:bg-woka! data-checked:text-white!" />
-        <flux:radio value="plus" label="Penambahan" class="data-checked:bg-woka! data-checked:text-white!" />
-        <flux:radio value="minus" label="Pengurangan" class="data-checked:bg-rica! data-checked:text-white!" />
+    <flux:radio.group wire:model.live="kind" variant="segmented" size="sm" class="mb-3" :aria-label="__('Jenis riwayat')">
+        <flux:radio value="all" :label="__('Semua')" class="data-checked:bg-woka! data-checked:text-white!" />
+        <flux:radio value="plus" :label="__('Penambahan')" class="data-checked:bg-woka! data-checked:text-white!" />
+        <flux:radio value="minus" :label="__('Pengurangan')" class="data-checked:bg-rica! data-checked:text-white!" />
     </flux:radio.group>
     <x-card :padding="false" class="divide-y divide-woka-100 dark:divide-hutan-800">
         @forelse ($transactions as $tx)
@@ -180,7 +180,7 @@ new #[Title('Poin & lencana')] class extends Component {
                 <span @class(['shrink-0 font-display text-lg font-bold', 'text-woka dark:text-woka-light' => $tx->points > 0, 'text-rica' => $tx->points < 0])>{{ $tx->points > 0 ? '+' : '' }}{{ $tx->points }}</span>
             </div>
         @empty
-            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ $kind === 'minus' ? 'Tidak ada pengurangan poin. Pertahankan!' : 'Belum ada poin. Absen tepat waktu besok untuk +10!' }}</p>
+            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ $kind === 'minus' ? __('Tidak ada pengurangan poin. Pertahankan!') : __('Belum ada poin. Absen tepat waktu besok untuk +10!') }}</p>
         @endforelse
     </x-card>
     <div class="mt-3">{{ $transactions->links() }}</div>
@@ -189,33 +189,33 @@ new #[Title('Poin & lencana')] class extends Component {
         @if ($shareCard)
             <div x-data="badgeShare(@js($shareCard))" wire:key="share-{{ $shareBadge->id }}" class="space-y-4" data-test="badge-share">
                 <div>
-                    <flux:heading size="lg">Bagikan lencana</flux:heading>
-                    <flux:text class="mt-1">Pamerkan "{{ $shareBadge->name }}" ke Instagram, WhatsApp, atau TikTok.</flux:text>
+                    <flux:heading size="lg">{{ __('Bagikan lencana') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Pamerkan ":name" ke Instagram, WhatsApp, atau TikTok.', ['name' => $shareBadge->name]) }}</flux:text>
                 </div>
                 {{-- Ikon lencana dibaca skrip untuk digambar di kartu. --}}
                 <template x-ref="icon"><flux:icon :name="$shareBadge->icon ?? 'trophy'" variant="solid" /></template>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <div class="inline-flex rounded-lg bg-zinc-100 p-1 text-sm dark:bg-hutan-800" role="radiogroup" aria-label="Ukuran gambar">
-                        <button type="button" @click="format = 'story'" :class="format === 'story' ? 'bg-woka text-white' : 'text-hutan/70 dark:text-santan/70'" class="min-h-9 rounded-md px-3 font-semibold">Story 9:16</button>
-                        <button type="button" @click="format = 'square'" :class="format === 'square' ? 'bg-woka text-white' : 'text-hutan/70 dark:text-santan/70'" class="min-h-9 rounded-md px-3 font-semibold">Kotak 1:1</button>
+                    <div class="inline-flex rounded-lg bg-zinc-100 p-1 text-sm dark:bg-hutan-800" role="radiogroup" aria-label="{{ __('Ukuran gambar') }}">
+                        <button type="button" @click="format = 'story'" :class="format === 'story' ? 'bg-woka text-white' : 'text-hutan/70 dark:text-santan/70'" class="min-h-9 rounded-md px-3 font-semibold">{{ __('Story 9:16') }}</button>
+                        <button type="button" @click="format = 'square'" :class="format === 'square' ? 'bg-woka text-white' : 'text-hutan/70 dark:text-santan/70'" class="min-h-9 rounded-md px-3 font-semibold">{{ __('Kotak 1:1') }}</button>
                     </div>
                     <label class="flex min-h-9 items-center gap-2 text-sm">
-                        <input type="checkbox" x-model="showName" class="size-4 rounded border-zinc-300 text-woka focus:ring-woka"> Tampilkan nama
+                        <input type="checkbox" x-model="showName" class="size-4 rounded border-zinc-300 text-woka focus:ring-woka"> {{ __('Tampilkan nama') }}
                     </label>
                 </div>
 
                 <div class="relative flex justify-center rounded-xl bg-zinc-50 p-2 dark:bg-hutan-950">
-                    <canvas x-ref="canvas" class="max-h-[50vh] w-auto max-w-full rounded-lg shadow" aria-label="Pratinjau kartu lencana"></canvas>
-                    <span :class="busy ? 'flex' : 'hidden'" class="absolute inset-0 hidden items-center justify-center rounded-xl bg-white/70 text-xs text-hutan/70 dark:bg-hutan-950/70 dark:text-santan/70">Menyiapkan gambar…</span>
+                    <canvas x-ref="canvas" class="max-h-[50vh] w-auto max-w-full rounded-lg shadow" aria-label="{{ __('Pratinjau kartu lencana') }}"></canvas>
+                    <span :class="busy ? 'flex' : 'hidden'" class="absolute inset-0 hidden items-center justify-center rounded-xl bg-white/70 text-xs text-hutan/70 dark:bg-hutan-950/70 dark:text-santan/70">{{ __('Menyiapkan gambar…') }}</span>
                 </div>
                 <p x-show="error" x-text="error" class="text-sm text-red-600"></p>
 
                 <div class="flex flex-wrap justify-end gap-2">
-                    <flux:button variant="ghost" icon="arrow-down-tray" x-on:click="download()">Unduh gambar</flux:button>
-                    <flux:button variant="primary" icon="share" x-show="canShare" x-on:click="share()">Bagikan</flux:button>
+                    <flux:button variant="ghost" icon="arrow-down-tray" x-on:click="download()">{{ __('Unduh gambar') }}</flux:button>
+                    <flux:button variant="primary" icon="share" x-show="canShare" x-on:click="share()">{{ __('Bagikan') }}</flux:button>
                 </div>
-                <p class="text-xs text-hutan/50 dark:text-santan/50">Gambar dibuat di HP-mu dan tidak diunggah ke server. Tanpa tombol Bagikan? Unduh lalu unggah dari galeri.</p>
+                <p class="text-xs text-hutan/50 dark:text-santan/50">{{ __('Gambar dibuat di HP-mu dan tidak diunggah ke server. Tanpa tombol Bagikan? Unduh lalu unggah dari galeri.') }}</p>
             </div>
         @endif
     </flux:modal>

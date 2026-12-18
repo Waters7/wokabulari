@@ -19,7 +19,7 @@ class UpdateBiodata
     public function handle(User $participant, array $data): ParticipantProfile
     {
         if (! $participant->isParticipant()) {
-            throw new InvalidArgumentException('Biodata hanya untuk peserta.');
+            throw new InvalidArgumentException(__('Biodata hanya untuk peserta.'));
         }
 
         $profile = $participant->profile ?? $participant->profile()->make();

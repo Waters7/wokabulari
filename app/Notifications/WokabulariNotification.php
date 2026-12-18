@@ -76,15 +76,15 @@ abstract class WokabulariNotification extends Notification implements ShouldQueu
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject('WOKABULARI · '.$this->title())
-            ->greeting('Halo, '.$notifiable->name.'!')
+            ->subject(__('WOKABULARI · :this', ['this' => $this->title()]))
+            ->greeting(__('Halo, :notifiable!', ['notifiable' => $notifiable->name]))
             ->line($this->body());
 
         if ($url = $this->url()) {
-            $mail->action('Buka Wokabulari', $url);
+            $mail->action(__('Buka Wokabulari'), $url);
         }
 
-        return $mail->salutation('Salam, Tim Wokabulari');
+        return $mail->salutation(__('Salam, Tim Wokabulari'));
     }
 
     public function toWhatsApp(object $notifiable): string

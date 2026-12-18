@@ -126,10 +126,10 @@ class Announcement extends Model
     public function audienceLabel(): string
     {
         return match ($this->audience) {
-            AnnouncementAudience::All => 'Semua',
-            AnnouncementAudience::Classroom => $this->classroom?->name ?? 'Kelas',
-            AnnouncementAudience::Dormitory => $this->dormitory?->name ?? 'Asrama',
-            AnnouncementAudience::Role => $this->target_role?->label() ?? 'Peran',
+            AnnouncementAudience::All => __('Semua'),
+            AnnouncementAudience::Classroom => $this->classroom?->name ?? __('Kelas'),
+            AnnouncementAudience::Dormitory => $this->dormitory?->name ?? __('Asrama'),
+            AnnouncementAudience::Role => $this->target_role?->label() ?? __('Peran'),
         };
     }
 

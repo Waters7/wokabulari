@@ -23,24 +23,24 @@ class ExtendMealWindow
     public function handle(MealSchedule $schedule, User $by, string $until, ?string $note = null, bool $notify = true): int
     {
         if ($schedule->date->lt(today())) {
-            throw new InvalidArgumentException('Jadwal hari yang sudah lewat tidak bisa diperpanjang.');
+            throw new InvalidArgumentException(__('Jadwal hari yang sudah lewat tidak bisa diperpanjang.'));
         }
 
         $ends = $schedule->date->setTimeFromTimeString($until);
 
         if ($ends->lte($schedule->ends_at)) {
-            throw new InvalidArgumentException('Jam baru harus setelah jam selesai sekarang ('.jam($schedule->ends_at).').');
+            throw new InvalidArgumentException(__('Jam baru harus setelah jam selesai sekarang (:ends_at).', ['ends_at' => jam($schedule->ends_at)]));
         }
 
         if ($schedule->date->isToday() && $ends->lte(now())) {
-            throw new InvalidArgumentException('Jam baru harus setelah jam sekarang.');
+            throw new InvalidArgumentException(__('Jam baru harus setelah jam sekarang.'));
         }
 
         $schedule->update([
             'ends_at' => $ends,
             'extended_at' => now(),
             'extended_by' => $by->id,
-            'late_note' => filled($note) ? mb_substr(trim($note), 0, 200) : 'Makanan terlambat',
+            'late_note' => filled($note) ? mb_substr(trim($note), 0, 200) : __('Makanan terlambat'),
         ]);
 
         if (! $notify || ! $schedule->date->isToday() || now()->lt($schedule->starts_at->subHour())) {

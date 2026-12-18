@@ -49,7 +49,7 @@ new #[Title('Izin keluar asrama')] class extends Component {
         }
 
         $this->showDecision = false;
-        Flux::toast(variant: $this->approve ? 'success' : 'warning', text: $this->approve ? 'Izin disetujui, QR dikirim ke peserta.' : 'Izin ditolak.');
+        Flux::toast(variant: $this->approve ? 'success' : 'warning', text: $this->approve ? __('Izin disetujui, QR dikirim ke peserta.') : __('Izin ditolak.'));
     }
 
     public function with(): array
@@ -75,22 +75,22 @@ new #[Title('Izin keluar asrama')] class extends Component {
 }; ?>
 
 <div wire:poll.30s>
-    <x-page-header title="Izin keluar asrama" subtitle="Setujui pengajuan, pantau yang sedang keluar dan yang terlambat kembali.">
+    <x-page-header :title="__('Izin keluar asrama')" :subtitle="__('Setujui pengajuan, pantau yang sedang keluar dan yang terlambat kembali.')">
         <x-slot:actions>
             @if (Route::has('dorm.manage.scan'))
-                <flux:button icon="qr-code" :href="route('dorm.manage.scan')" wire:navigate variant="primary">Pindai QR</flux:button>
+                <flux:button icon="qr-code" :href="route('dorm.manage.scan')" wire:navigate variant="primary">{{ __('Pindai QR') }}</flux:button>
             @endif
         </x-slot:actions>
     </x-page-header>
 
     <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-4">
-        <flux:radio value="pending" :label="'Menunggu ('.$counts['pending'].')'" />
-        <flux:radio value="active" :label="'Berlaku ('.$counts['active'].')'" />
-        <flux:radio value="done" :label="'Riwayat'" />
+        <flux:radio value="pending" :label="__('Menunggu (:pending)', ['pending' => $counts['pending']])" />
+        <flux:radio value="active" :label="__('Berlaku (:active)', ['active' => $counts['active']])" />
+        <flux:radio value="done" :label="__('Riwayat')" />
     </flux:radio.group>
 
     @if ($counts['late'] > 0)
-        <flux:callout icon="exclamation-triangle" color="red" class="mb-4" :text="$counts['late'].' peserta terlambat kembali. Hubungi lewat nomor kontak di bawah.'" />
+        <flux:callout icon="exclamation-triangle" color="red" class="mb-4" :text="__(':late peserta terlambat kembali. Hubungi lewat nomor kontak di bawah.', ['late' => $counts['late']])" />
     @endif
 
     <div class="space-y-3">
@@ -100,60 +100,60 @@ new #[Title('Izin keluar asrama')] class extends Component {
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <p class="font-semibold">{{ $permit->user->name }}</p>
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $room?->dormitory?->name }}@if ($room) · Kamar {{ $room->number }}@endif</p>
-                        <p class="mt-1 text-sm">{{ $permit->type->label() }} ke <strong>{{ $permit->destination }}</strong></p>
-                        <p class="text-sm text-hutan/70 dark:text-santan/70">{{ $permit->periodLabel() }} WITA</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $room?->dormitory?->name }}@if ($room) {{ __('· Kamar :number', ['number' => $room->number]) }}@endif</p>
+                        <p class="mt-1 text-sm">{{ __(':label ke', ['label' => $permit->type->label()]) }} <strong>{{ $permit->destination }}</strong></p>
+                        <p class="text-sm text-hutan/70 dark:text-santan/70">{{ __(':period_label WITA', ['period_label' => $permit->periodLabel()]) }}</p>
                         <p class="mt-1 text-sm">{{ $permit->reason }}</p>
                         <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">
-                            @if ($permit->companion) Pendamping: {{ $permit->companion }} · @endif
-                            Kontak: <a href="tel:{{ $permit->contact_phone }}" class="font-semibold text-woka underline">{{ $permit->contact_phone }}</a>
+                            @if ($permit->companion) {{ __('Pendamping: :companion ·', ['companion' => $permit->companion]) }} @endif
+                            {{ __('Kontak:') }} <a href="tel:{{ $permit->contact_phone }}" class="font-semibold text-woka underline">{{ $permit->contact_phone }}</a>
                         </p>
                         @if ($permit->guardian_required)
                             <p class="mt-1 text-xs">
                                 @if ($permit->guardian_decided_at)
-                                    Wali ({{ $permit->guardian?->name }}) menyetujui {{ tanggal_jam($permit->guardian_decided_at) }}
+                                    {{ __('Wali (:name) menyetujui :date', ['name' => $permit->guardian?->name, 'date' => tanggal_jam($permit->guardian_decided_at)]) }}
                                 @else
-                                    <span class="text-kunyit-700">Menunggu persetujuan wali</span>
+                                    <span class="text-kunyit-700">{{ __('Menunggu persetujuan wali') }}</span>
                                 @endif
                             </p>
                         @elseif (in_array($permit->type->value, (array) setting('exit.guardian_required_types', []), true))
-                            <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">Wali belum terhubung — diputuskan pengelola.</p>
+                            <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ __('Wali belum terhubung — diputuskan pengelola.') }}</p>
                         @endif
                         @if ($permit->attachment_path)
-                            <a href="{{ $permit->attachmentUrl() }}" target="_blank" class="mt-1 inline-block text-xs font-semibold text-woka underline">Lihat lampiran</a>
+                            <a href="{{ $permit->attachmentUrl() }}" target="_blank" class="mt-1 inline-block text-xs font-semibold text-woka underline">{{ __('Lihat lampiran') }}</a>
                         @endif
                         @if ($permit->actual_departure)
-                            <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">Keluar {{ tanggal_jam($permit->actual_departure) }}@if ($permit->actual_return) · kembali {{ tanggal_jam($permit->actual_return) }}@endif</p>
+                            <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ __('Keluar :date', ['date' => tanggal_jam($permit->actual_departure)]) }}@if ($permit->actual_return) {{ __('· kembali :date', ['date' => tanggal_jam($permit->actual_return)]) }}@endif</p>
                         @endif
                     </div>
                     <div class="flex shrink-0 flex-col items-end gap-1">
                         <x-status-badge :status="$permit->status" />
                         @if ($permit->was_late && $permit->status === \App\Enums\ExitPermitStatus::Returned)
-                            <flux:badge size="sm" color="rose">Terlambat</flux:badge>
+                            <flux:badge size="sm" color="rose">{{ __('Terlambat') }}</flux:badge>
                         @endif
                     </div>
                 </div>
                 @if ($permit->status->isPending())
                     @php($ready = ! $permit->guardian_required || $permit->status === \App\Enums\ExitPermitStatus::GuardianApproved)
                     <div class="mt-3 flex gap-2">
-                        <flux:button size="sm" variant="primary" icon="check" wire:click="ask({{ $permit->id }}, true)" :disabled="! $ready">Setujui</flux:button>
-                        <flux:button size="sm" variant="danger" icon="x-mark" wire:click="ask({{ $permit->id }}, false)" :disabled="! $ready">Tolak</flux:button>
+                        <flux:button size="sm" variant="primary" icon="check" wire:click="ask({{ $permit->id }}, true)" :disabled="! $ready">{{ __('Setujui') }}</flux:button>
+                        <flux:button size="sm" variant="danger" icon="x-mark" wire:click="ask({{ $permit->id }}, false)" :disabled="! $ready">{{ __('Tolak') }}</flux:button>
                     </div>
                 @endif
             </x-card>
         @empty
-            <x-empty-state icon="arrow-right-start-on-rectangle" title="Tidak ada izin" description="Belum ada izin keluar pada daftar ini." />
+            <x-empty-state icon="arrow-right-start-on-rectangle" :title="__('Tidak ada izin')" :description="__('Belum ada izin keluar pada daftar ini.')" />
         @endforelse
     </div>
 
     <flux:modal wire:model.self="showDecision" class="w-full max-w-sm">
         <form wire:submit="decide" class="space-y-4">
-            <flux:heading size="lg">{{ $approve ? 'Setujui izin' : 'Tolak izin' }}</flux:heading>
+            <flux:heading size="lg">{{ $approve ? __('Setujui izin') : __('Tolak izin') }}</flux:heading>
             <flux:text>{{ $deciding?->user?->name }} · {{ $deciding?->type?->label() }}</flux:text>
-            <flux:textarea wire:model="note" :label="$approve ? 'Catatan (opsional)' : 'Alasan penolakan'" rows="2" />
+            <flux:textarea wire:model="note" :label="$approve ? __('Catatan (opsional)') : __('Alasan penolakan')" rows="2" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" :variant="$approve ? 'primary' : 'danger'">{{ $approve ? 'Setujui' : 'Tolak' }}</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" :variant="$approve ? 'primary' : 'danger'">{{ $approve ? __('Setujui') : __('Tolak') }}</flux:button>
             </div>
         </form>
     </flux:modal>

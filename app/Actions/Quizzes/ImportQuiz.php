@@ -12,6 +12,7 @@ use App\Models\Classroom;
 use App\Models\QuestionBank;
 use App\Models\Quiz;
 use App\Models\User;
+use App\Support\Locale;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -43,20 +44,20 @@ class ImportQuiz
         try {
             $book = IOFactory::load($path);
         } catch (Throwable) {
-            return $this->fail(['Berkas tidak bisa dibaca. Pakai templat .xlsx yang diunduh dari halaman Quiz & ujian.']);
+            return $this->fail([__('Berkas tidak bisa dibaca. Pakai templat .xlsx yang diunduh dari halaman Quiz & ujian.')]);
         }
 
         $settingsSheet = $this->sheet($book, 'pengaturan');
         $questionSheet = $this->sheet($book, 'soal');
         if (! $settingsSheet || ! $questionSheet) {
-            return $this->fail(['Lembar "Pengaturan" dan "Soal" tidak ditemukan. Pakai templat import quiz terbaru.']);
+            return $this->fail([__('Lembar "Pengaturan" dan "Soal" tidak ditemukan. Pakai templat import quiz terbaru.')]);
         }
 
         [$settings, $errors] = $this->settings($settingsSheet);
         $rows = $this->questionRows($questionSheet);
 
         if ($rows->isEmpty()) {
-            $errors[] = 'Lembar "Soal" belum berisi soal.';
+            $errors[] = __('Lembar "Soal" belum berisi soal.');
         }
 
         if ($errors) {
@@ -78,15 +79,15 @@ class ImportQuiz
             $warnings = [];
 
             foreach ($rows as $line => $row) {
-                $label = 'Soal baris '.$line;
+                $label = __('Soal baris :line', ['line' => $line]);
 
                 try {
                     $section = filled($row->get('bagian')) ? (string) $row->get('bagian') : null;
                     if ($section !== null && mb_strlen($section) > 50) {
-                        throw new InvalidArgumentException('isi kolom bagian maks. 50 karakter.');
+                        throw new InvalidArgumentException(__('isi kolom bagian maks. 50 karakter.'));
                     }
                     if (filled($row->get('poin')) && (! is_numeric($row->get('poin')) || (float) $row->get('poin') < 0.5 || (float) $row->get('poin') > 100)) {
-                        throw new InvalidArgumentException('poin harus angka 0,5 sampai 100.');
+                        throw new InvalidArgumentException(__('poin harus angka 0,5 sampai 100.'));
                     }
 
                     $data = ImportQuestions::rowData($row);
@@ -94,7 +95,7 @@ class ImportQuiz
                     $attached[] = [$question->id, $section];
 
                     if ($data['type'] === QuestionType::Listening) {
-                        $warnings[] = "{$label} (menyimak) belum punya audio. Tambahkan dari bank soal \"{$bank->name}\" sebelum quiz diterbitkan.";
+                        $warnings[] = __(':label (menyimak) belum punya audio. Tambahkan dari bank soal ":bank" sebelum quiz diterbitkan.', ['label' => $label, 'bank' => $bank->name]);
                     }
                 } catch (InvalidArgumentException $e) {
                     $errors[] = "{$label}: {$e->getMessage()}";
@@ -150,16 +151,16 @@ class ImportQuiz
             QuizType::Tryout->value => ['tryout', 'try out', 'try-out'],
         ]);
         if (! $type) {
-            $errors[] = 'Pengaturan "jenis" harus diisi quiz, pretest, posttest, atau tryout.';
+            $errors[] = __('Pengaturan "jenis" harus diisi quiz, pretest, posttest, atau tryout.');
             $type = QuizType::Quiz->value;
         }
         $examType = in_array($type, [QuizType::Pretest->value, QuizType::Posttest->value], true);
 
         $aspect = filled($values->get('aspek'))
-            ? $this->choice($values->get('aspek'), collect(LanguageAspect::cases())->mapWithKeys(fn (LanguageAspect $a) => [$a->value => [strtolower($a->label()), $a->value]])->all())
+            ? $this->choice($values->get('aspek'), Locale::document(fn () => collect(LanguageAspect::cases())->mapWithKeys(fn (LanguageAspect $a) => [$a->value => [strtolower($a->label()), $a->value]])->all()))
             : LanguageAspect::Vocabulary->value;
         if (! $aspect) {
-            $errors[] = 'Pengaturan "aspek" tidak dikenal. Pilih menyimak, berbicara, membaca, menulis, kosakata, tata bahasa, sikap, atau partisipasi.';
+            $errors[] = __('Pengaturan "aspek" tidak dikenal. Pilih menyimak, berbicara, membaca, menulis, kosakata, tata bahasa, sikap, atau partisipasi.');
         }
 
         $visibility = filled($values->get('hasil_ditampilkan'))
@@ -170,7 +171,7 @@ class ImportQuiz
             ])
             : ($examType ? ResultVisibility::AfterClose->value : ResultVisibility::Immediately->value);
         if (! $visibility) {
-            $errors[] = 'Pengaturan "hasil_ditampilkan" harus diisi langsung, setelah ditutup, atau manual.';
+            $errors[] = __('Pengaturan "hasil_ditampilkan" harus diisi langsung, setelah ditutup, atau manual.');
         }
 
         $data = [
@@ -194,7 +195,7 @@ class ImportQuiz
             'max_attempts' => 'jumlah_percobaan', 'passing_score' => 'nilai_lulus',
         ]);
         foreach ($validator->errors()->all() as $message) {
-            $errors[] = 'Pengaturan: '.$message;
+            $errors[] = __('Pengaturan: :message', ['message' => $message]);
         }
 
         return [$data, array_values(array_unique($errors))];

@@ -82,6 +82,6 @@ class ParticipantProfile extends Model
 
     public function hasAllergies(): bool
     {
-        return filled($this->allergies) && ! in_array(strtolower(trim($this->allergies)), ['-', 'tidak ada', 'tidak'], true);
+        return filled($this->allergies) && ! in_array(strtolower(trim($this->allergies)), ['-', __('tidak ada'), 'tidak'], true);
     }
 }

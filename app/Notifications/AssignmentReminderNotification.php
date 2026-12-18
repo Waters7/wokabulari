@@ -16,12 +16,12 @@ class AssignmentReminderNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return $this->window === 'day' ? 'Tenggat tugas besok' : 'Tenggat tugas 2 jam lagi';
+        return $this->window === 'day' ? __('Tenggat tugas besok') : __('Tenggat tugas 2 jam lagi');
     }
 
     public function body(): string
     {
-        return "{$this->assignment->title} — tenggat ".tanggal_jam($this->assignment->due_at).' WITA. Ayo kumpulkan sebelum tenggat!';
+        return __(':value:due_at WITA. Ayo kumpulkan sebelum tenggat!', ['value' => "{$this->assignment->title} — tenggat ", 'due_at' => tanggal_jam($this->assignment->due_at)]);
     }
 
     public function url(): ?string

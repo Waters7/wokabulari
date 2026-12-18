@@ -13,11 +13,11 @@ enum SubmissionType: string
     public function label(): string
     {
         return match ($this) {
-            self::Text => 'Teks',
-            self::File => 'Berkas',
-            self::Photo => 'Foto',
-            self::Audio => 'Rekaman suara',
-            self::Mixed => 'Campuran',
+            self::Text => __('Teks'),
+            self::File => __('Berkas'),
+            self::Photo => __('Foto'),
+            self::Audio => __('Rekaman suara'),
+            self::Mixed => __('Campuran'),
         };
     }
 

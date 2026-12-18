@@ -20,7 +20,7 @@ class GradeQuizAnswer
         $points = $attempt->quiz->pointsFor($attempt->quiz->questions()->whereKey($answer->question_id)->firstOrFail());
 
         if ($score < 0 || $score > $points) {
-            throw new InvalidArgumentException('Nilai harus 0–'.angka($points, 1).'.');
+            throw new InvalidArgumentException(__('Nilai harus 0–:count.', ['count' => angka($points, 1)]));
         }
 
         $answer->update([

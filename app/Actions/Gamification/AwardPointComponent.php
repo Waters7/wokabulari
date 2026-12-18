@@ -26,25 +26,25 @@ class AwardPointComponent
     public function handle(GamificationRule $component, Classroom $classroom, iterable $participantIds, User $by, ?string $note = null, ?int $assignmentId = null, ?int $quizId = null): array
     {
         if (! $component->isAwardable()) {
-            throw new InvalidArgumentException('Komponen ini belum disetujui atau sedang nonaktif.');
+            throw new InvalidArgumentException(__('Komponen ini belum disetujui atau sedang nonaktif.'));
         }
 
         if (! $by->can('gamification.manage') && ! $classroom->hasTeacher($by)) {
-            throw new InvalidArgumentException('Poin hanya bisa diberikan ke peserta kelas yang Anda ajar.');
+            throw new InvalidArgumentException(__('Poin hanya bisa diberikan ke peserta kelas yang Anda ajar.'));
         }
 
         $ids = collect($participantIds)->map(fn ($id) => (int) $id)->all();
         $participants = $classroom->participants()->where('users.is_active', true)->whereIn('users.id', $ids)->get();
         if ($participants->isEmpty()) {
-            throw new InvalidArgumentException('Pilih minimal satu peserta kelas ini.');
+            throw new InvalidArgumentException(__('Pilih minimal satu peserta kelas ini.'));
         }
 
         if ($assignmentId && ! Assignment::query()->where('classroom_id', $classroom->id)->whereKey($assignmentId)->exists()) {
-            throw new InvalidArgumentException('Tugas tidak ditemukan di kelas ini.');
+            throw new InvalidArgumentException(__('Tugas tidak ditemukan di kelas ini.'));
         }
 
         if ($quizId && ! Quiz::query()->where('classroom_id', $classroom->id)->whereKey($quizId)->exists()) {
-            throw new InvalidArgumentException('Quiz tidak ditemukan di kelas ini.');
+            throw new InvalidArgumentException(__('Quiz tidak ditemukan di kelas ini.'));
         }
 
         return DB::transaction(function () use ($component, $classroom, $participants, $by, $note, $assignmentId, $quizId) {

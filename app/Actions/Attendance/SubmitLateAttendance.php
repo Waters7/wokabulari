@@ -73,17 +73,17 @@ class SubmitLateAttendance
         $now = CarbonImmutable::parse($now ?? now());
 
         if (! $user->isParticipant()) {
-            throw new InvalidArgumentException('Pengajuan absen terlambat hanya untuk peserta.');
+            throw new InvalidArgumentException(__('Pengajuan absen terlambat hanya untuk peserta.'));
         }
 
         $classroom = $user->activeClassroom();
         if (! $classroom) {
-            throw new InvalidArgumentException('Kamu belum terdaftar di kelas aktif. Hubungi admin program.');
+            throw new InvalidArgumentException(__('Kamu belum terdaftar di kelas aktif. Hubungi admin program.'));
         }
 
         $reason = trim($reason);
         if (mb_strlen($reason) < 5) {
-            throw new InvalidArgumentException('Tuliskan alasan terlambat (minimal 5 karakter).');
+            throw new InvalidArgumentException(__('Tuliskan alasan terlambat (minimal 5 karakter).'));
         }
         if (mb_strlen($reason) > 1000) {
             throw new InvalidArgumentException('Alasan terlalu panjang (maksimal 1000 karakter).');
@@ -97,19 +97,19 @@ class SubmitLateAttendance
 
         $existing = DailyAttendance::query()->where('user_id', $user->id)->whereDate('date', $day->toDateString())->first();
         if ($existing && in_array($existing->status, self::RECORDED, true)) {
-            throw new InvalidArgumentException('Absen tanggal itu sudah tercatat '.$existing->status->label().'.');
+            throw new InvalidArgumentException(__('Absen tanggal itu sudah tercatat :existing.', ['existing' => $existing->status->label()]));
         }
 
         if (LateAttendanceRequest::query()->where('user_id', $user->id)->whereDate('date', $day->toDateString())->exists()) {
-            throw new InvalidArgumentException('Pengajuan absen terlambat untuk tanggal itu sudah dikirim.');
+            throw new InvalidArgumentException(__('Pengajuan absen terlambat untuk tanggal itu sudah dikirim.'));
         }
 
         if ($this->faces->enabled() && ! $user->profile?->hasFaceReference()) {
-            throw new InvalidArgumentException('Daftarkan wajah referensi dulu di menu Profil → Wajah referensi.');
+            throw new InvalidArgumentException(__('Daftarkan wajah referensi dulu di menu Profil → Wajah referensi.'));
         }
 
         if (empty($payload['selfie'])) {
-            throw new InvalidArgumentException('Swafoto wajib untuk pengajuan absen terlambat. Ulangi pengambilan wajah.');
+            throw new InvalidArgumentException(__('Swafoto wajib untuk pengajuan absen terlambat. Ulangi pengambilan wajah.'));
         }
 
         $check = $this->verifier->check($user, $classroom, $payload);
@@ -152,26 +152,26 @@ class SubmitLateAttendance
         $today = $now->startOfDay();
 
         if ($day->gt($today)) {
-            return 'Tanggal itu belum lewat.';
+            return __('Tanggal itu belum lewat.');
         }
 
         if ($day->lt($today->subDays(LateAttendanceRequest::MAX_DAYS_BACK))) {
-            return 'Absen terlambat hanya bisa diajukan s.d. '.LateAttendanceRequest::MAX_DAYS_BACK.' hari setelah tanggal absen.';
+            return __('Absen terlambat hanya bisa diajukan s.d. :value hari setelah tanggal absen.', ['value' => LateAttendanceRequest::MAX_DAYS_BACK]);
         }
 
         if (! $schedule->isScheduledDay($day)) {
-            return 'Tanggal itu bukan hari absen harian ('.$schedule->daysLabel().').';
+            return __('Tanggal itu bukan hari absen harian (:days_label).', ['days_label' => $schedule->daysLabel()]);
         }
 
         $start = $classroom->batch?->start_date;
         if ($start && $day->lt(CarbonImmutable::parse($start)->startOfDay())) {
-            return 'Tanggal itu sebelum program dimulai.';
+            return __('Tanggal itu sebelum program dimulai.');
         }
 
         if ($day->eq($today)) {
             $closes = $schedule->closesOn($now);
             if (! $closes || $now->lte($closes)) {
-                return 'Absen harian hari ini masih dibuka. Pakai tombol absen biasa.';
+                return __('Absen harian hari ini masih dibuka. Pakai tombol absen biasa.');
             }
         }
 

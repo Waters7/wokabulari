@@ -105,7 +105,7 @@ new #[Title('Bank kosakata')] class extends Component {
         $word ? $word->update($attributes) : VocabularyWord::query()->create($attributes + ['created_by' => auth()->id()]);
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Kata "'.$attributes['word'].'" tersimpan.');
+        Flux::toast(variant: 'success', text: __('Kata ":word" tersimpan.', ['word' => $attributes['word']]));
     }
 
     public function openImport(): void
@@ -139,7 +139,7 @@ new #[Title('Bank kosakata')] class extends Component {
         $this->languageId = $language->id;
         $this->resetPage();
 
-        Flux::toast(variant: 'success', text: $this->importResult['created'].' kata baru, '.$this->importResult['updated'].' diperbarui.');
+        Flux::toast(variant: 'success', text: __(':this kata baru, :this_2 diperbarui.', ['this' => $this->importResult['created'], 'this_2' => $this->importResult['updated']]));
     }
 
     public function delete(int $id): void
@@ -147,7 +147,7 @@ new #[Title('Bank kosakata')] class extends Component {
         $word = VocabularyWord::query()->findOrFail($id);
         $this->authorize('delete', $word);
         $word->delete();
-        Flux::toast(text: 'Kata dihapus dari bank.');
+        Flux::toast(text: __('Kata dihapus dari bank.'));
     }
 
     public function with(DailyVocabulary $daily): array
@@ -171,26 +171,26 @@ new #[Title('Bank kosakata')] class extends Component {
         <x-cjk-fonts />
     @endif
 
-    <x-page-header title="Bank kosakata" subtitle="Kata untuk kartu kosakata harian peserta: 5 kata per hari, bergilir otomatis sesuai urutan. Tambah satu per satu atau import dari Excel.">
+    <x-page-header :title="__('Bank kosakata')" :subtitle="__('Kata untuk kartu kosakata harian peserta: 5 kata per hari, bergilir otomatis sesuai urutan. Tambah satu per satu atau import dari Excel.')">
         <x-slot:actions>
-            <flux:button icon="arrow-up-tray" wire:click="openImport">Import Excel</flux:button>
-            <flux:button variant="primary" icon="plus" wire:click="create">Tambah kata</flux:button>
+            <flux:button icon="arrow-up-tray" wire:click="openImport">{{ __('Import Excel') }}</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Tambah kata') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <flux:select wire:model.live="languageId" label="Bahasa">
+        <flux:select wire:model.live="languageId" :label="__('Bahasa')">
             @foreach ($languages as $option)
                 <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
             @endforeach
         </flux:select>
-        <flux:input wire:model.live.debounce.300ms="search" label="Cari" icon="magnifying-glass" placeholder="Kata, arti, atau topik" />
+        <flux:input wire:model.live.debounce.300ms="search" :label="__('Cari')" icon="magnifying-glass" :placeholder="__('Kata, arti, atau topik')" />
     </div>
 
     <x-card class="mb-4">
-        <p class="text-sm font-semibold">Kartu hari ini ({{ angka($total) }} kata aktif, satu putaran ± {{ angka((int) ceil($total / \App\Services\DailyVocabulary::PER_DAY)) }} hari)</p>
+        <p class="text-sm font-semibold">{{ __('Kartu hari ini (:count kata aktif, satu putaran ± :count_b hari)', ['count' => angka($total), 'count_b' => angka((int) ceil($total / \App\Services\DailyVocabulary::PER_DAY))]) }}</p>
         @if ($today->isEmpty())
-            <p class="mt-1 text-sm text-hutan/60 dark:text-santan/60">Bank {{ $language?->name }} masih kosong; peserta kelas ini sementara melihat kosakata Mandarin.</p>
+            <p class="mt-1 text-sm text-hutan/60 dark:text-santan/60">{{ __('Bank :name masih kosong; peserta kelas ini sementara melihat kosakata Mandarin.', ['name' => $language?->name]) }}</p>
         @else
             <div class="mt-2 flex flex-wrap gap-2">
                 @foreach ($today as $word)
@@ -206,15 +206,15 @@ new #[Title('Bank kosakata')] class extends Component {
                 <span class="w-8 shrink-0 text-xs tabular-nums text-hutan/40 dark:text-santan/40">{{ $word->sort_order }}</span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate"><span @class(['text-lg font-bold', 'font-cjk' => $cjk])>{{ $word->word }}</span> <span class="text-sm text-woka dark:text-woka-light">{{ $word->reading }}</span></p>
-                    <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ $word->meaning }}@if ($word->topic) · {{ $word->topic }}@endif @unless ($word->is_active) · <span class="text-red-600">nonaktif</span>@endunless</p>
+                    <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ $word->meaning }}@if ($word->topic) · {{ $word->topic }}@endif @unless ($word->is_active) · <span class="text-red-600">{{ __('nonaktif') }}</span>@endunless</p>
                 </div>
                 <div class="flex shrink-0">
-                    <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="edit({{ $word->id }})" aria-label="Ubah" />
-                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="delete({{ $word->id }})" wire:confirm="Hapus kata ini dari bank?" aria-label="Hapus" />
+                    <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="edit({{ $word->id }})" :aria-label="__('Ubah')" />
+                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="delete({{ $word->id }})" wire:confirm="{{ __('Hapus kata ini dari bank?') }}" :aria-label="__('Hapus')" />
                 </div>
             </div>
         @empty
-            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Belum ada kata.</p>
+            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada kata.') }}</p>
         @endforelse
     </x-card>
     <div class="mt-3">{{ $words->links() }}</div>
@@ -222,25 +222,24 @@ new #[Title('Bank kosakata')] class extends Component {
     <flux:modal wire:model.self="showImport" class="w-full max-w-lg">
         <form wire:submit="import" class="space-y-4">
             <div>
-                <flux:heading size="lg">Import bank kosakata</flux:heading>
+                <flux:heading size="lg">{{ __('Import bank kosakata') }}</flux:heading>
                 <flux:text class="mt-1">
-                    Kolom: <strong>kata, cara_baca, arti, topik, contoh, arti_contoh, urutan, aktif</strong> (kata & arti wajib).
-                    Kata yang sudah ada di bahasa ini diperbarui, bukan digandakan.
+                    {{ __('Kolom:') }} <strong>kata, cara_baca, arti, topik, contoh, arti_contoh, urutan, aktif</strong> {{ __('(kata & arti wajib). Kata yang sudah ada di bahasa ini diperbarui, bukan digandakan.') }}
                 </flux:text>
             </div>
-            <flux:select wire:model.live="importLanguageId" label="Bahasa">
+            <flux:select wire:model.live="importLanguageId" :label="__('Bahasa')">
                 @foreach ($languages as $option)
                     <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:button size="sm" icon="arrow-down-tray" :href="route('manage.words.template', ['bahasa' => $importLanguageId])">Unduh template</flux:button>
+            <flux:button size="sm" icon="arrow-down-tray" :href="route('manage.words.template', ['bahasa' => $importLanguageId])">{{ __('Unduh template') }}</flux:button>
             <div>
-                <flux:input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" label="Berkas Excel/CSV" />
+                <flux:input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" :label="__('Berkas Excel/CSV')" />
                 <flux:error name="importFile" />
             </div>
             @if ($importResult)
                 <flux:callout icon="check-circle" color="green" data-test="vocab-import-result"
-                              :heading="$importResult['created'].' kata baru, '.$importResult['updated'].' diperbarui'" />
+                              :heading="__(':created kata baru, :updated diperbarui', ['created' => $importResult['created'], 'updated' => $importResult['updated']])" />
                 @if ($importResult['errors'] !== [])
                     <div class="max-h-40 space-y-1 overflow-y-auto">
                         @foreach ($importResult['errors'] as $error)
@@ -250,35 +249,35 @@ new #[Title('Bank kosakata')] class extends Component {
                 @endif
             @endif
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Tutup</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="import,importFile">Import</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Tutup') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="import,importFile">{{ __('Import') }}</flux:button>
             </div>
         </form>
     </flux:modal>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah kata' : 'Kata baru' }}</flux:heading>
-            <flux:select wire:model="form.language_id" label="Bahasa">
+            <flux:heading size="lg">{{ $editingId ? __('Ubah kata') : __('Kata baru') }}</flux:heading>
+            <flux:select wire:model="form.language_id" :label="__('Bahasa')">
                 @foreach ($languages as $option)
                     <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
                 @endforeach
             </flux:select>
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="form.word" label="Kata" placeholder="医生" />
-                <flux:input wire:model="form.reading" :label="$language?->reading_label ?? 'Cara baca'" placeholder="yīshēng" />
+                <flux:input wire:model="form.word" :label="__('Kata')" :placeholder="__('医生')" />
+                <flux:input wire:model="form.reading" :label="$language?->reading_label ?? __('Cara baca')" :placeholder="__('yīshēng')" />
             </div>
-            <flux:input wire:model="form.meaning" label="Arti" placeholder="Dokter" />
-            <flux:input wire:model="form.example" label="Contoh kalimat (opsional)" />
-            <flux:input wire:model="form.example_meaning" label="Arti contoh (opsional)" />
+            <flux:input wire:model="form.meaning" :label="__('Arti')" :placeholder="__('Dokter')" />
+            <flux:input wire:model="form.example" :label="__('Contoh kalimat (opsional)')" />
+            <flux:input wire:model="form.example_meaning" :label="__('Arti contoh (opsional)')" />
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="form.topic" label="Topik" placeholder="Kesehatan" />
-                <flux:input wire:model="form.sort_order" type="number" label="Urutan" />
+                <flux:input wire:model="form.topic" :label="__('Topik')" :placeholder="__('Kesehatan')" />
+                <flux:input wire:model="form.sort_order" type="number" :label="__('Urutan')" />
             </div>
-            <flux:switch wire:model="form.is_active" label="Aktif (ikut kartu harian)" />
+            <flux:switch wire:model="form.is_active" :label="__('Aktif (ikut kartu harian)')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

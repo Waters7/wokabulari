@@ -23,7 +23,7 @@ new #[Title('Rating mingguan')] class extends Component {
     {
         $this->authorize('create', TeacherRating::class);
         $this->resetErrorBag();
-        $aspects = $type === 'teacher' ? TeacherRating::ASPECTS : VendorRating::ASPECTS;
+        $aspects = array_map('__', $type === 'teacher' ? TeacherRating::ASPECTS : VendorRating::ASPECTS);
         $this->target = $type.':'.$id;
         $this->form = ['rating' => null, 'comment' => '', 'suggestion' => '']
             + array_fill_keys(array_keys($aspects), null)
@@ -43,8 +43,8 @@ new #[Title('Rating mingguan')] class extends Component {
         $teacher = $type === 'teacher';
 
         $validator = Validator::make($this->form, MealScheduleRequest::ratingRules(array_keys($teacher ? TeacherRating::ASPECTS : VendorRating::ASPECTS), $teacher), [
-            'rating.required' => 'Pilih rating keseluruhan dulu.',
-        ], ['rating' => 'rating']);
+            'rating.required' => __('Pilih rating keseluruhan dulu.'),
+        ], ['rating' => __('rating')]);
 
         if ($validator->fails()) {
             foreach ($validator->errors()->messages() as $key => $messages) {
@@ -65,7 +65,7 @@ new #[Title('Rating mingguan')] class extends Component {
         }
 
         $this->target = null;
-        Flux::toast(variant: 'success', text: 'Terima kasih! Rating kamu tersimpan.');
+        Flux::toast(variant: 'success', text: __('Terima kasih! Rating kamu tersimpan.'));
     }
 
     public function with(RatingTargets $targets): array
@@ -76,23 +76,23 @@ new #[Title('Rating mingguan')] class extends Component {
             'week' => SubmitRating::weekStart(),
             'vendors' => $targets->vendors($user),
             'teachers' => $targets->teachers($user),
-            'vendorAspects' => VendorRating::ASPECTS,
-            'teacherAspects' => TeacherRating::ASPECTS,
+            'vendorAspects' => array_map('__', VendorRating::ASPECTS),
+            'teacherAspects' => array_map('__', TeacherRating::ASPECTS),
         ];
     }
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Rating mingguan" subtitle="Minggu {{ tanggal($week, 'j M') }} – {{ tanggal($week->endOfWeek()) }}. Sekali per minggu untuk tiap vendor dan pengajar." />
+    <x-page-header :title="__('Rating mingguan')" :subtitle="__('Minggu :date – :date_b. Sekali per minggu untuk tiap vendor dan pengajar.', ['date' => tanggal($week, 'j M'), 'date_b' => tanggal($week->endOfWeek())])" />
 
     @php($pending = $vendors->whereNull('rating')->count() + $teachers->whereNull('rating')->count())
     @if ($pending === 0 && ($vendors->isNotEmpty() || $teachers->isNotEmpty()))
         <flux:callout icon="check-badge" color="green" class="mb-4">
-            <flux:callout.text>Semua rating minggu ini sudah terisi. Terima kasih, masukanmu sangat membantu!</flux:callout.text>
+            <flux:callout.text>{{ __('Semua rating minggu ini sudah terisi. Terima kasih, masukanmu sangat membantu!') }}</flux:callout.text>
         </flux:callout>
     @endif
 
-    @foreach ([['vendor', 'Vendor makanan', $vendors, $vendorAspects, 'heart'], ['teacher', 'Pengajar', $teachers, $teacherAspects, 'star']] as [$type, $heading, $items, $aspects, $icon])
+    @foreach ([['vendor', __('Vendor makanan'), $vendors, $vendorAspects, 'heart'], ['teacher', __('Pengajar'), $teachers, $teacherAspects, 'star']] as [$type, $heading, $items, $aspects, $icon])
         <h2 class="mb-2 mt-5 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ $heading }}</h2>
         <div class="space-y-3">
             @forelse ($items as $item)
@@ -105,19 +105,19 @@ new #[Title('Rating mingguan')] class extends Component {
                         </span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-semibold">{{ $model->name }}</p>
-                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $type === 'teacher' ? $item['classroom']->name : 'Konsumsi minggu ini' }}</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $type === 'teacher' ? $item['classroom']->name : __('Konsumsi minggu ini') }}</p>
                         </div>
                         @if ($item['rating'])
                             <flux:badge color="green" size="sm" icon="check">{{ $item['rating']->rating }}/5</flux:badge>
                         @elseif ($target !== $key)
-                            <flux:button size="sm" variant="primary" wire:click="open('{{ $type }}', {{ $model->id }})">Beri rating</flux:button>
+                            <flux:button size="sm" variant="primary" wire:click="open('{{ $type }}', {{ $model->id }})">{{ __('Beri rating') }}</flux:button>
                         @endif
                     </div>
 
                     @if ($target === $key && ! $item['rating'])
                         <form wire:submit="submit" class="mt-4 space-y-4 border-t border-woka-100 pt-4 dark:border-hutan-800">
                             <div>
-                                <x-star-rating model="form.rating" label="Rating keseluruhan" :icon="$icon" />
+                                <x-star-rating model="form.rating" :label="__('Rating keseluruhan')" :icon="$icon" />
                                 <flux:error name="form.rating" />
                             </div>
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -125,22 +125,22 @@ new #[Title('Rating mingguan')] class extends Component {
                                     <x-star-rating :model="'form.'.$aspect" :label="$label" size="size-6" wire:key="as-{{ $key }}-{{ $aspect }}" />
                                 @endforeach
                             </div>
-                            <flux:textarea wire:model="form.comment" label="Komentar" rows="2" placeholder="Apa yang sudah baik, apa yang kurang?" />
-                            <flux:textarea wire:model="form.suggestion" label="Saran" rows="2" />
+                            <flux:textarea wire:model="form.comment" :label="__('Komentar')" rows="2" :placeholder="__('Apa yang sudah baik, apa yang kurang?')" />
+                            <flux:textarea wire:model="form.suggestion" :label="__('Saran')" rows="2" />
                             @if ($type === 'teacher')
-                                <flux:switch wire:model="form.is_anonymous" label="Kirim sebagai anonim" description="Pengajar tidak melihat namamu. Admin program tetap bisa melihat." />
+                                <flux:switch wire:model="form.is_anonymous" :label="__('Kirim sebagai anonim')" :description="__('Pengajar tidak melihat namamu. Admin program tetap bisa melihat.')" />
                             @endif
                             <div class="flex justify-end gap-2">
-                                <flux:button variant="ghost" wire:click="close">Batal</flux:button>
-                                <flux:button type="submit" variant="primary">Kirim rating</flux:button>
+                                <flux:button variant="ghost" wire:click="close">{{ __('Batal') }}</flux:button>
+                                <flux:button type="submit" variant="primary">{{ __('Kirim rating') }}</flux:button>
                             </div>
                         </form>
                     @endif
                 </x-card>
             @empty
                 <x-empty-state :icon="$type === 'vendor' ? 'building-storefront' : 'academic-cap'"
-                               :title="$type === 'vendor' ? 'Belum ada vendor minggu ini' : 'Belum ada pengajar kelas'"
-                               :description="$type === 'vendor' ? 'Rating vendor dibuka setelah ada jadwal makan minggu ini.' : 'Rating pengajar dibuka untuk pengajar kelasmu.'" />
+                               :title="$type === 'vendor' ? __('Belum ada vendor minggu ini') : __('Belum ada pengajar kelas')"
+                               :description="$type === 'vendor' ? __('Rating vendor dibuka setelah ada jadwal makan minggu ini.') : __('Rating pengajar dibuka untuk pengajar kelasmu.')" />
             @endforelse
         </div>
     @endforeach

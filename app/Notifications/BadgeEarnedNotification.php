@@ -15,12 +15,12 @@ class BadgeEarnedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Lencana baru: '.$this->badge->name;
+        return __('Lencana baru: :this', ['this' => $this->badge->name]);
     }
 
     public function body(): string
     {
-        return ($this->badge->description ?? '').' Pertahankan! Ketuk untuk membagikannya.';
+        return __(':value Pertahankan! Ketuk untuk membagikannya.', ['value' => ($this->badge->description ?? '')]);
     }
 
     public function url(): ?string

@@ -11,9 +11,9 @@ enum MaterialVisibility: string
     public function label(): string
     {
         return match ($this) {
-            self::Immediate => 'Langsung',
-            self::Scheduled => 'Terjadwal',
-            self::AfterSession => 'Setelah sesi selesai',
+            self::Immediate => __('Langsung'),
+            self::Scheduled => __('Terjadwal'),
+            self::AfterSession => __('Setelah sesi selesai'),
         };
     }
 

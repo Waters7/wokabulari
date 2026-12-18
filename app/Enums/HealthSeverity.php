@@ -15,10 +15,10 @@ enum HealthSeverity: string
     public function label(): string
     {
         return match ($this) {
-            self::Mild => 'Ringan',
-            self::Moderate => 'Sedang',
-            self::Severe => 'Berat',
-            self::Emergency => 'Darurat',
+            self::Mild => __('Ringan'),
+            self::Moderate => __('Sedang'),
+            self::Severe => __('Berat'),
+            self::Emergency => __('Darurat'),
         };
     }
 

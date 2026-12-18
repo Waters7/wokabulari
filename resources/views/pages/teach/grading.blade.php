@@ -174,14 +174,14 @@ new #[Title('Perlu dinilai')] class extends Component {
         $score = str_replace(',', '.', trim($this->bulkScore));
 
         if (! is_numeric($score) || (float) $score < 0 || (float) $score > $points) {
-            $this->addError('bulkScore', 'Nilai harus angka 0–'.angka($points, 1).'.');
+            $this->addError('bulkScore', __('Nilai harus angka 0–:count.', ['count' => angka($points, 1)]));
 
             return;
         }
 
         $ids = $answers->pluck('id')->intersect(array_map('intval', $this->selected));
         if ($ids->isEmpty()) {
-            $this->addError('bulkScore', 'Centang jawaban yang akan diberi nilai.');
+            $this->addError('bulkScore', __('Centang jawaban yang akan diberi nilai.'));
 
             return;
         }
@@ -190,7 +190,7 @@ new #[Title('Perlu dinilai')] class extends Component {
             $this->grades[$id]['score'] = $score;
         }
 
-        Flux::toast(text: 'Nilai '.angka((float) $score, 2).' diisi untuk '.$ids->count().' jawaban. Periksa lalu tekan Simpan.');
+        Flux::toast(text: __('Nilai :count diisi untuk :count_2 jawaban. Periksa lalu tekan Simpan.', ['count' => angka((float) $score, 2), 'count_2' => $ids->count()]));
     }
 
     /** Makro: saran nilai dari kata kunci (belum disimpan). Jawaban audio dilewati. */
@@ -202,12 +202,12 @@ new #[Title('Perlu dinilai')] class extends Component {
         $needed = (int) $this->keywordsNeeded;
 
         if ($keywords === []) {
-            $this->addError('keywords', 'Tulis minimal satu kata kunci.');
+            $this->addError('keywords', __('Tulis minimal satu kata kunci.'));
 
             return;
         }
         if ($needed < 1 || $needed > 50) {
-            $this->addError('keywordsNeeded', 'Isi 1–50.');
+            $this->addError('keywordsNeeded', __('Isi 1–50.'));
 
             return;
         }
@@ -221,7 +221,7 @@ new #[Title('Perlu dinilai')] class extends Component {
             $filled++;
         }
 
-        Flux::toast(text: "Saran nilai diisi untuk {$filled} jawaban dari ".count($keywords).' kata kunci. Periksa lalu tekan Simpan.');
+        Flux::toast(text: __('Saran nilai diisi untuk :filled jawaban dari :count kata kunci. Periksa lalu tekan Simpan.', ['filled' => $filled, 'count' => count($keywords)]));
     }
 
     /**
@@ -243,7 +243,7 @@ new #[Title('Perlu dinilai')] class extends Component {
             }
 
             if (! is_numeric($score)) {
-                $this->addError("grades.{$answer->id}.score", 'Nilai wajib berupa angka.');
+                $this->addError("grades.{$answer->id}.score", __('Nilai wajib berupa angka.'));
 
                 continue;
             }
@@ -268,14 +268,14 @@ new #[Title('Perlu dinilai')] class extends Component {
         $this->selected = [];
 
         if ($saved === 0 && $this->getErrorBag()->isEmpty()) {
-            Flux::toast(variant: 'warning', text: 'Isi nilai dulu sebelum menyimpan.');
+            Flux::toast(variant: 'warning', text: __('Isi nilai dulu sebelum menyimpan.'));
 
             return;
         }
 
         $left = $this->pendingPerQuestion($quiz)->sum();
         Flux::toast(variant: $this->getErrorBag()->isEmpty() ? 'success' : 'warning',
-            text: "{$saved} nilai tersimpan.".($left ? " {$left} jawaban di quiz ini masih menunggu." : ' Semua jawaban quiz ini sudah dinilai.'));
+            text: __(':saved nilai tersimpan.:value', ['saved' => $saved, 'value' => ($left ? ' '.$left.' jawaban di quiz ini masih menunggu.' : __(' Semua jawaban quiz ini sudah dinilai.'))]));
     }
 
     /** Simpan semua nilai yang sudah diisi untuk satu peserta. */
@@ -286,14 +286,14 @@ new #[Title('Perlu dinilai')] class extends Component {
         $saved = $this->saveGrades($attempt->answers()->whereNull('score')->get(), $grader);
 
         if ($saved === 0 && $this->getErrorBag()->isEmpty()) {
-            Flux::toast(variant: 'warning', text: 'Isi nilai dulu sebelum menyimpan.');
+            Flux::toast(variant: 'warning', text: __('Isi nilai dulu sebelum menyimpan.'));
 
             return;
         }
 
         $left = $attempt->answers()->whereNull('score')->count();
         Flux::toast(variant: $this->getErrorBag()->isEmpty() ? 'success' : 'warning',
-            text: "{$saved} nilai tersimpan untuk {$attempt->user->name}.".($left ? " {$left} jawaban masih menunggu." : ' Semua jawaban sudah dinilai.'));
+            text: __(':saved nilai tersimpan untuk :attempt.:value', ['saved' => $saved, 'attempt' => $attempt->user->name, 'value' => ($left ? ' '.$left.' jawaban masih menunggu.' : __(' Semua jawaban sudah dinilai.'))]));
     }
 
     public function with(): array
@@ -331,28 +331,28 @@ new #[Title('Perlu dinilai')] class extends Component {
 
 <div class="mx-auto max-w-3xl">
     <x-cjk-fonts />
-    <x-page-header title="Perlu dinilai" :subtitle="$total.' jawaban esai/berbicara menunggu penilaian.'" />
+    <x-page-header :title="__('Perlu dinilai')" :subtitle="__(':count jawaban esai/berbicara menunggu penilaian.', ['count' => $total])" />
 
-    <flux:radio.group wire:model.live="view" variant="segmented" class="mb-3" aria-label="Tampilan">
-        <flux:radio value="soal" icon="queue-list">Per soal</flux:radio>
-        <flux:radio value="peserta" icon="user">Per peserta</flux:radio>
+    <flux:radio.group wire:model.live="view" variant="segmented" class="mb-3" :aria-label="__('Tampilan')">
+        <flux:radio value="soal" icon="queue-list">{{ __('Per soal') }}</flux:radio>
+        <flux:radio value="peserta" icon="user">{{ __('Per peserta') }}</flux:radio>
     </flux:radio.group>
 
     <div class="mb-4 grid gap-2 sm:grid-cols-2">
-        <flux:select wire:model.live="quiz" aria-label="Quiz">
+        <flux:select wire:model.live="quiz" :aria-label="__('Quiz')">
             @if ($view === 'peserta')
-                <flux:select.option value="">Semua quiz</flux:select.option>
+                <flux:select.option value="">{{ __('Semua quiz') }}</flux:select.option>
             @endif
             @foreach ($quizzes as $q)
                 <flux:select.option :value="$q->id">{{ $q->title }} · {{ $q->classroom->name }}</flux:select.option>
             @endforeach
         </flux:select>
-        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" placeholder="Cari nama peserta…" clearable aria-label="Cari peserta" />
+        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Cari nama peserta…')" clearable :aria-label="__('Cari peserta')" />
     </div>
 
     @if ($view === 'soal')
         @if (! $currentQuiz || $pending->isEmpty())
-            <x-empty-state icon="inbox-stack" title="Tidak ada antrean penilaian" description="Semua jawaban sudah dinilai." />
+            <x-empty-state icon="inbox-stack" :title="__('Tidak ada antrean penilaian')" :description="__('Semua jawaban sudah dinilai.')" />
         @else
             {{-- Pilih soal: hanya soal yang masih ada jawaban menunggu --}}
             <div class="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -361,7 +361,7 @@ new #[Title('Perlu dinilai')] class extends Component {
                             @class(['flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 transition',
                                 'bg-woka text-white ring-woka' => $question?->id === $q->id,
                                 'bg-white text-hutan/70 ring-zinc-200 hover:ring-woka-200 dark:bg-hutan-900 dark:text-santan/70 dark:ring-hutan-800' => $question?->id !== $q->id])>
-                        Soal {{ $numbers[$q->id] ?? '?' }}
+                        {{ __('Soal :value', ['value' => $numbers[$q->id] ?? '?']) }}
                         <span @class(['rounded-full px-1.5 text-xs', 'bg-white/25' => $question?->id === $q->id, 'bg-kunyit/30 text-hutan dark:text-santan' => $question?->id !== $q->id])>{{ $pending[$q->id] }}</span>
                     </button>
                 @endforeach
@@ -370,29 +370,29 @@ new #[Title('Perlu dinilai')] class extends Component {
             @if ($question)
                 <x-card class="mb-3" data-test="grading-question">
                     <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span class="font-semibold text-hutan/60 dark:text-santan/60">Soal {{ $numbers[$question->id] ?? '?' }}</span>
+                        <span class="font-semibold text-hutan/60 dark:text-santan/60">{{ __('Soal :value', ['value' => $numbers[$question->id] ?? '?']) }}</span>
                         <x-status-badge :status="$question->type" />
-                        <span class="text-hutan/60 dark:text-santan/60">maks. {{ angka($points, 1) }} poin · {{ $answers->count() }} jawaban menunggu</span>
+                        <span class="text-hutan/60 dark:text-santan/60">{{ __('maks. :count poin · :count_b jawaban menunggu', ['count' => angka($points, 1), 'count_b' => $answers->count()]) }}</span>
                     </div>
                     <x-reading-text :text="$question->body" :reading="$question->reading" as="p" class="mt-1 whitespace-pre-line font-semibold" />
                     @if ($question->hasImage())
-                        <img src="{{ $question->mediaUrl() }}" alt="Gambar soal" class="mt-2 max-h-48 rounded-lg" loading="lazy">
+                        <img src="{{ $question->mediaUrl() }}" alt="{{ __('Gambar soal') }}" class="mt-2 max-h-48 rounded-lg" loading="lazy">
                     @endif
                     @if ($question->explanation)
-                        <p class="mt-2 rounded-lg bg-santan px-3 py-2 text-sm dark:bg-hutan-950"><span class="font-semibold">Contoh jawaban:</span> {{ $question->explanation }}</p>
+                        <p class="mt-2 rounded-lg bg-santan px-3 py-2 text-sm dark:bg-hutan-950"><span class="font-semibold">{{ __('Contoh jawaban:') }}</span> {{ $question->explanation }}</p>
                     @endif
                 </x-card>
 
                 {{-- Makro penilaian: isi banyak nilai sekaligus, lalu simpan --}}
                 <x-card class="mb-3" x-data="{ open: false }" data-test="grading-macro">
-                    <p class="text-xs font-bold uppercase tracking-wide text-woka dark:text-woka-light">Makro penilaian</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-woka dark:text-woka-light">{{ __('Makro penilaian') }}</p>
                     <div class="mt-2 flex flex-wrap items-end gap-2">
-                        <flux:button size="sm" wire:click="toggleAll">{{ count($selected) === $answers->count() ? 'Batal pilih semua' : 'Pilih semua ('.$answers->count().')' }}</flux:button>
+                        <flux:button size="sm" wire:click="toggleAll">{{ count($selected) === $answers->count() ? __('Batal pilih semua') : __('Pilih semua (:count)', ['count' => $answers->count()]) }}</flux:button>
                         <div class="flex items-end gap-1.5">
                             <div class="w-24 shrink-0">
-                                <flux:input wire:model="bulkScore" inputmode="decimal" size="sm" :placeholder="'0–'.angka($points, 1)" aria-label="Nilai untuk yang dicentang" />
+                                <flux:input wire:model="bulkScore" inputmode="decimal" size="sm" :placeholder="'0–'.angka($points, 1)" :aria-label="__('Nilai untuk yang dicentang')" />
                             </div>
-                            <flux:button size="sm" variant="primary" wire:click="applyBulk">Beri ke {{ count($selected) }} terpilih</flux:button>
+                            <flux:button size="sm" variant="primary" wire:click="applyBulk">{{ __('Beri ke :count terpilih', ['count' => count($selected)]) }}</flux:button>
                         </div>
                     </div>
                     <flux:error name="bulkScore" />
@@ -401,14 +401,14 @@ new #[Title('Perlu dinilai')] class extends Component {
                         <span x-text="open ? 'Tutup nilai dari kata kunci' : 'Nilai otomatis dari kata kunci…'"></span>
                     </button>
                     <div x-show="open" x-collapse class="mt-2 space-y-2">
-                        <flux:textarea wire:model="keywords" rows="2" label="Kata kunci (pisahkan dengan koma; alternatif dengan /)" placeholder="跑步/paobu, 游泳/youyong, 篮球/lanqiu" />
+                        <flux:textarea wire:model="keywords" rows="2" :label="__('Kata kunci (pisahkan dengan koma; alternatif dengan /)')" :placeholder="__('跑步/paobu, 游泳/youyong, 篮球/lanqiu')" />
                         <flux:error name="keywords" />
                         <div class="flex flex-wrap items-end gap-2">
-                            <flux:input wire:model="keywordsNeeded" type="number" min="1" max="50" size="sm" label="Butuh berapa untuk nilai penuh" class="w-48" />
-                            <flux:button size="sm" variant="primary" icon="sparkles" wire:click="applyKeywords">Isi nilai dari kata kunci</flux:button>
+                            <flux:input wire:model="keywordsNeeded" type="number" min="1" max="50" size="sm" :label="__('Butuh berapa untuk nilai penuh')" class="w-48" />
+                            <flux:button size="sm" variant="primary" icon="sparkles" wire:click="applyKeywords">{{ __('Isi nilai dari kata kunci') }}</flux:button>
                         </div>
                         <flux:error name="keywordsNeeded" />
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">Contoh: "Sebutkan 3 olahraga" → kata kunci beberapa olahraga, butuh 3. Tiap kata kunci yang muncul menambah nilai. Pinyin tanpa tanda nada tetap terbaca. Hasilnya saran: periksa lalu Simpan.</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Contoh: "Sebutkan 3 olahraga" → kata kunci beberapa olahraga, butuh 3. Tiap kata kunci yang muncul menambah nilai. Pinyin tanpa tanda nada tetap terbaca. Hasilnya saran: periksa lalu Simpan.') }}</p>
                     </div>
                 </x-card>
 
@@ -417,7 +417,7 @@ new #[Title('Perlu dinilai')] class extends Component {
                         <li wire:key="qa-{{ $answer->id }}" data-test="row-{{ $answer->id }}"
                             @class(['rounded-2xl bg-white p-3 ring-1 dark:bg-hutan-900', 'ring-woka' => in_array((string) $answer->id, $selected, true), 'ring-woka-100 dark:ring-hutan-800' => ! in_array((string) $answer->id, $selected, true)])>
                             <label class="flex cursor-pointer items-center gap-2">
-                                <input type="checkbox" value="{{ $answer->id }}" wire:model.live="selected" class="size-5 shrink-0 accent-woka" aria-label="Pilih jawaban {{ $answer->attempt->user->name }}">
+                                <input type="checkbox" value="{{ $answer->id }}" wire:model.live="selected" class="size-5 shrink-0 accent-woka" aria-label="{{ __('Pilih jawaban :name', ['name' => $answer->attempt->user->name]) }}">
                                 <span class="min-w-0 truncate font-semibold">{{ $answer->attempt->user->name }}</span>
                             </label>
                             @if ($answer->audio_path)
@@ -430,13 +430,13 @@ new #[Title('Perlu dinilai')] class extends Component {
                             @endif
                             <div class="mt-2 flex flex-wrap items-center gap-1.5">
                                 <div class="w-20 shrink-0">
-                                    <flux:input wire:model.live.debounce.300ms="grades.{{ $answer->id }}.score" inputmode="decimal" size="sm" :placeholder="'0–'.angka($points, 1)" :aria-label="'Nilai '.$answer->attempt->user->name" />
+                                    <flux:input wire:model.live.debounce.300ms="grades.{{ $answer->id }}.score" inputmode="decimal" size="sm" :placeholder="'0–'.angka($points, 1)" :aria-label="__('Nilai :answer', ['answer' => $answer->attempt->user->name])" />
                                 </div>
-                                @foreach (['0' => '0', (string) round($points / 2, 2) => '½', (string) $points => 'Penuh'] as $value => $label)
+                                @foreach (['0' => '0', (string) round($points / 2, 2) => '½', (string) $points => __('Penuh')] as $value => $label)
                                     <flux:button size="xs" wire:click="$set('grades.{{ $answer->id }}.score', '{{ $value }}')">{{ $label }}</flux:button>
                                 @endforeach
                                 <div class="min-w-0 flex-1 basis-40">
-                                    <flux:input wire:model="grades.{{ $answer->id }}.feedback" size="sm" placeholder="Umpan balik (opsional)" :aria-label="'Umpan balik '.$answer->attempt->user->name" />
+                                    <flux:input wire:model="grades.{{ $answer->id }}.feedback" size="sm" :placeholder="__('Umpan balik (opsional)')" :aria-label="__('Umpan balik :answer', ['answer' => $answer->attempt->user->name])" />
                                 </div>
                             </div>
                             <flux:error name="grades.{{ $answer->id }}.score" />
@@ -446,8 +446,8 @@ new #[Title('Perlu dinilai')] class extends Component {
 
                 <div class="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-woka-100 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border dark:border-hutan-800 dark:bg-hutan-900/95">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-sm" data-test="filled-count"><strong>{{ $filledCount }}</strong> dari {{ $answers->count() }} nilai terisi</p>
-                        <flux:button variant="primary" icon="check" wire:click="saveQuestion" wire:loading.attr="disabled" wire:target="saveQuestion">Simpan nilai soal ini</flux:button>
+                        <p class="text-sm" data-test="filled-count"><strong>{{ $filledCount }}</strong> {{ __('dari :count nilai terisi', ['count' => $answers->count()]) }}</p>
+                        <flux:button variant="primary" icon="check" wire:click="saveQuestion" wire:loading.attr="disabled" wire:target="saveQuestion">{{ __('Simpan nilai soal ini') }}</flux:button>
                     </div>
                 </div>
             @endif
@@ -465,9 +465,9 @@ new #[Title('Perlu dinilai')] class extends Component {
                         <div class="min-w-0">
                             <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $attempt->quiz->title }} · {{ $attempt->quiz->classroom->label() }}</p>
                             <p class="font-display text-lg font-bold">{{ $attempt->user->name }}</p>
-                            <p class="text-xs text-hutan/60 dark:text-santan/60">Dikumpulkan {{ $attempt->submitted_at ? tanggal_jam($attempt->submitted_at) : '–' }}@if ($attempt->auto_submitted) · otomatis @endif</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Dikumpulkan :value', ['value' => $attempt->submitted_at ? tanggal_jam($attempt->submitted_at) : '–']) }}@if ($attempt->auto_submitted) {{ __('· otomatis') }} @endif</p>
                         </div>
-                        <flux:badge color="amber">{{ $attemptAnswers->count() }} jawaban perlu dinilai</flux:badge>
+                        <flux:badge color="amber">{{ __(':count jawaban perlu dinilai', ['count' => $attemptAnswers->count()]) }}</flux:badge>
                     </div>
 
                     <ol class="mt-3 space-y-4">
@@ -480,16 +480,16 @@ new #[Title('Perlu dinilai')] class extends Component {
                             <li wire:key="gq-{{ $answer->id }}">
                                 <div class="rounded-xl bg-santan p-3 dark:bg-hutan-950">
                                     <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                                        <span class="font-semibold text-hutan/60 dark:text-santan/60">Soal {{ $number }}</span>
+                                        <span class="font-semibold text-hutan/60 dark:text-santan/60">{{ __('Soal :number', ['number' => $number]) }}</span>
                                         <x-status-badge :status="$answer->question->type" />
-                                        <span class="text-hutan/60 dark:text-santan/60">maks. {{ angka($max, 1) }} poin</span>
+                                        <span class="text-hutan/60 dark:text-santan/60">{{ __('maks. :count poin', ['count' => angka($max, 1)]) }}</span>
                                     </div>
                                     <x-reading-text :text="$answer->question->body" :reading="$answer->question->reading" as="p" class="mt-1 whitespace-pre-line text-sm font-semibold" />
                                     @if ($answer->question->hasImage())
-                                        <img src="{{ $answer->question->mediaUrl() }}" alt="Gambar soal" class="mt-2 max-h-40 rounded-lg" loading="lazy">
+                                        <img src="{{ $answer->question->mediaUrl() }}" alt="{{ __('Gambar soal') }}" class="mt-2 max-h-40 rounded-lg" loading="lazy">
                                     @endif
                                     @if ($answer->question->explanation)
-                                        <p class="mt-2 text-xs text-hutan/70 dark:text-santan/70">Contoh jawaban: {{ $answer->question->explanation }}</p>
+                                        <p class="mt-2 text-xs text-hutan/70 dark:text-santan/70">{{ __('Contoh jawaban: :explanation', ['explanation' => $answer->question->explanation]) }}</p>
                                     @endif
                                 </div>
                                 @if ($answer->audio_path)
@@ -498,8 +498,8 @@ new #[Title('Perlu dinilai')] class extends Component {
                                     <p class="mt-2 whitespace-pre-line rounded-xl border border-woka-100 px-3 py-2 text-sm dark:border-hutan-800">{{ $answer->answer['text'] ?? '(kosong)' }}</p>
                                 @endif
                                 <div class="mt-2 grid grid-cols-[7rem_1fr] gap-2">
-                                    <flux:input wire:model="grades.{{ $answer->id }}.score" inputmode="decimal" :placeholder="'0–'.angka($max, 1)" :aria-label="'Nilai soal '.$number" />
-                                    <flux:input wire:model="grades.{{ $answer->id }}.feedback" placeholder="Umpan balik (opsional)" :aria-label="'Umpan balik soal '.$number" />
+                                    <flux:input wire:model="grades.{{ $answer->id }}.score" inputmode="decimal" :placeholder="'0–'.angka($max, 1)" :aria-label="__('Nilai soal :number', ['number' => $number])" />
+                                    <flux:input wire:model="grades.{{ $answer->id }}.feedback" :placeholder="__('Umpan balik (opsional)')" :aria-label="__('Umpan balik soal :number', ['number' => $number])" />
                                 </div>
                                 <flux:error name="grades.{{ $answer->id }}.score" />
                             </li>
@@ -507,14 +507,14 @@ new #[Title('Perlu dinilai')] class extends Component {
                     </ol>
 
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-woka-100 pt-3 dark:border-hutan-800">
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">Kolom nilai yang kosong tetap menunggu penilaian.</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Kolom nilai yang kosong tetap menunggu penilaian.') }}</p>
                         <flux:button variant="primary" icon="check" wire:click="gradeAttempt({{ $attempt->id }})" wire:loading.attr="disabled" wire:target="gradeAttempt({{ $attempt->id }})">
-                            Simpan semua nilai
+                            {{ __('Simpan semua nilai') }}
                         </flux:button>
                     </div>
                 </x-card>
             @empty
-                <x-empty-state icon="inbox-stack" title="Tidak ada antrean penilaian" description="Semua jawaban sudah dinilai." />
+                <x-empty-state icon="inbox-stack" :title="__('Tidak ada antrean penilaian')" :description="__('Semua jawaban sudah dinilai.')" />
             @endforelse
         </div>
 

@@ -21,7 +21,7 @@ new #[Title('Menu')] class extends Component {
         $headings = $this->section === 'asrama' ? ['Asrama & Konsumsi'] : ['Kelas Saya', 'Aktivitas'];
 
         return [
-            'title' => $this->section === 'asrama' ? (auth()->user()->livesInDorm() ? 'Asrama & konsumsi' : 'Konsumsi & kesehatan') : 'Kelas saya',
+            'title' => $this->section === 'asrama' ? (auth()->user()->livesInDorm() ? __('Asrama & konsumsi') : __('Konsumsi & kesehatan')) : __('Kelas saya'),
             'items' => collect($headings)->flatMap(fn ($h) => $groups->get($h)['items'] ?? [])->all(),
         ];
     }

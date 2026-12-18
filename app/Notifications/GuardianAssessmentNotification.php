@@ -20,12 +20,12 @@ class GuardianAssessmentNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Nilai bulanan '.$this->assessment->user->name.' terbit';
+        return __('Nilai bulanan :this terbit', ['this' => $this->assessment->user->name]);
     }
 
     public function body(): string
     {
-        return 'Rata-rata '.angka($this->assessment->average).' (predikat '.$this->assessment->grade.'). Lihat masukan pengajar di portal wali.';
+        return __('Rata-rata :average (predikat :grade). Lihat masukan pengajar di portal wali.', ['average' => angka($this->assessment->average), 'grade' => $this->assessment->grade]);
     }
 
     public function url(): ?string

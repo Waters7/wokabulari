@@ -120,10 +120,10 @@ class BulkMealScheduleRequest extends FormRequest
     public static function attributesFor(): array
     {
         return [
-            'from' => 'tanggal mulai', 'to' => 'tanggal akhir', 'weekdays' => 'hari', 'types' => 'waktu makan', 'changes' => 'perubahan',
-            'vendor_id' => 'vendor', 'start_time' => 'jam mulai', 'end_time' => 'jam selesai', 'shift_minutes' => 'geser (menit)',
-            'portions' => 'porsi', 'menu' => 'menu', 'meals.*.vendor_id' => 'vendor', 'meals.*.start_time' => 'jam mulai',
-            'meals.*.end_time' => 'jam selesai', 'meals.*.portions' => 'porsi', 'meals.*.menu' => 'menu',
+            'from' => __('tanggal mulai'), 'to' => __('tanggal akhir'), 'weekdays' => __('hari'), 'types' => __('waktu makan'), 'changes' => __('perubahan'),
+            'vendor_id' => __('vendor'), 'start_time' => __('jam mulai'), 'end_time' => __('jam selesai'), 'shift_minutes' => __('geser (menit)'),
+            'portions' => __('porsi'), 'menu' => __('menu'), 'meals.*.vendor_id' => __('vendor'), 'meals.*.start_time' => __('jam mulai'),
+            'meals.*.end_time' => __('jam selesai'), 'meals.*.portions' => __('porsi'), 'meals.*.menu' => __('menu'),
         ];
     }
 }

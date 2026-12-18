@@ -39,6 +39,6 @@ class ClassroomAspectsRequest extends FormRequest
      */
     public static function messagesFor(): array
     {
-        return ['aspects.required' => 'Pilih minimal satu aspek.', 'aspects.min' => 'Pilih minimal satu aspek.'];
+        return ['aspects.required' => __('Pilih minimal satu aspek.'), 'aspects.min' => __('Pilih minimal satu aspek.')];
     }
 }

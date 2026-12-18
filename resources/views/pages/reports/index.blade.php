@@ -209,7 +209,7 @@ new #[Title('Pusat laporan')] class extends Component {
         $scope = $this->scope(ReportType::MealReceipts);
 
         activity('laporan')->causedBy(auth()->user())
-            ->withProperties(['jenis' => 'Tanda terima konsumsi', 'periode' => $period, 'cakupan' => $scope, 'format' => 'PDF'])
+            ->withProperties(['jenis' => __('Tanda terima konsumsi'), 'periode' => $period, 'cakupan' => $scope, 'format' => 'PDF'])
             ->log('Mengunduh laporan');
 
         $render = function (CarbonImmutable $start, CarbonImmutable $end, string $label) use ($roll, $scope): string {
@@ -261,7 +261,7 @@ new #[Title('Pusat laporan')] class extends Component {
         $period = ReportPeriod::from($this->period)->untilLabel($this->date, $this->from);
 
         activity('laporan')->causedBy(auth()->user())
-            ->withProperties(['jenis' => 'Semua laporan', 'periode' => $period, 'cakupan' => $this->scope(ReportType::DailyAttendance)])
+            ->withProperties(['jenis' => __('Semua laporan'), 'periode' => $period, 'cakupan' => $this->scope(ReportType::DailyAttendance)])
             ->log('Mengunduh laporan');
 
         return Excel::download(new AllReportsExport($parts, $period, $this->scope(ReportType::DailyAttendance)), 'semua-laporan-'.$this->fileSuffix().'.xlsx');
@@ -286,23 +286,23 @@ new #[Title('Pusat laporan')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Pusat laporan" subtitle="Pilih jenis laporan dan periode, lalu unduh Excel bila perlu.">
+    <x-page-header :title="__('Pusat laporan')" :subtitle="__('Pilih jenis laporan dan periode, lalu unduh Excel bila perlu.')">
         <x-slot:actions>
             @can('report.export')
-                <flux:button variant="primary" icon="arrow-down-tray" wire:click="export">Unduh Excel</flux:button>
+                <flux:button variant="primary" icon="arrow-down-tray" wire:click="export">{{ __('Unduh Excel') }}</flux:button>
                 <flux:button icon="document-text" wire:click="exportPdf" wire:loading.attr="disabled" wire:target="exportPdf" data-test="export-pdf">
-                    <span wire:loading.remove wire:target="exportPdf">Unduh PDF berkop</span>
-                    <span wire:loading wire:target="exportPdf">Menyiapkan PDF…</span>
+                    <span wire:loading.remove wire:target="exportPdf">{{ __('Unduh PDF berkop') }}</span>
+                    <span wire:loading wire:target="exportPdf">{{ __('Menyiapkan PDF…') }}</span>
                 </flux:button>
                 @if ($current === ReportType::MealReceipts)
                     <flux:button icon="pencil-square" wire:click="exportReceipts" wire:loading.attr="disabled" wire:target="exportReceipts" data-test="export-receipts">
-                        <span wire:loading.remove wire:target="exportReceipts">Tanda terima + TTD (PDF)</span>
-                        <span wire:loading wire:target="exportReceipts">Menyiapkan tanda terima…</span>
+                        <span wire:loading.remove wire:target="exportReceipts">{{ __('Tanda terima + TTD (PDF)') }}</span>
+                        <span wire:loading wire:target="exportReceipts">{{ __('Menyiapkan tanda terima…') }}</span>
                     </flux:button>
                 @endif
                 <flux:button icon="archive-box-arrow-down" wire:click="exportAll" wire:loading.attr="disabled" wire:target="exportAll" data-test="export-all">
-                    <span wire:loading.remove wire:target="exportAll">Unduh semua laporan</span>
-                    <span wire:loading wire:target="exportAll">Menyiapkan…</span>
+                    <span wire:loading.remove wire:target="exportAll">{{ __('Unduh semua laporan') }}</span>
+                    <span wire:loading wire:target="exportAll">{{ __('Menyiapkan…') }}</span>
                 </flux:button>
             @endcan
         </x-slot:actions>
@@ -324,39 +324,39 @@ new #[Title('Pusat laporan')] class extends Component {
     <x-card class="mb-4 space-y-3">
         <p class="text-sm text-hutan/70 dark:text-santan/70">{{ $current->description() }}</p>
         <div class="flex flex-wrap items-end gap-3">
-            <flux:radio.group wire:model.live="period" label="Periode" variant="segmented" class="w-full sm:w-auto">
+            <flux:radio.group wire:model.live="period" :label="__('Periode')" variant="segmented" class="w-full sm:w-auto">
                 @foreach ($periods as $option)
                     <flux:radio :value="$option->value" :label="$option->label()" class="px-2! data-checked:bg-woka! data-checked:text-white! sm:px-4!" />
                 @endforeach
             </flux:radio.group>
             @if ($currentPeriod === ReportPeriod::Range)
                 <div class="grid w-full grid-cols-2 gap-2 sm:w-auto">
-                    <div class="min-w-0 sm:w-40 [&_div]:min-w-0 [&_input]:min-w-0 [&_input]:px-2 sm:[&_input]:px-3"><flux:input wire:model.live="from" type="date" label="Dari" /></div>
-                    <div class="min-w-0 sm:w-40 [&_div]:min-w-0 [&_input]:min-w-0 [&_input]:px-2 sm:[&_input]:px-3"><flux:input wire:model.live="date" type="date" label="Sampai" /></div>
+                    <div class="min-w-0 sm:w-40 [&_div]:min-w-0 [&_input]:min-w-0 [&_input]:px-2 sm:[&_input]:px-3"><flux:input wire:model.live="from" type="date" :label="__('Dari')" /></div>
+                    <div class="min-w-0 sm:w-40 [&_div]:min-w-0 [&_input]:min-w-0 [&_input]:px-2 sm:[&_input]:px-3"><flux:input wire:model.live="date" type="date" :label="__('Sampai')" /></div>
                 </div>
             @else
                 <div class="flex items-end gap-1">
-                    <flux:button variant="ghost" icon="chevron-left" wire:click="shift(-1)" aria-label="Periode sebelumnya" />
-                    <div class="w-40"><flux:input wire:model.live="date" type="date" :label="$currentPeriod === ReportPeriod::Daily ? 'Tanggal' : 'Sampai tanggal'" /></div>
-                    <flux:button variant="ghost" icon="chevron-right" wire:click="shift(1)" aria-label="Periode berikutnya" />
+                    <flux:button variant="ghost" icon="chevron-left" wire:click="shift(-1)" :aria-label="__('Periode sebelumnya')" />
+                    <div class="w-40"><flux:input wire:model.live="date" type="date" :label="$currentPeriod === ReportPeriod::Daily ? __('Tanggal') : __('Sampai tanggal')" /></div>
+                    <flux:button variant="ghost" icon="chevron-right" wire:click="shift(1)" :aria-label="__('Periode berikutnya')" />
                 </div>
             @endif
             @if ($scoped)
-                <flux:select wire:model.live="batchId" label="Angkatan" placeholder="Semua angkatan" class="w-full sm:w-48">
+                <flux:select wire:model.live="batchId" :label="__('Angkatan')" :placeholder="__('Semua angkatan')" class="w-full sm:w-48">
                     @foreach ($batches as $batch)
                         <flux:select.option :value="$batch->id">{{ $batch->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model.live="classroomId" label="Kelas" placeholder="Semua kelas" class="w-full sm:w-48">
-                    <flux:select.option value="">Semua kelas</flux:select.option>
+                <flux:select wire:model.live="classroomId" :label="__('Kelas')" :placeholder="__('Semua kelas')" class="w-full sm:w-48">
+                    <flux:select.option value="">{{ __('Semua kelas') }}</flux:select.option>
                     @foreach ($classrooms as $classroom)
                         <flux:select.option :value="$classroom->id">{{ $classroom->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
             @endif
             @if ($current === ReportType::Teaching)
-                <flux:select wire:model.live="teacherId" label="Pengajar" class="w-full sm:w-48">
-                    <flux:select.option value="">Semua pengajar</flux:select.option>
+                <flux:select wire:model.live="teacherId" :label="__('Pengajar')" class="w-full sm:w-48">
+                    <flux:select.option value="">{{ __('Semua pengajar') }}</flux:select.option>
                     @foreach ($teachers as $teacher)
                         <flux:select.option :value="$teacher->id">{{ $teacher->name }}</flux:select.option>
                     @endforeach
@@ -370,7 +370,7 @@ new #[Title('Pusat laporan')] class extends Component {
         <p class="mb-3 text-sm text-hutan/60 dark:text-santan/60" data-test="report-period">
             {{ $report['period'] }}
             @if ($currentPeriod !== ReportPeriod::Daily)
-                <span class="block text-xs">Data diambil sampai {{ tanggal($date) }}; tanggal sesudahnya tidak ikut.</span>
+                <span class="block text-xs">{{ __('Data diambil sampai :date; tanggal sesudahnya tidak ikut.', ['date' => tanggal($date)]) }}</span>
             @endif
         </p>
 
@@ -387,10 +387,10 @@ new #[Title('Pusat laporan')] class extends Component {
             <details @if ($index === 0) open @endif class="group mb-4" wire:key="rs-{{ $current->value }}-{{ $index }}">
                 <summary class="mb-2 flex cursor-pointer list-none items-center gap-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">
                     <flux:icon.chevron-right class="size-4 transition group-open:rotate-90" />
-                    {{ $sheet['title'] }} <span class="font-normal normal-case">({{ count($sheet['rows']) }} baris)</span>
+                    {{ $sheet['title'] }} <span class="font-normal normal-case">{{ __('(:count baris)', ['count' => count($sheet['rows'])]) }}</span>
                 </summary>
                 @if ($sheet['rows'] === [])
-                    <p class="rounded-2xl bg-white px-4 py-6 text-center text-sm text-hutan/60 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:text-santan/60 dark:ring-hutan-800">Belum ada data pada periode ini.</p>
+                    <p class="rounded-2xl bg-white px-4 py-6 text-center text-sm text-hutan/60 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:text-santan/60 dark:ring-hutan-800">{{ __('Belum ada data pada periode ini.') }}</p>
                 @else
                     <div class="overflow-x-auto rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800">
                         <table class="min-w-full text-sm">
@@ -407,7 +407,7 @@ new #[Title('Pusat laporan')] class extends Component {
                                         @foreach ($row as $cell)
                                             <td @class(['whitespace-nowrap px-3 py-2', 'text-right tabular-nums' => is_int($cell) || is_float($cell)])>
                                                 @if (is_string($cell) && str_starts_with($cell, url('/').'/'))
-                                                    <a href="{{ $cell }}" wire:navigate class="font-semibold text-woka hover:underline dark:text-woka-light">Buka sesi</a>
+                                                    <a href="{{ $cell }}" wire:navigate class="font-semibold text-woka hover:underline dark:text-woka-light">{{ __('Buka sesi') }}</a>
                                                 @else
                                                     {{ $cell === null || $cell === '' ? '–' : (is_float($cell) ? angka($cell, 1) : $cell) }}
                                                 @endif
@@ -419,7 +419,7 @@ new #[Title('Pusat laporan')] class extends Component {
                         </table>
                     </div>
                     @if (count($sheet['rows']) > $this::SCREEN_ROWS)
-                        <p class="mt-1 text-xs text-hutan/50 dark:text-santan/50">Menampilkan {{ $this::SCREEN_ROWS }} baris pertama. Unduh Excel untuk semua baris.</p>
+                        <p class="mt-1 text-xs text-hutan/50 dark:text-santan/50">{{ __('Menampilkan :value baris pertama. Unduh Excel untuk semua baris.', ['value' => $this::SCREEN_ROWS]) }}</p>
                     @endif
                 @endif
             </details>

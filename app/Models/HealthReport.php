@@ -102,7 +102,7 @@ class HealthReport extends Model
     /** @return list<string> */
     public function symptomLabels(): array
     {
-        return collect($this->symptoms ?? [])->map(fn ($key) => self::SYMPTOMS[$key] ?? $key)->values()->all();
+        return collect($this->symptoms ?? [])->map(fn ($key) => teks(self::SYMPTOMS[$key] ?? $key))->values()->all();
     }
 
     public function photoUrl(): ?string

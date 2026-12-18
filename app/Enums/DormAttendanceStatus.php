@@ -17,12 +17,12 @@ enum DormAttendanceStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::PendingConfirmation => 'Menunggu konfirmasi',
-            self::Confirmed => 'Terkonfirmasi',
-            self::NotPresent => 'Tidak di asrama',
-            self::OnLeave => 'Izin keluar',
-            self::SickInRoom => 'Sakit di kamar',
-            self::Rejected => 'Ditolak',
+            self::PendingConfirmation => __('Menunggu konfirmasi'),
+            self::Confirmed => __('Terkonfirmasi'),
+            self::NotPresent => __('Tidak di asrama'),
+            self::OnLeave => __('Izin keluar'),
+            self::SickInRoom => __('Sakit di kamar'),
+            self::Rejected => __('Ditolak'),
         };
     }
 

@@ -15,10 +15,10 @@ enum ExitPermitType: string
     public function label(): string
     {
         return match ($this) {
-            self::Temporary => 'Keluar sementara',
-            self::HomeVisit => 'Pulang ke rumah',
-            self::Overnight => 'Menginap',
-            self::Emergency => 'Darurat',
+            self::Temporary => __('Keluar sementara'),
+            self::HomeVisit => __('Pulang ke rumah'),
+            self::Overnight => __('Menginap'),
+            self::Emergency => __('Darurat'),
         };
     }
 

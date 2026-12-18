@@ -17,15 +17,15 @@ class MarkSessionAttendance
     public function handle(LearningSession $session, User $participant, AttendanceStatus $status, string $note, User $by): SessionAttendance
     {
         if (! in_array($status, AttendanceStatus::manualOptions(), true)) {
-            throw new InvalidArgumentException('Status tidak valid.');
+            throw new InvalidArgumentException(__('Status tidak valid.'));
         }
 
         if (trim($note) === '') {
-            throw new InvalidArgumentException('Alasan wajib diisi.');
+            throw new InvalidArgumentException(__('Alasan wajib diisi.'));
         }
 
         if (! $session->classroom->participants()->whereKey($participant->id)->exists()) {
-            throw new InvalidArgumentException('Peserta bukan anggota kelas ini.');
+            throw new InvalidArgumentException(__('Peserta bukan anggota kelas ini.'));
         }
 
         $existing = SessionAttendance::query()->where('learning_session_id', $session->id)->where('user_id', $participant->id)->first();

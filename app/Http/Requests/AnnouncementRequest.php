@@ -45,6 +45,6 @@ class AnnouncementRequest extends FormRequest
      */
     public static function attributesFor(): array
     {
-        return ['title' => 'judul', 'body' => 'isi', 'source' => 'sumber', 'audience' => 'sasaran', 'target_id' => 'sasaran', 'target_role' => 'peran', 'publish_at' => 'waktu terbit'];
+        return ['title' => __('judul'), 'body' => __('isi'), 'source' => __('sumber'), 'audience' => __('sasaran'), 'target_id' => __('sasaran'), 'target_role' => __('peran'), 'publish_at' => __('waktu terbit')];
     }
 }

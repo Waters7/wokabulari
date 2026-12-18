@@ -51,10 +51,10 @@ class ExecutiveDashboard
         $people = $attendance['participants']->map(function (array $row) use ($scores, $target, $passing) {
             $score = $scores->get($row['user']->id);
             $flags = array_values(array_filter([
-                $row['rate'] !== null && $row['rate'] < $target ? 'Kehadiran di bawah target' : null,
-                $score && $score['overall'] !== null && $score['overall'] < $passing ? 'Nilai di bawah batas lulus' : null,
-                $row['counts']['late'] >= 3 ? 'Sering terlambat' : null,
-                $row['counts']['absent'] + $row['counts']['missing'] >= 3 ? 'Sering tidak absen' : null,
+                $row['rate'] !== null && $row['rate'] < $target ? __('Kehadiran di bawah target') : null,
+                $score && $score['overall'] !== null && $score['overall'] < $passing ? __('Nilai di bawah batas lulus') : null,
+                $row['counts']['late'] >= 3 ? __('Sering terlambat') : null,
+                $row['counts']['absent'] + $row['counts']['missing'] >= 3 ? __('Sering tidak absen') : null,
             ]));
 
             return [
@@ -86,7 +86,7 @@ class ExecutiveDashboard
                 ];
             })->filter(fn ($c) => $c['participants'] > 0)->values();
 
-        $sources = collect(ScoreAnalytics::SOURCES)->map(fn (string $label, string $key) => ['label' => $label, 'value' => GradeService::average($scores->pluck($key))]);
+        $sources = collect(ScoreAnalytics::SOURCES)->map(fn (string $label, string $key) => ['label' => __($label), 'value' => GradeService::average($scores->pluck($key))]);
         $grades = collect(['A', 'B', 'C', 'D'])->mapWithKeys(fn ($g) => [$g => $people->where('grade', $g)->count()]);
         $sessionExpected = (int) $sessions->sum('expected');
         $sessionRate = $sessionExpected > 0 ? round($sessions->sum('attended') / $sessionExpected * 100, 1) : null;
@@ -177,7 +177,7 @@ class ExecutiveDashboard
             'class' => ReportFilter::classLabel($user),
             'attendance' => $attendance['rate'],
             'counts' => $attendance['totals'],
-            'scores' => collect(ScoreAnalytics::SOURCES)->map(fn ($label, $key) => ['label' => $label, 'value' => $scores[$key] ?? null])->values()->all(),
+            'scores' => collect(ScoreAnalytics::SOURCES)->map(fn ($label, $key) => ['label' => __($label), 'value' => $scores[$key] ?? null])->values()->all(),
             'overall' => $scores['overall'] ?? null,
             'grade' => $scores['grade'] ?? null,
             'meals' => MealReceipt::query()->where('user_id', $userId)
@@ -199,43 +199,43 @@ class ExecutiveDashboard
         $pct = fn (?float $v) => angka((float) $v, 1).'%';
 
         if ($rate !== null) {
-            $notes[] = ['tone' => $rate >= $target ? 'good' : 'warning', 'text' => 'Kehadiran harian rata-rata '.$pct($rate).' (target '.angka($target).'%).'];
+            $notes[] = ['tone' => $rate >= $target ? 'good' : 'warning', 'text' => __('Kehadiran harian rata-rata :pct (target :count%).', ['pct' => $pct($rate), 'count' => angka($target)])];
         }
 
         $lowestClass = $classes->whereNotNull('attendance')->sortBy('attendance')->first();
         if ($lowestClass && $classes->count() > 1) {
-            $notes[] = ['tone' => $lowestClass['attendance'] >= $target ? 'info' : 'warning', 'text' => 'Kehadiran terendah di '.$lowestClass['name'].' ('.$pct($lowestClass['attendance']).').'];
+            $notes[] = ['tone' => $lowestClass['attendance'] >= $target ? 'info' : 'warning', 'text' => __('Kehadiran terendah di :name (:pct).', ['name' => $lowestClass['name'], 'pct' => $pct($lowestClass['attendance'])])];
         }
 
-        $belowTarget = $people->filter(fn ($p) => in_array('Kehadiran di bawah target', $p['flags'], true))->count();
+        $belowTarget = $people->filter(fn ($p) => in_array(__('Kehadiran di bawah target'), $p['flags'], true))->count();
         if ($belowTarget > 0) {
             $notes[] = ['tone' => 'warning', 'text' => $belowTarget.' peserta kehadirannya di bawah target; lihat daftar Perlu perhatian untuk tindak lanjut wali/pendamping.'];
         }
 
         if ($sessionRate !== null) {
-            $notes[] = ['tone' => $sessionRate >= $target ? 'info' : 'warning', 'text' => $sessionCount.' sesi kelas dengan kehadiran rata-rata '.$pct($sessionRate).'.'];
+            $notes[] = ['tone' => $sessionRate >= $target ? 'info' : 'warning', 'text' => __(':session_count sesi kelas dengan kehadiran rata-rata :pct.', ['session_count' => $sessionCount, 'pct' => $pct($sessionRate)])];
         }
 
         if ($scoreAvg !== null) {
             $below = $people->filter(fn ($p) => $p['score'] !== null && $p['score'] < $passing)->count();
-            $notes[] = ['tone' => $below === 0 ? 'good' : 'warning', 'text' => 'Rata-rata nilai '.angka($scoreAvg, 1).'; '.$below.' peserta di bawah batas lulus '.angka($passing).'.'];
+            $notes[] = ['tone' => $below === 0 ? 'good' : 'warning', 'text' => __('Rata-rata nilai :count; :below peserta di bawah batas lulus :count_2.', ['count' => angka($scoreAvg, 1), 'below' => $below, 'count_2' => angka($passing)])];
 
             $weakest = $sources->whereNotNull('value')->sortBy('value')->first();
             if ($weakest && $sources->whereNotNull('value')->count() > 1 && $weakest['value'] < $passing) {
-                $notes[] = ['tone' => 'warning', 'text' => 'Komponen nilai terendah: '.$weakest['label'].' ('.angka($weakest['value'], 1).'). Pertimbangkan latihan atau penguatan materi.'];
+                $notes[] = ['tone' => 'warning', 'text' => __('Komponen nilai terendah: :label (:count). Pertimbangkan latihan atau penguatan materi.', ['label' => $weakest['label'], 'count' => angka($weakest['value'], 1)])];
             }
         }
 
         if ($meals['totals']['rate'] !== null) {
-            $notes[] = ['tone' => $meals['totals']['rate'] >= 85 ? 'good' : 'info', 'text' => 'Serapan konsumsi '.$pct($meals['totals']['rate']).' ('.angka($meals['totals']['received']).' tanda terima).'];
+            $notes[] = ['tone' => $meals['totals']['rate'] >= 85 ? 'good' : 'info', 'text' => __('Serapan konsumsi :pct (:count tanda terima).', ['pct' => $pct($meals['totals']['rate']), 'count' => angka($meals['totals']['received'])])];
             $lowestMeal = $meals['types']->whereNotNull('rate')->sortBy('rate')->first();
             if ($lowestMeal && $lowestMeal['rate'] < 80) {
-                $notes[] = ['tone' => 'warning', 'text' => 'Serapan terendah: '.$lowestMeal['type']->label().' ('.$pct($lowestMeal['rate']).'). Pertimbangkan menyesuaikan jumlah pesanan atau jam pengambilan.'];
+                $notes[] = ['tone' => 'warning', 'text' => __('Serapan terendah: :label (:pct). Pertimbangkan menyesuaikan jumlah pesanan atau jam pengambilan.', ['label' => $lowestMeal['type']->label(), 'pct' => $pct($lowestMeal['rate'])])];
             }
         }
 
         if ($leftover > 0) {
-            $notes[] = ['tone' => 'info', 'text' => angka($leftover).' porsi diterima dari vendor tetapi tidak ditandatangani peserta pada periode ini.'];
+            $notes[] = ['tone' => 'info', 'text' => __(':count porsi diterima dari vendor tetapi tidak ditandatangani peserta pada periode ini.', ['count' => angka($leftover)])];
         }
 
         return $notes;

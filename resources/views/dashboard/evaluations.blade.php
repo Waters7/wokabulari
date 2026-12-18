@@ -14,9 +14,9 @@
         <flux:icon.clipboard-document-list class="size-5 shrink-0 text-woka dark:text-woka-light" />
         <span class="min-w-0 flex-1">
             <span class="block truncate font-semibold">
-                {{ $pendingSurveys->count() === 1 ? 'Isi survei: '.$next->title : $pendingSurveys->count().' survei menunggu diisi' }}
+                {{ $pendingSurveys->count() === 1 ? __('Isi survei: :next', ['next' => $next->title]) : __(':count survei menunggu diisi', ['count' => $pendingSurveys->count()]) }}
             </span>
-            <span class="block text-xs text-hutan/50 dark:text-santan/50">Tenggat {{ tanggal_jam($next->closes_at) }}</span>
+            <span class="block text-xs text-hutan/50 dark:text-santan/50">{{ __('Tenggat :date', ['date' => tanggal_jam($next->closes_at)]) }}</span>
         </span>
         <flux:icon.chevron-right class="size-4 shrink-0 text-hutan/40" />
     </a>

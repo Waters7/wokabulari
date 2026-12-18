@@ -53,7 +53,7 @@ class ImportParticipants
         $defaultPassword ??= config('wokabulari.participant_default_password');
 
         if (blank($defaultPassword)) {
-            throw new InvalidArgumentException('Kata sandi awal belum diatur. Isi PARTICIPANT_DEFAULT_PASSWORD di .env atau berikan --password.');
+            throw new InvalidArgumentException(__('Kata sandi awal belum diatur. Isi PARTICIPANT_DEFAULT_PASSWORD di .env atau berikan --password.'));
         }
 
         $result = new ImportResult;
@@ -66,7 +66,7 @@ class ImportParticipants
 
             if (blank($data['name'])) {
                 if (array_filter($data)) {
-                    $result->warn($line, 'Nama kosong, baris dilewati.');
+                    $result->warn($line, __('Nama kosong, baris dilewati.'));
                     $result->skipped++;
                 }
 
@@ -77,7 +77,7 @@ class ImportParticipants
                 DB::transaction(fn () => $this->importRow($data, $classroom, $hashedPassword, $result, $line));
             } catch (Throwable $e) {
                 $result->skipped++;
-                $result->warn($line, "{$data['name']}: gagal disimpan ({$e->getMessage()}).");
+                $result->warn($line, __(':name: gagal disimpan (:get_message).', ['name' => $data['name'], 'get_message' => $e->getMessage()]));
             }
         }
 
@@ -136,11 +136,11 @@ class ImportParticipants
         if ($target) {
             $target->participants()->syncWithoutDetaching([$user->id => ['joined_at' => now()]]);
         } elseif (filled($data['classroom'])) {
-            $result->warn($line, "{$data['name']}: kelas \"{$data['classroom']}\" tidak ditemukan di angkatan aktif.");
+            $result->warn($line, __(':name: kelas ":classroom" tidak ditemukan di angkatan aktif.', ['name' => $data['name'], 'classroom' => $data['classroom']]));
         }
 
         if (blank($user->phone) && blank($user->username) && blank($user->email)) {
-            $result->warn($line, "{$data['name']}: belum punya No. HP/NIS/email sehingga belum bisa login. Lengkapi di menu Peserta.");
+            $result->warn($line, $data['name'].': belum punya No. HP/NIS/email sehingga belum bisa login. Lengkapi di menu Peserta.');
         }
 
         if (filled($data['note'])) {

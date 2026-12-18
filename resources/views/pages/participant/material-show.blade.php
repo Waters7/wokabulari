@@ -38,7 +38,7 @@ new #[Title('Materi')] class extends Component {
                 <div class="p-6 text-center">
                     <flux:icon.link class="mx-auto size-10 text-woka" />
                     <p class="mt-2 break-all text-sm">{{ $material->url }}</p>
-                    <flux:button class="mt-3" variant="primary" icon="arrow-top-right-on-square" :href="$material->url" target="_blank" rel="noopener">Buka tautan</flux:button>
+                    <flux:button class="mt-3" variant="primary" icon="arrow-top-right-on-square" :href="$material->url" target="_blank" rel="noopener">{{ __('Buka tautan') }}</flux:button>
                 </div>
             @endif
         @elseif ($material->type === MaterialType::Audio)
@@ -55,17 +55,17 @@ new #[Title('Materi')] class extends Component {
             <div class="p-6 text-center">
                 <flux:icon.document-text class="mx-auto size-10 text-woka" />
                 <p class="mt-2 text-sm">{{ $material->original_name }} · {{ $material->sizeLabel() }}</p>
-                <p class="text-xs text-hutan/60 dark:text-santan/60">Pratinjau tidak tersedia untuk jenis berkas ini. Unduh untuk membuka.</p>
+                <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Pratinjau tidak tersedia untuk jenis berkas ini. Unduh untuk membuka.') }}</p>
             </div>
         @endif
     </x-card>
 
     <div class="mt-4 flex flex-wrap gap-2">
         @if ($material->isFile() && $material->is_downloadable)
-            <flux:button variant="primary" icon="arrow-down-tray" :href="$material->fileUrl(download: true)">Unduh</flux:button>
+            <flux:button variant="primary" icon="arrow-down-tray" :href="$material->fileUrl(download: true)">{{ __('Unduh') }}</flux:button>
         @endif
         @if ($material->isFile() && ! $material->is_downloadable)
-            <flux:text class="text-xs">Materi ini hanya bisa dilihat, tidak bisa diunduh.</flux:text>
+            <flux:text class="text-xs">{{ __('Materi ini hanya bisa dilihat, tidak bisa diunduh.') }}</flux:text>
         @endif
     </div>
 </div>

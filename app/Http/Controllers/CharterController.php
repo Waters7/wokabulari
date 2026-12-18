@@ -23,7 +23,7 @@ class CharterController extends Controller
         $classroom = $request->filled('kelas') ? Classroom::query()->findOrFail($request->integer('kelas')) : null;
         $best = $leaderboard->bestOfWeek($week, $classroom);
 
-        abort_unless($best, 404, 'Belum ada peserta dengan poin pada minggu ini.');
+        abort_unless($best, 404, __('Belum ada peserta dengan poin pada minggu ini.'));
 
         $logo = fn (string $path) => file_exists($full = public_path($path)) ? 'data:image/png;base64,'.base64_encode(file_get_contents($full)) : null;
 

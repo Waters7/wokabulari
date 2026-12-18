@@ -12,10 +12,10 @@ enum AttemptStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::InProgress => 'Sedang dikerjakan',
-            self::Submitted => 'Dikumpulkan',
-            self::NeedsGrading => 'Perlu dinilai',
-            self::Graded => 'Dinilai',
+            self::InProgress => __('Sedang dikerjakan'),
+            self::Submitted => __('Dikumpulkan'),
+            self::NeedsGrading => __('Perlu dinilai'),
+            self::Graded => __('Dinilai'),
         };
     }
 

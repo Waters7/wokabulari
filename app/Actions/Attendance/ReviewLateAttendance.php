@@ -23,12 +23,12 @@ class ReviewLateAttendance
     public function handle(LateAttendanceRequest $request, User $reviewer, bool $approve, ?string $note = null): LateAttendanceRequest
     {
         if (! $request->isPending()) {
-            throw new InvalidArgumentException('Pengajuan ini sudah ditinjau.');
+            throw new InvalidArgumentException(__('Pengajuan ini sudah ditinjau.'));
         }
 
         $note = trim((string) $note);
         if (! $approve && $note === '') {
-            throw new InvalidArgumentException('Alasan penolakan wajib diisi.');
+            throw new InvalidArgumentException(__('Alasan penolakan wajib diisi.'));
         }
 
         DB::transaction(function () use ($request, $reviewer, $approve, $note) {

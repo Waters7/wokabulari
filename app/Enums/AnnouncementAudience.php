@@ -15,10 +15,10 @@ enum AnnouncementAudience: string
     public function label(): string
     {
         return match ($this) {
-            self::All => 'Semua',
-            self::Classroom => 'Kelas',
-            self::Dormitory => 'Asrama',
-            self::Role => 'Peran',
+            self::All => __('Semua'),
+            self::Classroom => __('Kelas'),
+            self::Dormitory => __('Asrama'),
+            self::Role => __('Peran'),
         };
     }
 

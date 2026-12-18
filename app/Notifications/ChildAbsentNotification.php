@@ -21,12 +21,12 @@ class ChildAbsentNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return $this->participant->name.' tidak hadir di kelas';
+        return __(':this tidak hadir di kelas', ['this' => $this->participant->name]);
     }
 
     public function body(): string
     {
-        return 'Sesi "'.$this->session->topic.'" '.tanggal($this->session->date, 'l, j F').' pukul '.$this->session->start_time.' WITA tercatat alpa (tanpa izin).';
+        return __('Sesi ":topic" :date pukul :start_time WITA tercatat alpa (tanpa izin).', ['topic' => $this->session->topic, 'date' => tanggal($this->session->date, 'l, j F'), 'start_time' => $this->session->start_time]);
     }
 
     public function url(): ?string

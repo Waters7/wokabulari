@@ -38,9 +38,9 @@
 
     <div class="mx-auto mt-4 flex max-w-sm flex-col gap-2">
         <flux:button variant="primary" icon="camera" class="w-full" x-show="state === 'idle'" x-on:click="start()">{{ $startLabel }}</flux:button>
-        <flux:button icon="arrow-path" class="w-full" x-show="state === 'error'" x-on:click="retry()">Coba lagi</flux:button>
+        <flux:button icon="arrow-path" class="w-full" x-show="state === 'error'" x-on:click="retry()">{{ __('Coba lagi') }}</flux:button>
         <template x-if="allowSkip && ['challenge','frontal','sampling','error'].includes(state) && mode === 'verify'">
-            <flux:button variant="subtle" size="sm" class="w-full" x-on:click="skip()">Lewati verifikasi wajah (mode uji)</flux:button>
+            <flux:button variant="subtle" size="sm" class="w-full" x-on:click="skip()">{{ __('Lewati verifikasi wajah (mode uji)') }}</flux:button>
         </template>
     </div>
 </div>

@@ -25,10 +25,10 @@ class EmergencyAlertNotification extends WokabulariNotification
     public function body(): string
     {
         $user = $this->report->user;
-        $where = ($this->report->dormitory?->name ?? 'Asrama ?').', kamar '.($this->report->room?->number ?? '?');
-        $allergies = $user->profile?->hasAllergies() ? ' Alergi: '.$user->profile->allergies.'.' : '';
+        $where = __(':value, kamar :value_2', ['value' => ($this->report->dormitory?->name ?? __('Asrama ?')), 'value_2' => ($this->report->room?->number ?? '?')]);
+        $allergies = $user->profile?->hasAllergies() ? __(' Alergi: :allergies.', ['allergies' => $user->profile->allergies]) : '';
 
-        return "Butuh bantuan segera di {$where}. HP: ".($user->phone ?: '-').'.'.$allergies;
+        return __('Butuh bantuan segera di :where. HP: :value.:allergies', ['where' => $where, 'value' => ($user->phone ?: '-'), 'allergies' => $allergies]);
     }
 
     public function url(): ?string

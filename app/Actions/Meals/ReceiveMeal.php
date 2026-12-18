@@ -24,27 +24,27 @@ class ReceiveMeal
     public function handle(MealSchedule $schedule, User $participant, string $signatureDataUri, ?User $proxy = null, ?string $note = null, ?float $latitude = null, ?float $longitude = null): MealReceipt
     {
         if (! $participant->receivesMeals()) {
-            throw new InvalidArgumentException('Penerima harus peserta aktif atau tim yang ditandai menerima konsumsi.');
+            throw new InvalidArgumentException(__('Penerima harus peserta aktif atau tim yang ditandai menerima konsumsi.'));
         }
 
         if (! $this->roster->isEligible($participant, $schedule->meal_type)) {
-            throw new InvalidArgumentException($schedule->meal_type->label().' tidak termasuk konsumsi '.($participant->isParticipant() ? 'peserta tidak asrama' : 'tim pengajar/tim kerja').'.');
+            throw new InvalidArgumentException(__(':schedule tidak termasuk konsumsi :value.', ['schedule' => $schedule->meal_type->label(), 'value' => ($participant->isParticipant() ? __('peserta tidak asrama') : 'tim pengajar/tim kerja')]));
         }
 
         if ($proxy) {
             if (now()->lt($schedule->starts_at) || now()->gt($schedule->date->endOfDay())) {
-                throw new InvalidArgumentException('Penerimaan diwakilkan hanya bisa dicatat sejak jadwal dibuka sampai akhir hari.');
+                throw new InvalidArgumentException(__('Penerimaan diwakilkan hanya bisa dicatat sejak jadwal dibuka sampai akhir hari.'));
             }
 
             if (blank($note)) {
-                throw new InvalidArgumentException('Catatan wajib diisi untuk penerimaan diwakilkan (mis. sakit, diantar ke kamar).');
+                throw new InvalidArgumentException(__('Catatan wajib diisi untuk penerimaan diwakilkan (mis. sakit, diantar ke kamar).'));
             }
         } elseif (! $schedule->isOpen()) {
-            throw new InvalidArgumentException('Di luar waktu pengambilan ('.$schedule->windowLabel().' WITA).');
+            throw new InvalidArgumentException(__('Di luar waktu pengambilan (:window_label WITA).', ['window_label' => $schedule->windowLabel()]));
         }
 
         if (MealReceipt::query()->where('meal_schedule_id', $schedule->id)->where('user_id', $participant->id)->exists()) {
-            throw new InvalidArgumentException('Penerimaan untuk jadwal ini sudah tercatat.');
+            throw new InvalidArgumentException(__('Penerimaan untuk jadwal ini sudah tercatat.'));
         }
 
         $path = $this->images->storeSignature($signatureDataUri, 'signatures/'.$schedule->date->format('Y/m'));
@@ -64,7 +64,7 @@ class ReceiveMeal
             // Dua kiriman bersamaan (sinyal lambat/terkirim ulang): yang pertama sudah tersimpan.
             Storage::disk('private')->delete($path);
 
-            throw new InvalidArgumentException('Penerimaan untuk jadwal ini sudah tercatat.');
+            throw new InvalidArgumentException(__('Penerimaan untuk jadwal ini sudah tercatat.'));
         }
 
         event(new MealReceived($receipt));

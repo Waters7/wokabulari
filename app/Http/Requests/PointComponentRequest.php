@@ -74,9 +74,9 @@ class PointComponentRequest extends FormRequest
     public static function attributesFor(): array
     {
         return [
-            'name' => 'nama komponen', 'category' => 'kategori', 'points' => 'poin', 'max_per_day' => 'maks. per hari',
-            'description' => 'keterangan', 'component_id' => 'komponen', 'classroom_id' => 'kelas',
-            'participant_ids' => 'peserta', 'assignment_id' => 'tugas', 'quiz_id' => 'quiz', 'note' => 'catatan',
+            'name' => __('nama komponen'), 'category' => __('kategori'), 'points' => __('poin'), 'max_per_day' => __('maks. per hari'),
+            'description' => __('keterangan'), 'component_id' => __('komponen'), 'classroom_id' => __('kelas'),
+            'participant_ids' => __('peserta'), 'assignment_id' => __('tugas'), 'quiz_id' => __('quiz'), 'note' => __('catatan'),
         ];
     }
 }

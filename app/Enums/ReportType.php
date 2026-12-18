@@ -19,24 +19,24 @@ enum ReportType: string
     public function label(): string
     {
         return match ($this) {
-            self::DailyAttendance => 'Absen harian',
-            self::SessionAttendance => 'Absen per sesi',
-            self::MealReceipts => 'Konsumsi diterima',
-            self::MealDeliveries => 'Input konsumsi',
-            self::Scores => 'Rekap nilai',
-            self::Teaching => 'Laporan mengajar',
+            self::DailyAttendance => __('Absen harian'),
+            self::SessionAttendance => __('Absen per sesi'),
+            self::MealReceipts => __('Konsumsi diterima'),
+            self::MealDeliveries => __('Input konsumsi'),
+            self::Scores => __('Rekap nilai'),
+            self::Teaching => __('Laporan mengajar'),
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::DailyAttendance => 'Siapa saja hadir, terlambat, izin, sakit, atau tidak absen.',
-            self::SessionAttendance => 'Kehadiran tiap sesi kelas beserta rincian per peserta.',
-            self::MealReceipts => 'Tanda terima konsumsi peserta & tim penerima, per jadwal dan per penerima, beserta alasan yang tidak menerima. PDF tanda terima memuat tanda tangan.',
-            self::MealDeliveries => 'Makanan yang diinput tim konsumsi per vendor (dasar pembayaran vendor).',
-            self::Scores => 'Rata-rata nilai sesi, tugas, quiz, dan penilaian periodik per peserta.',
-            self::Teaching => 'Kehadiran & jam mengajar tiap pengajar. Hadir bila pengajar membuat kode sesi dan ada peserta yang hadir.',
+            self::DailyAttendance => __('Siapa saja hadir, terlambat, izin, sakit, atau tidak absen.'),
+            self::SessionAttendance => __('Kehadiran tiap sesi kelas beserta rincian per peserta.'),
+            self::MealReceipts => __('Tanda terima konsumsi peserta & tim penerima, per jadwal dan per penerima, beserta alasan yang tidak menerima. PDF tanda terima memuat tanda tangan.'),
+            self::MealDeliveries => __('Makanan yang diinput tim konsumsi per vendor (dasar pembayaran vendor).'),
+            self::Scores => __('Rata-rata nilai sesi, tugas, quiz, dan penilaian periodik per peserta.'),
+            self::Teaching => __('Kehadiran & jam mengajar tiap pengajar. Hadir bila pengajar membuat kode sesi dan ada peserta yang hadir.'),
         };
     }
 
@@ -74,12 +74,12 @@ enum ReportType: string
     public function shortLabel(): string
     {
         return match ($this) {
-            self::DailyAttendance => 'Harian',
-            self::SessionAttendance => 'Sesi',
-            self::MealReceipts => 'Konsumsi',
-            self::MealDeliveries => 'Input',
-            self::Scores => 'Nilai',
-            self::Teaching => 'Mengajar',
+            self::DailyAttendance => __('Harian'),
+            self::SessionAttendance => __('Sesi'),
+            self::MealReceipts => __('Konsumsi'),
+            self::MealDeliveries => __('Input'),
+            self::Scores => __('Nilai'),
+            self::Teaching => __('Mengajar'),
         };
     }
 

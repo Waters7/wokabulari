@@ -12,10 +12,10 @@ enum SessionStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Scheduled => 'Terjadwal',
-            self::Ongoing => 'Berlangsung',
-            self::Completed => 'Selesai',
-            self::Cancelled => 'Dibatalkan',
+            self::Scheduled => __('Terjadwal'),
+            self::Ongoing => __('Berlangsung'),
+            self::Completed => __('Selesai'),
+            self::Cancelled => __('Dibatalkan'),
         };
     }
 

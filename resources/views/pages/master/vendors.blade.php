@@ -28,7 +28,7 @@ new #[Title('Vendor makanan')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => 'nama vendor', 'contact_person' => 'narahubung'];
+        return ['name' => __('nama vendor'), 'contact_person' => 'narahubung'];
     }
 
     protected function persist(array $data, ?Model $model): void
@@ -48,9 +48,9 @@ new #[Title('Vendor makanan')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Vendor makanan" subtitle="Penyedia konsumsi peserta (data master unit konsumsi).">
+    <x-page-header :title="__('Vendor makanan')" :subtitle="__('Penyedia konsumsi peserta (data master unit konsumsi).')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="create">Vendor baru</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Vendor baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -64,31 +64,31 @@ new #[Title('Vendor makanan')] class extends Component {
                         <p class="mt-1 line-clamp-2 text-sm">{{ $vendor->address }}</p>
                     </div>
                     <div class="flex shrink-0">
-                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $vendor->id }})" aria-label="Ubah" />
-                        <x-confirm-button action="delete({{ $vendor->id }})" title="Hapus vendor {{ $vendor->name }}?" />
+                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $vendor->id }})" :aria-label="__('Ubah')" />
+                        <x-confirm-button action="delete({{ $vendor->id }})" :title="__('Hapus vendor :name?', ['name' => $vendor->name])" />
                     </div>
                 </div>
                 @unless ($vendor->is_active)
-                    <flux:badge size="sm" color="zinc" class="mt-2">Nonaktif</flux:badge>
+                    <flux:badge size="sm" color="zinc" class="mt-2">{{ __('Nonaktif') }}</flux:badge>
                 @endunless
             </x-card>
         @empty
-            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="building-storefront" title="Belum ada vendor" />
+            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="building-storefront" :title="__('Belum ada vendor')" />
         @endforelse
     </div>
     <div class="mt-4">{{ $vendors->links() }}</div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah vendor' : 'Vendor baru' }}</flux:heading>
-            <flux:input wire:model="form.name" label="Nama vendor" required />
-            <flux:input wire:model="form.contact_person" label="Narahubung" />
-            <flux:input wire:model="form.phone" label="No. HP" type="tel" />
-            <flux:textarea wire:model="form.address" label="Alamat" rows="2" />
-            <flux:switch wire:model="form.is_active" label="Vendor aktif" />
+            <flux:heading size="lg">{{ $editingId ? __('Ubah vendor') : __('Vendor baru') }}</flux:heading>
+            <flux:input wire:model="form.name" :label="__('Nama vendor')" required />
+            <flux:input wire:model="form.contact_person" :label="__('Narahubung')" />
+            <flux:input wire:model="form.phone" :label="__('No. HP')" type="tel" />
+            <flux:textarea wire:model="form.address" :label="__('Alamat')" rows="2" />
+            <flux:switch wire:model="form.is_active" :label="__('Vendor aktif')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

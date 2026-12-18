@@ -50,7 +50,7 @@ class ManageComponents
         $this->ensureEditable($component);
 
         if ((float) $data['max_score'] < (float) ($component->scores()->max('score') ?? 0)) {
-            throw new InvalidArgumentException('Skor maksimal lebih kecil dari skor yang sudah diinput.');
+            throw new InvalidArgumentException(__('Skor maksimal lebih kecil dari skor yang sudah diinput.'));
         }
 
         $component->update([
@@ -80,11 +80,11 @@ class ManageComponents
         }
 
         if ($target->classroom_id !== $component->session->classroom_id) {
-            throw new InvalidArgumentException('Sesi tujuan harus di kelas yang sama.');
+            throw new InvalidArgumentException(__('Sesi tujuan harus di kelas yang sama.'));
         }
 
         if ($target->id === $component->learning_session_id) {
-            throw new InvalidArgumentException('Komponen sudah berada di sesi tersebut.');
+            throw new InvalidArgumentException(__('Komponen sudah berada di sesi tersebut.'));
         }
 
         $component->update(['learning_session_id' => $target->id]);
@@ -103,7 +103,7 @@ class ManageComponents
     protected function ensureEditable(SessionAssessmentComponent $component): void
     {
         if (! $component->isEditable()) {
-            throw new InvalidArgumentException('Komponen dari '.$component->source->label().' diisi otomatis dan tidak bisa diubah manual.');
+            throw new InvalidArgumentException(__('Komponen dari :component diisi otomatis dan tidak bisa diubah manual.', ['component' => $component->source->label()]));
         }
     }
 }

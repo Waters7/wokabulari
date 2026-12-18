@@ -40,9 +40,9 @@ class BulkDormRequest extends FormRequest
     public static function messagesFor(): array
     {
         return [
-            'user_ids.required' => 'Pilih peserta dulu.',
-            'room_id.required_if' => 'Pilih kamar tujuan.',
-            'gender.required_if' => 'Pilih jenis kelamin.',
+            'user_ids.required' => __('Pilih peserta dulu.'),
+            'room_id.required_if' => __('Pilih kamar tujuan.'),
+            'gender.required_if' => __('Pilih jenis kelamin.'),
         ];
     }
 }

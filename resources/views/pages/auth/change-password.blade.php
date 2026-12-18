@@ -41,7 +41,7 @@ new #[Layout('layouts::auth')] #[Title('Ganti kata sandi')] class extends Compon
                 // Tidak boleh sama dengan kata sandi lama/awal
                 function (string $attribute, mixed $value, \Closure $fail) use ($user) {
                     if (Hash::check($value, $user->password)) {
-                        $fail('Kata sandi baru tidak boleh sama dengan kata sandi awal.');
+                        $fail(__('Kata sandi baru tidak boleh sama dengan kata sandi awal.'));
                     }
                 },
             ],
@@ -60,7 +60,7 @@ new #[Layout('layouts::auth')] #[Title('Ganti kata sandi')] class extends Compon
 
         activity('pengguna')->causedBy($user)->performedOn($user)->log('Mengganti kata sandi awal');
 
-        session()->flash('status', 'Kata sandi berhasil diganti.');
+        session()->flash('status', __('Kata sandi berhasil diganti.'));
 
         $this->redirectRoute('dashboard');
     }
@@ -68,28 +68,28 @@ new #[Layout('layouts::auth')] #[Title('Ganti kata sandi')] class extends Compon
 
 <div class="flex flex-col gap-6">
     <div class="text-center">
-        <h1 class="font-display text-2xl font-extrabold text-hutan dark:text-santan">Ganti kata sandi</h1>
+        <h1 class="font-display text-2xl font-extrabold text-hutan dark:text-santan">{{ __('Ganti kata sandi') }}</h1>
         <p class="mt-1 text-sm text-hutan/70 dark:text-santan/70">
-            Halo {{ auth()->user()->name }}! Ini login pertama di Wokabulari. Demi keamanan, ganti kata sandi awal dengan kata sandi baru.
+            {{ __('Halo :name! Ini login pertama di Wokabulari. Demi keamanan, ganti kata sandi awal dengan kata sandi baru.', ['name' => auth()->user()->name]) }}
         </p>
     </div>
 
     <form wire:submit="save" class="flex flex-col gap-5">
-        <flux:input wire:model="password" label="Kata sandi baru" type="password" required autocomplete="new-password" viewable
-                    description="Minimal 8 karakter. Jangan pakai tanggal lahir atau nomor HP." />
+        <flux:input wire:model="password" :label="__('Kata sandi baru')" type="password" required autocomplete="new-password" viewable
+                    :description="__('Minimal 8 karakter. Jangan pakai tanggal lahir atau nomor HP.')" />
 
-        <flux:input wire:model="password_confirmation" label="Ulangi kata sandi baru" type="password" required autocomplete="new-password" viewable />
+        <flux:input wire:model="password_confirmation" :label="__('Ulangi kata sandi baru')" type="password" required autocomplete="new-password" viewable />
 
         @can('updateLoginEmail', auth()->user())
-            <flux:input wire:model="email" label="Email (opsional)" type="email" autocomplete="email" placeholder="nama@contoh.com"
-                        description="Isi supaya bisa login pakai email atau No. HP." />
+            <flux:input wire:model="email" :label="__('Email (opsional)')" type="email" autocomplete="email" placeholder="nama@contoh.com"
+                        :description="__('Isi supaya bisa login pakai email atau No. HP.')" />
         @endcan
 
-        <flux:button variant="primary" type="submit" class="w-full">Simpan kata sandi</flux:button>
+        <flux:button variant="primary" type="submit" class="w-full">{{ __('Simpan kata sandi') }}</flux:button>
     </form>
 
     <form method="POST" action="{{ route('logout') }}" class="text-center">
         @csrf
-        <button type="submit" class="text-sm font-semibold text-hutan/70 dark:text-santan/70 underline-offset-4 hover:underline dark:text-santan/70">Keluar</button>
+        <button type="submit" class="text-sm font-semibold text-hutan/70 dark:text-santan/70 underline-offset-4 hover:underline dark:text-santan/70">{{ __('Keluar') }}</button>
     </form>
 </div>

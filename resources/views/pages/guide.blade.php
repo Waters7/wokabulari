@@ -32,7 +32,7 @@ new #[Title('Panduan')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Panduan penggunaan" subtitle="Langkah singkat memakai Wokabulari sesuai peran Anda." />
+    <x-page-header :title="__('Panduan penggunaan')" :subtitle="__('Langkah singkat memakai Wokabulari sesuai peran Anda.')" />
 
     @if ($options->count() > 1)
         <div class="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist">
@@ -70,8 +70,8 @@ new #[Title('Panduan')] class extends Component {
             @endforeach
         </div>
 
-        <p class="mt-6 text-xs text-hutan/50 dark:text-santan/50">Masih bingung? Hubungi admin program atau tim kerja di lokasi.</p>
+        <p class="mt-6 text-xs text-hutan/50 dark:text-santan/50">{{ __('Masih bingung? Hubungi admin program atau tim kerja di lokasi.') }}</p>
     @else
-        <x-empty-state icon="book-open" title="Belum ada panduan untuk akun ini" description="Hubungi admin program bila akun Anda belum memiliki peran." />
+        <x-empty-state icon="book-open" :title="__('Belum ada panduan untuk akun ini')" :description="__('Hubungi admin program bila akun Anda belum memiliki peran.')" />
     @endif
 </div>

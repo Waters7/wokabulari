@@ -13,8 +13,8 @@ enum PeriodType: string
     public function label(): string
     {
         return match ($this) {
-            self::Weekly => 'Mingguan',
-            self::Monthly => 'Bulanan',
+            self::Weekly => __('Mingguan'),
+            self::Monthly => __('Bulanan'),
         };
     }
 
@@ -40,7 +40,7 @@ enum PeriodType: string
     public function periodLabel(CarbonInterface $start): string
     {
         return match ($this) {
-            self::Weekly => 'Minggu '.tanggal($start, 'j M').' – '.tanggal($start->copy()->endOfWeek()),
+            self::Weekly => __('Minggu :date – :end_of_week', ['date' => tanggal($start, 'j M'), 'end_of_week' => tanggal($start->copy()->endOfWeek())]),
             self::Monthly => tanggal($start, 'F Y'),
         };
     }

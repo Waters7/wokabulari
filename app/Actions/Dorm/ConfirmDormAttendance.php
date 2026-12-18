@@ -23,11 +23,11 @@ class ConfirmDormAttendance
     public function mark(User $by, User $participant, CarbonInterface|string $date, DormAttendanceStatus $status, ?string $note = null): DormAttendance
     {
         if ($status === DormAttendanceStatus::Rejected) {
-            throw new InvalidArgumentException('Status tidak valid.');
+            throw new InvalidArgumentException(__('Status tidak valid.'));
         }
 
         if ($status === DormAttendanceStatus::NotPresent && blank($note) && ! $this->pastCurfew($participant, $date)) {
-            throw new InvalidArgumentException('Catatan wajib diisi untuk menandai tidak di asrama sebelum jam malam.');
+            throw new InvalidArgumentException(__('Catatan wajib diisi untuk menandai tidak di asrama sebelum jam malam.'));
         }
 
         $date = CarbonImmutable::parse($date)->toDateString();

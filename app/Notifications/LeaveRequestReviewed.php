@@ -21,9 +21,9 @@ class LeaveRequestReviewed extends WokabulariNotification
 
     public function body(): string
     {
-        $text = "Pengajuan {$this->leave->type->label()} tanggal {$this->leave->periodLabel()} {$this->leave->status->label()}.";
+        $text = __('Pengajuan :this tanggal :period_label :this_2.', ['this' => $this->leave->type->label(), 'period_label' => $this->leave->periodLabel(), 'this_2' => $this->leave->status->label()]);
 
-        return $this->leave->review_note ? $text.' Catatan: '.$this->leave->review_note : $text;
+        return $this->leave->review_note ? __(':text Catatan: :review_note', ['text' => $text, 'review_note' => $this->leave->review_note]) : $text;
     }
 
     public function url(): ?string

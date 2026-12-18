@@ -41,8 +41,8 @@ class VocabularyWordRequest extends FormRequest
     public static function attributesFor(): array
     {
         return [
-            'language_id' => 'bahasa', 'word' => 'kata', 'reading' => 'cara baca', 'meaning' => 'arti',
-            'example' => 'contoh kalimat', 'example_meaning' => 'arti contoh', 'topic' => 'topik', 'sort_order' => 'urutan',
+            'language_id' => __('bahasa'), 'word' => __('kata'), 'reading' => __('cara baca'), 'meaning' => __('arti'),
+            'example' => __('contoh kalimat'), 'example_meaning' => __('arti contoh'), 'topic' => __('topik'), 'sort_order' => __('urutan'),
         ];
     }
 }

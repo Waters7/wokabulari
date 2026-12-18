@@ -130,10 +130,10 @@ class ProgramEvaluation extends Model
     public function state(): array
     {
         return match (true) {
-            ! $this->isPublished() => ['Draf', 'zinc'],
-            $this->isClosed() => ['Selesai', 'zinc'],
-            ! $this->hasStarted() => ['Terjadwal', 'amber'],
-            default => ['Berjalan', 'green'],
+            ! $this->isPublished() => [__('Draf'), 'zinc'],
+            $this->isClosed() => [__('Selesai'), 'zinc'],
+            ! $this->hasStarted() => [__('Terjadwal'), 'amber'],
+            default => [__('Berjalan'), 'green'],
         };
     }
 

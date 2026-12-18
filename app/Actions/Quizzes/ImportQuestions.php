@@ -72,7 +72,7 @@ class ImportQuestions
     {
         $type = QuestionType::fromImport((string) ($row->get('tipe') ?: 'pg'));
         if (! $type) {
-            throw new InvalidArgumentException("tipe soal \"{$row->get('tipe')}\" tidak dikenal.");
+            throw new InvalidArgumentException(__('tipe soal ":row" tidak dikenal.', ['row' => $row->get('tipe')]));
         }
 
         $answer = trim((string) $row->get('jawaban', ''));

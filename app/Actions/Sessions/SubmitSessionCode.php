@@ -27,7 +27,7 @@ class SubmitSessionCode
         $key = 'session-code:'.$user->id;
 
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
-            throw new InvalidArgumentException('Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.');
+            throw new InvalidArgumentException(__('Terlalu banyak percobaan. Coba lagi dalam :value detik.', ['value' => RateLimiter::availableIn($key)]));
         }
 
         try {
@@ -48,35 +48,35 @@ class SubmitSessionCode
         $code = Str::upper(preg_replace('/\s+/', '', $code));
 
         if (! preg_match('/^['.SessionAttendanceCode::ALPHABET.']{6}$/', $code)) {
-            throw new InvalidArgumentException('Format kode tidak valid (6 karakter).');
+            throw new InvalidArgumentException(__('Format kode tidak valid (6 karakter).'));
         }
 
         $sessionCode = SessionAttendanceCode::query()->with('session.classroom.location')->where('code', $code)->latest('id')->first();
 
         if (! $sessionCode || ! $sessionCode->isUsable()) {
-            throw new InvalidArgumentException('Kode tidak aktif atau sudah kedaluwarsa.');
+            throw new InvalidArgumentException(__('Kode tidak aktif atau sudah kedaluwarsa.'));
         }
 
         $session = $sessionCode->session;
 
         if (! $session->classroom->participants()->whereKey($user->id)->exists()) {
-            throw new InvalidArgumentException('Kamu tidak terdaftar di kelas sesi ini.');
+            throw new InvalidArgumentException(__('Kamu tidak terdaftar di kelas sesi ini.'));
         }
 
         $daily = DailyAttendance::query()->where('user_id', $user->id)->whereDate('date', today())->first();
         if (! $daily || ! $daily->isAttended()) {
-            throw new InvalidArgumentException('Absen harian dulu sebelum input kode sesi.');
+            throw new InvalidArgumentException(__('Absen harian dulu sebelum input kode sesi.'));
         }
 
         if (SessionAttendance::query()->where('learning_session_id', $session->id)->where('user_id', $user->id)->whereIn('status', ['present', 'late'])->exists()) {
-            throw new InvalidArgumentException('Kamu sudah memasukkan kode untuk sesi ini.');
+            throw new InvalidArgumentException(__('Kamu sudah memasukkan kode untuk sesi ini.'));
         }
 
         if (setting('session.validate_location') && config('wokabulari.geofence_enabled') && $session->classroom->location) {
             $lat = $location['latitude'] ?? null;
             $lng = $location['longitude'] ?? null;
             if ($lat === null || $lng === null || ! $session->classroom->location->contains((float) $lat, (float) $lng)) {
-                throw new InvalidArgumentException('Kamu berada di luar lokasi kelas.');
+                throw new InvalidArgumentException(__('Kamu berada di luar lokasi kelas.'));
             }
         }
 

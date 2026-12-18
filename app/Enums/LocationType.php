@@ -10,8 +10,8 @@ enum LocationType: string
     public function label(): string
     {
         return match ($this) {
-            self::Classroom => 'Kelas',
-            self::Dormitory => 'Asrama',
+            self::Classroom => __('Kelas'),
+            self::Dormitory => __('Asrama'),
         };
     }
 

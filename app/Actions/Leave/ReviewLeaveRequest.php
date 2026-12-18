@@ -19,11 +19,11 @@ class ReviewLeaveRequest
     public function handle(LeaveRequest $leave, User $reviewer, bool $approve, ?string $note = null): LeaveRequest
     {
         if ($leave->status !== ReviewStatus::Pending) {
-            throw new InvalidArgumentException('Pengajuan ini sudah ditinjau.');
+            throw new InvalidArgumentException(__('Pengajuan ini sudah ditinjau.'));
         }
 
         if (! $approve && blank($note)) {
-            throw new InvalidArgumentException('Alasan penolakan wajib diisi.');
+            throw new InvalidArgumentException(__('Alasan penolakan wajib diisi.'));
         }
 
         DB::transaction(function () use ($leave, $reviewer, $approve, $note) {

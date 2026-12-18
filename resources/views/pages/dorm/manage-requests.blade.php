@@ -54,7 +54,7 @@ new #[Title('Keluhan & permintaan asrama')] class extends Component {
         }
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Laporan diperbarui.');
+        Flux::toast(variant: 'success', text: __('Laporan diperbarui.'));
     }
 
     public function with(): array
@@ -73,12 +73,12 @@ new #[Title('Keluhan & permintaan asrama')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header title="Keluhan & permintaan" subtitle="Laporan fasilitas, kebersihan, dan perlengkapan dari peserta." />
+    <x-page-header :title="__('Keluhan & permintaan')" :subtitle="__('Laporan fasilitas, kebersihan, dan perlengkapan dari peserta.')" />
 
     <flux:radio.group wire:model.live="status" variant="segmented" class="mb-4">
-        <flux:radio value="open" :label="'Belum selesai'" />
-        <flux:radio value="resolved" :label="'Selesai'" />
-        <flux:radio value="all" :label="'Semua'" />
+        <flux:radio value="open" :label="__('Belum selesai')" />
+        <flux:radio value="resolved" :label="__('Selesai')" />
+        <flux:radio value="all" :label="__('Semua')" />
     </flux:radio.group>
 
     <div class="space-y-3">
@@ -91,9 +91,9 @@ new #[Title('Keluhan & permintaan asrama')] class extends Component {
                             <x-status-badge :status="$item->priority" />
                         </div>
                         <p class="mt-1 text-sm">{{ $item->description }}</p>
-                        <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ $item->user->name }} · {{ $item->room?->dormitory?->name }}@if ($item->room) kamar {{ $item->room->number }}@endif · {{ tanggal_jam($item->created_at) }}</p>
+                        <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ $item->user->name }} · {{ $item->room?->dormitory?->name }}@if ($item->room) {{ __('kamar :number', ['number' => $item->room->number]) }}@endif · {{ tanggal_jam($item->created_at) }}</p>
                         @if ($item->photo_path)
-                            <a href="{{ $item->photoUrl() }}" target="_blank" class="mt-1 inline-block text-xs font-semibold text-woka underline">Lihat foto</a>
+                            <a href="{{ $item->photoUrl() }}" target="_blank" class="mt-1 inline-block text-xs font-semibold text-woka underline">{{ __('Lihat foto') }}</a>
                         @endif
                         @if ($item->resolution_note)
                             <p class="mt-2 rounded-xl bg-woka-50 p-2 text-sm dark:bg-hutan-800">{{ $item->resolution_note }} <span class="text-xs text-hutan/60 dark:text-santan/60">— {{ $item->handler?->name }}</span></p>
@@ -101,35 +101,35 @@ new #[Title('Keluhan & permintaan asrama')] class extends Component {
                     </div>
                     <div class="flex shrink-0 flex-col items-end gap-2">
                         <x-status-badge :status="$item->status" />
-                        <flux:button size="sm" icon="pencil-square" wire:click="edit({{ $item->id }})">Proses</flux:button>
+                        <flux:button size="sm" icon="pencil-square" wire:click="edit({{ $item->id }})">{{ __('Proses') }}</flux:button>
                     </div>
                 </div>
             </x-card>
         @empty
-            <x-empty-state icon="wrench-screwdriver" title="Tidak ada laporan" description="Semua beres untuk saat ini." />
+            <x-empty-state icon="wrench-screwdriver" :title="__('Tidak ada laporan')" :description="__('Semua beres untuk saat ini.')" />
         @endforelse
     </div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-sm">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">Proses laporan</flux:heading>
+            <flux:heading size="lg">{{ __('Proses laporan') }}</flux:heading>
             <flux:text>{{ $editing?->description }}</flux:text>
             <div class="grid grid-cols-2 gap-3">
-                <flux:select wire:model="newStatus" label="Status">
+                <flux:select wire:model="newStatus" :label="__('Status')">
                     @foreach ($statuses as $s)
                         <flux:select.option :value="$s->value">{{ $s->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model="priority" label="Prioritas">
+                <flux:select wire:model="priority" :label="__('Prioritas')">
                     @foreach ($priorities as $p)
                         <flux:select.option :value="$p->value">{{ $p->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>
-            <flux:textarea wire:model="note" label="Catatan penanganan" rows="3" placeholder="Keran sudah diganti tukang" />
+            <flux:textarea wire:model="note" :label="__('Catatan penanganan')" rows="3" :placeholder="__('Keran sudah diganti tukang')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

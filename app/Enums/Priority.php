@@ -15,10 +15,10 @@ enum Priority: string
     public function label(): string
     {
         return match ($this) {
-            self::Low => 'Rendah',
-            self::Normal => 'Normal',
-            self::High => 'Tinggi',
-            self::Urgent => 'Mendesak',
+            self::Low => __('Rendah'),
+            self::Normal => __('Normal'),
+            self::High => __('Tinggi'),
+            self::Urgent => __('Mendesak'),
         };
     }
 

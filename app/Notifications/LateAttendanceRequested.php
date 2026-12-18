@@ -16,14 +16,14 @@ class LateAttendanceRequested extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Pengajuan absen terlambat';
+        return __('Pengajuan absen terlambat');
     }
 
     public function body(): string
     {
-        $warnings = $this->request->warnings ? ' (ada peringatan)' : '';
+        $warnings = $this->request->warnings ? __(' (ada peringatan)') : '';
 
-        return "{$this->request->user->name} mengajukan absen terlambat ".tanggal($this->request->date, 'l, j M')."{$warnings}: ".Str::limit($this->request->reason, 120);
+        return __(':this mengajukan absen terlambat :date:value:value_2', ['this' => $this->request->user->name, 'date' => tanggal($this->request->date, 'l, j M'), 'value' => "{$warnings}: ", 'value_2' => Str::limit($this->request->reason, 120)]);
     }
 
     public function url(): ?string

@@ -69,7 +69,7 @@ new #[Title('Monitor makan')] class extends Component {
         $this->resetErrorBag();
 
         if (blank($this->proxyNote)) {
-            $this->addError('proxyNote', 'Catatan wajib diisi (mis. sakit di kamar, diantar petugas).');
+            $this->addError('proxyNote', __('Catatan wajib diisi (mis. sakit di kamar, diantar petugas).'));
 
             return;
         }
@@ -83,7 +83,7 @@ new #[Title('Monitor makan')] class extends Component {
         }
 
         $this->showProxy = false;
-        Flux::toast(variant: 'success', text: 'Penerimaan diwakilkan tercatat.');
+        Flux::toast(variant: 'success', text: __('Penerimaan diwakilkan tercatat.'));
     }
 
     public function advanceSpecial(int $id): void
@@ -95,7 +95,7 @@ new #[Title('Monitor makan')] class extends Component {
             default => SpecialMealStatus::Delivered,
         };
         $request->update(['status' => $next, 'handled_by' => auth()->id()]);
-        Flux::toast(text: 'Status makanan khusus: '.$next->label().'.');
+        Flux::toast(text: __('Status makanan khusus: :next.', ['next' => $next->label()]));
     }
 
     public function with(MealRoster $roster): array
@@ -135,16 +135,16 @@ new #[Title('Monitor makan')] class extends Component {
 }; ?>
 
 <div wire:poll.5s>
-    <x-page-header title="Monitor makan" subtitle="Porsi diterima vs total penerima (peserta & tim yang menerima konsumsi), diperbarui otomatis.">
+    <x-page-header :title="__('Monitor makan')" :subtitle="__('Porsi diterima vs total penerima (peserta & tim yang menerima konsumsi), diperbarui otomatis.')">
         <x-slot:actions>
-            <flux:input type="date" wire:model.live="date" size="sm" class="max-w-40" aria-label="Tanggal" />
+            <flux:input type="date" wire:model.live="date" size="sm" class="max-w-40" :aria-label="__('Tanggal')" />
         </x-slot:actions>
     </x-page-header>
 
     @if ($schedules->isEmpty())
-        <x-empty-state icon="calendar-days" title="Belum ada jadwal makan" description="Atur jadwal makan untuk tanggal ini terlebih dulu.">
+        <x-empty-state icon="calendar-days" :title="__('Belum ada jadwal makan')" :description="__('Atur jadwal makan untuk tanggal ini terlebih dulu.')">
             @can('meal.manage')
-                <flux:button :href="route('meals.schedules')" wire:navigate variant="primary" class="mt-4">Buka jadwal makan</flux:button>
+                <flux:button :href="route('meals.schedules')" wire:navigate variant="primary" class="mt-4">{{ __('Buka jadwal makan') }}</flux:button>
             @endcan
         </x-empty-state>
     @else
@@ -171,29 +171,29 @@ new #[Title('Monitor makan')] class extends Component {
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="min-w-0">
                         <p class="whitespace-pre-line font-semibold">{{ $schedule->menu }}</p>
-                        <p class="text-sm text-hutan/60 dark:text-santan/60">{{ $schedule->vendor->name }} · {{ $schedule->windowLabel() }} WITA · dipesan {{ $schedule->portions_ordered }} porsi</p>
+                        <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __(':name · :window_label WITA · dipesan :portions_ordered porsi', ['name' => $schedule->vendor->name, 'window_label' => $schedule->windowLabel(), 'portions_ordered' => $schedule->portions_ordered]) }}</p>
                         @if ($schedule->extended_at)
-                            <p class="mt-1 text-sm font-semibold text-kunyit-700 dark:text-kunyit" data-test="extended-info">Diperpanjang {{ jam($schedule->extended_at) }} sampai {{ jam($schedule->ends_at) }} · {{ $schedule->late_note }}</p>
+                            <p class="mt-1 text-sm font-semibold text-kunyit-700 dark:text-kunyit" data-test="extended-info">{{ __('Diperpanjang :time sampai :time_b · :late_note', ['time' => jam($schedule->extended_at), 'time_b' => jam($schedule->ends_at), 'late_note' => $schedule->late_note]) }}</p>
                         @endif
                         @if ($delivery = $schedule->delivery)
                             <p class="mt-1 text-sm" data-test="delivery-info">
-                                <span class="font-semibold text-woka dark:text-woka-light">Diterima {{ $delivery->quantityLabel() }}</span>
-                                · siap {{ jam($delivery->ready_at) }} · {{ $delivery->location }}
-                                @if ($delivery->notified_at) · peserta diberi tahu {{ jam($delivery->notified_at) }} @endif
+                                <span class="font-semibold text-woka dark:text-woka-light">{{ __('Diterima :quantity_label', ['quantity_label' => $delivery->quantityLabel()]) }}</span>
+                                {{ __('· siap :time · :location', ['time' => jam($delivery->ready_at), 'location' => $delivery->location]) }}
+                                @if ($delivery->notified_at) {{ __('· peserta diberi tahu :time', ['time' => jam($delivery->notified_at)]) }} @endif
                             </p>
                             <p class="mt-1 flex gap-3 text-xs">
-                                @if ($delivery->menu_photo_path)<a href="{{ $delivery->photoUrl('menu') }}" target="_blank" class="font-semibold text-woka underline">Foto menu</a>@endif
-                                @if ($delivery->total_photo_path)<a href="{{ $delivery->photoUrl('total') }}" target="_blank" class="font-semibold text-woka underline">Foto total</a>@endif
+                                @if ($delivery->menu_photo_path)<a href="{{ $delivery->photoUrl('menu') }}" target="_blank" class="font-semibold text-woka underline">{{ __('Foto menu') }}</a>@endif
+                                @if ($delivery->total_photo_path)<a href="{{ $delivery->photoUrl('total') }}" target="_blank" class="font-semibold text-woka underline">{{ __('Foto total') }}</a>@endif
                             </p>
                         @endif
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         @if ($schedule->isOpen())
-                            <flux:badge color="amber" icon="signal">Sedang dibuka</flux:badge>
+                            <flux:badge color="amber" icon="signal">{{ __('Sedang dibuka') }}</flux:badge>
                         @elseif (now()->lt($schedule->starts_at))
-                            <flux:badge>Dibuka {{ jam($schedule->starts_at) }}</flux:badge>
+                            <flux:badge>{{ __('Dibuka :time', ['time' => jam($schedule->starts_at)]) }}</flux:badge>
                         @else
-                            <flux:badge color="zinc">Ditutup</flux:badge>
+                            <flux:badge color="zinc">{{ __('Ditutup') }}</flux:badge>
                         @endif
                         @if (! $schedule->date->isPast() || $schedule->date->isToday())
                             @can('update', $schedule)
@@ -212,9 +212,9 @@ new #[Title('Monitor makan')] class extends Component {
                         <div class="h-full rounded-full bg-woka transition-all" style="width: {{ $percent }}%"></div>
                     </div>
                     <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="rounded-xl bg-santan p-2 dark:bg-hutan-800"><p class="text-lg font-bold">{{ $total - $receivedCount }}</p>belum ambil</div>
-                        <div class="rounded-xl bg-santan p-2 dark:bg-hutan-800"><p class="text-lg font-bold">{{ $proxyCount }}</p>diwakilkan</div>
-                        <div class="rounded-xl bg-santan p-2 dark:bg-hutan-800"><p class="text-lg font-bold">{{ $flaggedCount }}</p>izin/sakit</div>
+                        <div class="rounded-xl bg-santan p-2 dark:bg-hutan-800"><p class="text-lg font-bold">{{ $total - $receivedCount }}</p>{{ __('belum ambil') }}</div>
+                        <div class="rounded-xl bg-santan p-2 dark:bg-hutan-800"><p class="text-lg font-bold">{{ $proxyCount }}</p>{{ __('diwakilkan') }}</div>
+                        <div class="rounded-xl bg-santan p-2 dark:bg-hutan-800"><p class="text-lg font-bold">{{ $flaggedCount }}</p>{{ __('izin/sakit') }}</div>
                     </div>
                 </div>
             </x-card>
@@ -222,8 +222,8 @@ new #[Title('Monitor makan')] class extends Component {
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <div class="min-w-0 lg:col-span-2">
                     <div class="mb-2 flex items-center justify-between gap-2">
-                        <h2 class="text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Belum mengambil ({{ $pending->count() }})</h2>
-                        <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" size="sm" placeholder="Cari nama" class="max-w-40" />
+                        <h2 class="text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Belum mengambil (:count)', ['count' => $pending->count()]) }}</h2>
+                        <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" size="sm" :placeholder="__('Cari nama')" class="max-w-40" />
                     </div>
                     <x-card :padding="false" class="divide-y divide-woka-100 dark:divide-hutan-800">
                         @forelse ($pending as $participant)
@@ -233,7 +233,7 @@ new #[Title('Monitor makan')] class extends Component {
                                     <p class="truncate font-semibold">{{ $participant->name }}</p>
                                     <div class="flex flex-wrap items-center gap-1 text-xs text-hutan/60 dark:text-santan/60">
                                         @if (in_array($participant->id, $staffIds, true))
-                                            <flux:badge size="sm" color="indigo">Tim pengajar/kerja</flux:badge>
+                                            <flux:badge size="sm" color="indigo">{{ __('Tim pengajar/kerja') }}</flux:badge>
                                         @endif
                                         @if ($room = $participant->currentRoomAssignment?->room)
                                             <span>{{ $room->dormitory?->name }} · {{ $room->number }}</span>
@@ -247,46 +247,46 @@ new #[Title('Monitor makan')] class extends Component {
                                     </div>
                                 </div>
                                 @if ($canProxy)
-                                    <flux:button size="sm" icon="pencil" wire:click="openProxy({{ $participant->id }})">Wakilkan</flux:button>
+                                    <flux:button size="sm" icon="pencil" wire:click="openProxy({{ $participant->id }})">{{ __('Wakilkan') }}</flux:button>
                                 @endif
                             </div>
                         @empty
-                            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Semua penerima sudah mengambil makanan.</p>
+                            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Semua penerima sudah mengambil makanan.') }}</p>
                         @endforelse
                     </x-card>
                 </div>
 
                 <div class="min-w-0 space-y-4">
-                    <x-card title="Makanan khusus" subtitle="Dari laporan sakit / permintaan petugas">
+                    <x-card :title="__('Makanan khusus')" :subtitle="__('Dari laporan sakit / permintaan petugas')">
                         @forelse ($specials as $special)
                             <div class="border-t border-woka-100 py-2 first:border-0 first:pt-0 dark:border-hutan-800" wire:key="sp-{{ $special->id }}">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0 text-sm">
                                         <p class="font-semibold">{{ $special->user?->name }}</p>
                                         <p>{{ $special->request }}</p>
-                                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $special->meal_type?->label() ?? 'Sepanjang hari' }}@if ($special->delivered_to_room) · antar ke kamar {{ $special->user?->currentRoomAssignment?->room?->number }}@endif</p>
+                                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $special->meal_type?->label() ?? __('Sepanjang hari') }}@if ($special->delivered_to_room) {{ __('· antar ke kamar :number', ['number' => $special->user?->currentRoomAssignment?->room?->number]) }}@endif</p>
                                     </div>
                                     <x-status-badge :status="$special->status" />
                                 </div>
                                 @if ($canProxy && $special->status !== \App\Enums\SpecialMealStatus::Delivered)
                                     <flux:button size="xs" class="mt-1" wire:click="advanceSpecial({{ $special->id }})">
-                                        {{ $special->status === \App\Enums\SpecialMealStatus::Pending ? 'Tandai disiapkan' : 'Tandai diantar' }}
+                                        {{ $special->status === \App\Enums\SpecialMealStatus::Pending ? __('Tandai disiapkan') : __('Tandai diantar') }}
                                     </flux:button>
                                 @endif
                             </div>
                         @empty
-                            <p class="text-sm text-hutan/60 dark:text-santan/60">Tidak ada permintaan makanan khusus.</p>
+                            <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Tidak ada permintaan makanan khusus.') }}</p>
                         @endforelse
                     </x-card>
 
-                    <x-card title="Baru diterima">
+                    <x-card :title="__('Baru diterima')">
                         @forelse ($recent as $receipt)
                             <div class="flex items-center justify-between gap-2 py-1.5 text-sm" wire:key="r-{{ $receipt->id }}">
-                                <p class="min-w-0 truncate">{{ $receipt->user?->name }}@if ($receipt->isProxy()) <span class="text-xs text-hutan/60 dark:text-santan/60">(diwakilkan)</span>@endif</p>
+                                <p class="min-w-0 truncate">{{ $receipt->user?->name }}@if ($receipt->isProxy()) <span class="text-xs text-hutan/60 dark:text-santan/60">{{ __('(diwakilkan)') }}</span>@endif</p>
                                 <a href="{{ $receipt->signatureUrl() }}" target="_blank" class="shrink-0 text-xs font-semibold text-woka underline">{{ jam($receipt->received_at) }}</a>
                             </div>
                         @empty
-                            <p class="text-sm text-hutan/60 dark:text-santan/60">Belum ada penerimaan.</p>
+                            <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada penerimaan.') }}</p>
                         @endforelse
                     </x-card>
                 </div>
@@ -298,10 +298,10 @@ new #[Title('Monitor makan')] class extends Component {
         @if ($proxyUser && $schedule)
             <div class="space-y-4" wire:key="proxy-{{ $proxyUser->id }}-{{ $schedule->id }}">
                 <div>
-                    <flux:heading size="lg">Penerimaan diwakilkan</flux:heading>
-                    <flux:text>{{ $schedule->meal_type->label() }} untuk <strong>{{ $proxyUser->name }}</strong>. Tanda tangan petugas sebagai bukti.</flux:text>
+                    <flux:heading size="lg">{{ __('Penerimaan diwakilkan') }}</flux:heading>
+                    <flux:text>{{ __(':label untuk', ['label' => $schedule->meal_type->label()]) }} <strong>{{ $proxyUser->name }}</strong>{{ __('. Tanda tangan petugas sebagai bukti.') }}</flux:text>
                 </div>
-                <flux:textarea wire:model="proxyNote" label="Catatan" rows="2" placeholder="Sakit di kamar, makanan diantar petugas" />
+                <flux:textarea wire:model="proxyNote" :label="__('Catatan')" rows="2" :placeholder="__('Sakit di kamar, makanan diantar petugas')" />
                 <x-signature-pad action="proxyReceive" :args="[$schedule->id, $proxyUser->id]" submit-label="Simpan penerimaan" height="h-40" />
             </div>
         @endif

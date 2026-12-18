@@ -19,14 +19,14 @@ enum PointCategory: string
     public function label(): string
     {
         return match ($this) {
-            self::Attendance => 'Kehadiran',
-            self::Meal => 'Konsumsi',
-            self::Dorm => 'Asrama',
-            self::Assignment => 'Tugas',
-            self::Quiz => 'Quiz',
-            self::Engagement => 'Keaktifan & partisipasi',
-            self::Discipline => 'Pelanggaran (pengurang poin)',
-            self::Other => 'Lainnya',
+            self::Attendance => __('Kehadiran'),
+            self::Meal => __('Konsumsi'),
+            self::Dorm => __('Asrama'),
+            self::Assignment => __('Tugas'),
+            self::Quiz => __('Quiz'),
+            self::Engagement => __('Keaktifan & partisipasi'),
+            self::Discipline => __('Pelanggaran (pengurang poin)'),
+            self::Other => __('Lainnya'),
         };
     }
 

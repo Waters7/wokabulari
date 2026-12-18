@@ -38,7 +38,7 @@ class SaveQuestion
         $options = $this->options($type, $data);
 
         if ($type === QuestionType::Listening && ! $allowMissingMedia && ! $media && ! $question?->media_path) {
-            throw new InvalidArgumentException('Soal menyimak wajib memiliki audio.');
+            throw new InvalidArgumentException(__('Soal menyimak wajib memiliki audio.'));
         }
 
         return DB::transaction(function () use ($bank, $data, $question, $media, $type, $options) {
@@ -98,11 +98,11 @@ class SaveQuestion
             ->values();
 
         if ($options->count() < 2) {
-            throw new InvalidArgumentException('Pilihan ganda butuh minimal 2 opsi.');
+            throw new InvalidArgumentException(__('Pilihan ganda butuh minimal 2 opsi.'));
         }
 
         if ($options->where('is_correct', true)->count() !== 1) {
-            throw new InvalidArgumentException('Tandai tepat satu opsi sebagai jawaban benar.');
+            throw new InvalidArgumentException(__('Tandai tepat satu opsi sebagai jawaban benar.'));
         }
 
         return $options->all();
@@ -111,7 +111,7 @@ class SaveQuestion
     protected function tones(int $correct): array
     {
         if ($correct < 1 || $correct > 4) {
-            throw new InvalidArgumentException('Pilih nada yang benar (1–4).');
+            throw new InvalidArgumentException(__('Pilih nada yang benar (1–4).'));
         }
 
         return collect(self::TONES)->map(fn ($label, $tone) => ['body' => (string) $tone, 'reading' => $label, 'is_correct' => $tone === $correct])->values()->all();
@@ -122,7 +122,7 @@ class SaveQuestion
         $answers = collect($answers)->map($clean)->filter()->unique()->values();
 
         if ($answers->isEmpty()) {
-            throw new InvalidArgumentException('Isi minimal satu jawaban yang diterima.');
+            throw new InvalidArgumentException(__('Isi minimal satu jawaban yang diterima.'));
         }
 
         return $answers->map(fn ($a) => ['body' => $a, 'is_correct' => true])->all();
@@ -136,7 +136,7 @@ class SaveQuestion
             ->values();
 
         if ($pairs->count() < 2) {
-            throw new InvalidArgumentException('Soal menjodohkan butuh minimal 2 pasangan.');
+            throw new InvalidArgumentException(__('Soal menjodohkan butuh minimal 2 pasangan.'));
         }
 
         return $pairs->all();

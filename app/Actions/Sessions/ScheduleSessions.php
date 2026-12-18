@@ -31,7 +31,7 @@ class ScheduleSessions
             $weeks = max(1, min(26, (int) ($data['weeks'] ?? 1)));
 
             if ($weekdays->isEmpty()) {
-                throw new InvalidArgumentException('Pilih minimal satu hari untuk jadwal berulang.');
+                throw new InvalidArgumentException(__('Pilih minimal satu hari untuk jadwal berulang.'));
             }
 
             $end = $start->copy()->addWeeks($weeks)->subDay();

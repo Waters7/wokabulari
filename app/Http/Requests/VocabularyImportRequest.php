@@ -35,6 +35,6 @@ class VocabularyImportRequest extends FormRequest
      */
     public static function attributesFor(): array
     {
-        return ['language_id' => 'bahasa', 'file' => 'berkas'];
+        return ['language_id' => __('bahasa'), 'file' => __('berkas')];
     }
 }

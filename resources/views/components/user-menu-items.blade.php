@@ -9,21 +9,21 @@
     </div>
     <flux:menu.separator />
     <flux:menu.radio.group>
-        <flux:menu.item :href="route('profile.edit')" icon="user-circle" wire:navigate>Profil &amp; foto</flux:menu.item>
+        <flux:menu.item :href="route('profile.edit')" icon="user-circle" wire:navigate>{{ __('Profil & foto') }}</flux:menu.item>
         @if (auth()->user()->isParticipant())
-            <flux:menu.item :href="route('biodata.edit')" icon="identification" wire:navigate>Biodata</flux:menu.item>
+            <flux:menu.item :href="route('biodata.edit')" icon="identification" wire:navigate>{{ __('Biodata') }}</flux:menu.item>
         @endif
-        <flux:menu.item :href="route('security.edit')" icon="key" wire:navigate>Ganti kata sandi</flux:menu.item>
+        <flux:menu.item :href="route('security.edit')" icon="key" wire:navigate>{{ __('Ganti kata sandi') }}</flux:menu.item>
         @if (Route::has('notifications.index'))
-            <flux:menu.item :href="route('notifications.index')" icon="bell" wire:navigate>Notifikasi</flux:menu.item>
+            <flux:menu.item :href="route('notifications.index')" icon="bell" wire:navigate>{{ __('Notifikasi') }}</flux:menu.item>
         @endif
-        <flux:menu.item :href="route('appearance.edit')" icon="swatch" wire:navigate>Tampilan</flux:menu.item>
+        <flux:menu.item :href="route('appearance.edit')" icon="swatch" wire:navigate>{{ __('Tampilan') }}</flux:menu.item>
     </flux:menu.radio.group>
     <flux:menu.separator />
     <form method="POST" action="{{ route('logout') }}" class="w-full">
         @csrf
         <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full cursor-pointer" data-test="logout-button">
-            Keluar
+            {{ __('Keluar') }}
         </flux:menu.item>
     </form>
 </flux:menu>

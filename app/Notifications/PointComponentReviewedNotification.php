@@ -19,14 +19,14 @@ class PointComponentReviewedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Komponen poin '.mb_strtolower($this->component->status->label()).': '.$this->component->name;
+        return __('Komponen poin :this: :this_2', ['this' => mb_strtolower($this->component->status->label()), 'this_2' => $this->component->name]);
     }
 
     public function body(): string
     {
         return $this->component->status === ReviewStatus::Approved
-            ? 'Sudah bisa diberikan ke peserta kelas Anda ('.$this->component->pointsLabel().' poin).'
-            : 'Alasan: '.($this->component->review_note ?: '–');
+            ? __('Sudah bisa diberikan ke peserta kelas Anda (:points_label poin).', ['points_label' => $this->component->pointsLabel()])
+            : __('Alasan: :value', ['value' => ($this->component->review_note ?: '–')]);
     }
 
     public function url(): ?string

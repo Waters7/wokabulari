@@ -62,7 +62,7 @@ final class AttendanceSchedule
     public function daysLabel(): string
     {
         if (count($this->days) === 7) {
-            return 'Setiap hari';
+            return __('Setiap hari');
         }
 
         $first = $this->days[0];
@@ -70,14 +70,14 @@ final class AttendanceSchedule
         $consecutive = count($this->days) >= 3 && $last - $first === count($this->days) - 1;
 
         return $consecutive
-            ? self::DAYS[$first].'–'.self::DAYS[$last]
-            : implode(', ', array_map(fn ($day) => self::DAYS[$day], $this->days));
+            ? __(self::DAYS[$first]).'–'.__(self::DAYS[$last])
+            : implode(', ', array_map(fn ($day) => __(self::DAYS[$day]), $this->days));
     }
 
     /** Mis. "05.00–09.00, tepat waktu s.d. 07.30". */
     public function hoursLabel(): string
     {
-        return jam($this->opensAt).($this->closesAt ? '–'.jam($this->closesAt) : '').', tepat waktu s.d. '.jam($this->lateAfter);
+        return __(':opens_at:value, tepat waktu s.d. :late_after', ['opens_at' => jam($this->opensAt), 'value' => ($this->closesAt ? '–'.jam($this->closesAt) : ''), 'late_after' => jam($this->lateAfter)]);
     }
 
     /** Hari absen berikutnya setelah tanggal ini (untuk info di hari libur). */

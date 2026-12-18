@@ -10,8 +10,8 @@ enum PublishStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draf',
-            self::Published => 'Terbit',
+            self::Draft => __('Draf'),
+            self::Published => __('Terbit'),
         };
     }
 

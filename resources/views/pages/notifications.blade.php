@@ -36,10 +36,10 @@ new #[Title('Notifikasi')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Notifikasi">
+    <x-page-header :title="__('Notifikasi')">
         <x-slot:actions>
-            <flux:switch wire:model.live="unreadOnly" label="Belum dibaca saja" />
-            <flux:button size="sm" icon="check" wire:click="markAllRead">Tandai semua dibaca</flux:button>
+            <flux:switch wire:model.live="unreadOnly" :label="__('Belum dibaca saja')" />
+            <flux:button size="sm" icon="check" wire:click="markAllRead">{{ __('Tandai semua dibaca') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -60,17 +60,17 @@ new #[Title('Notifikasi')] class extends Component {
                             <flux:icon :name="$data['icon'] ?? 'bell'" class="size-5" />
                         </span>
                         <span class="min-w-0 flex-1">
-                            <span class="block font-semibold">{{ $data['title'] ?? 'Notifikasi' }}</span>
+                            <span class="block font-semibold">{{ $data['title'] ?? __('Notifikasi') }}</span>
                             <span class="block text-sm text-hutan/80 dark:text-santan/80">{{ $data['body'] ?? '' }}</span>
                             <span class="mt-0.5 block text-xs text-hutan/50 dark:text-santan/50">{{ $notification->created_at->diffForHumans() }}</span>
                         </span>
                         @unless ($notification->read_at)
-                            <span class="mt-2 size-2.5 shrink-0 rounded-full bg-rica" aria-label="Belum dibaca"></span>
+                            <span class="mt-2 size-2.5 shrink-0 rounded-full bg-rica" aria-label="{{ __('Belum dibaca') }}"></span>
                         @endunless
                     </button>
                 </li>
             @empty
-                <li><x-empty-state icon="bell" title="Belum ada notifikasi" class="m-4" /></li>
+                <li><x-empty-state icon="bell" :title="__('Belum ada notifikasi')" class="m-4" /></li>
             @endforelse
         </ul>
     </x-card>

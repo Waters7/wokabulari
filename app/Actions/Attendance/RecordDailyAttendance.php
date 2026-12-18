@@ -35,40 +35,40 @@ class RecordDailyAttendance
         $now ??= now();
 
         if (! $user->isParticipant()) {
-            throw new InvalidArgumentException('Absen harian hanya untuk peserta.');
+            throw new InvalidArgumentException(__('Absen harian hanya untuk peserta.'));
         }
 
         $existing = DailyAttendance::query()->where('user_id', $user->id)->whereDate('date', $now->toDateString())->first();
 
         if ($existing && $existing->status !== AttendanceStatus::Rejected) {
-            throw new InvalidArgumentException('Kamu sudah absen hari ini ('.$existing->status->label().').');
+            throw new InvalidArgumentException(__('Kamu sudah absen hari ini (:existing).', ['existing' => $existing->status->label()]));
         }
 
         $classroom = $user->activeClassroom();
         if (! $classroom) {
-            throw new InvalidArgumentException('Kamu belum terdaftar di kelas aktif. Hubungi admin program.');
+            throw new InvalidArgumentException(__('Kamu belum terdaftar di kelas aktif. Hubungi admin program.'));
         }
 
         // Jadwal absen diatur per angkatan (hari & jam); divalidasi di server.
         $schedule = AttendanceSchedule::forBatch($classroom->batch);
 
         if (! $schedule->isScheduledDay($now)) {
-            throw new InvalidArgumentException('Hari ini tidak ada absen harian ('.$schedule->daysLabel().').');
+            throw new InvalidArgumentException(__('Hari ini tidak ada absen harian (:days_label).', ['days_label' => $schedule->daysLabel()]));
         }
 
         if ($now->lt($schedule->opensOn($now))) {
-            throw new InvalidArgumentException('Absen harian dibuka mulai pukul '.jam($schedule->opensAt).' WITA.');
+            throw new InvalidArgumentException(__('Absen harian dibuka mulai pukul :opens_at WITA.', ['opens_at' => jam($schedule->opensAt)]));
         }
 
         if (($closes = $schedule->closesOn($now)) && $now->gt($closes)) {
-            throw new InvalidArgumentException('Absen harian sudah ditutup pukul '.jam($schedule->closesAt).' WITA. Hubungi pengajar bila ada kendala.');
+            throw new InvalidArgumentException(__('Absen harian sudah ditutup pukul :closes_at WITA. Hubungi pengajar bila ada kendala.', ['closes_at' => jam($schedule->closesAt)]));
         }
 
         $profile = $user->profile;
         $faceEnabled = $this->faces->enabled();
 
         if ($faceEnabled && ! $profile?->hasFaceReference()) {
-            throw new InvalidArgumentException('Daftarkan wajah referensi dulu di menu Profil → Wajah referensi.');
+            throw new InvalidArgumentException(__('Daftarkan wajah referensi dulu di menu Profil → Wajah referensi.'));
         }
 
         // Lokasi lalu wajah; masalah pertama menjadi alasan penolakan.

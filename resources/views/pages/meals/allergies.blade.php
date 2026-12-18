@@ -8,7 +8,7 @@ new #[Title('Alergi & pantangan')] class extends Component {
     public function with(MealRoster $roster): array
     {
         $participants = $roster->participants()->filter(fn ($p) => $p->profile?->hasAllergies())->values();
-        $grouped = $participants->groupBy(fn ($p) => $p->currentRoomAssignment?->room?->dormitory?->name ?? 'Belum ada asrama');
+        $grouped = $participants->groupBy(fn ($p) => $p->currentRoomAssignment?->room?->dormitory?->name ?? __('Belum ada asrama'));
 
         // Teks ringkas untuk diteruskan ke vendor (WhatsApp).
         $text = "Daftar alergi/pantangan peserta SMK Go Global per ".tanggal(today()).":\n"
@@ -24,12 +24,12 @@ new #[Title('Alergi & pantangan')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header title="Alergi & pantangan" subtitle="{{ $count }} dari {{ $total }} peserta punya catatan alergi atau pantangan makanan.">
+    <x-page-header :title="__('Alergi & pantangan')" :subtitle="__(':count dari :total peserta punya catatan alergi atau pantangan makanan.', ['count' => $count, 'total' => $total])">
         @if ($count)
             <x-slot:actions>
                 <div x-data="{ copied: false }">
                     <flux:button icon="clipboard-document" x-on:click="navigator.clipboard.writeText(@js($text)); copied = true; setTimeout(() => copied = false, 2000)">
-                        <span x-show="!copied">Salin untuk vendor</span><span x-show="copied" x-cloak>Tersalin</span>
+                        <span x-show="!copied">{{ __('Salin untuk vendor') }}</span><span x-show="copied" x-cloak>{{ __('Tersalin') }}</span>
                     </flux:button>
                 </div>
             </x-slot:actions>
@@ -48,13 +48,13 @@ new #[Title('Alergi & pantangan')] class extends Component {
                         <p class="font-semibold">{{ $participant->name }}</p>
                         <p class="text-sm">{{ $participant->profile->allergies }}</p>
                         @if ($room = $participant->currentRoomAssignment?->room)
-                            <p class="text-xs text-hutan/60 dark:text-santan/60">Kamar {{ $room->number }}</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Kamar :number', ['number' => $room->number]) }}</p>
                         @endif
                     </div>
                 </div>
             @endforeach
         </x-card>
     @empty
-        <x-empty-state icon="check-circle" title="Tidak ada catatan alergi" description="Belum ada peserta yang mencatat alergi atau pantangan makanan." />
+        <x-empty-state icon="check-circle" :title="__('Tidak ada catatan alergi')" :description="__('Belum ada peserta yang mencatat alergi atau pantangan makanan.')" />
     @endforelse
 </div>

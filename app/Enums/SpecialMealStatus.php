@@ -11,9 +11,9 @@ enum SpecialMealStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Menunggu',
-            self::Prepared => 'Disiapkan',
-            self::Delivered => 'Sudah diantar',
+            self::Pending => __('Menunggu'),
+            self::Prepared => __('Disiapkan'),
+            self::Delivered => __('Sudah diantar'),
         };
     }
 

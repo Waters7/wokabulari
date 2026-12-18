@@ -38,7 +38,7 @@ new #[Title('Pengguna & Tim')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => 'nama', 'roles' => 'role', 'units' => 'unit tim kerja', 'username' => 'NIP', 'password' => 'kata sandi'];
+        return ['name' => 'nama', 'roles' => 'role', 'units' => __('unit tim kerja'), 'username' => 'NIP', 'password' => __('kata sandi')];
     }
 
     protected function findModel(int $id): Model
@@ -65,7 +65,7 @@ new #[Title('Pengguna & Tim')] class extends Component {
     {
         // Super admin hanya boleh diberikan oleh super admin.
         if (in_array(Role::SuperAdmin->value, $data['roles'], true) && ! auth()->user()->isSuperAdmin()) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['form.roles' => 'Hanya super admin yang dapat memberi role Super Admin.']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['form.roles' => __('Hanya super admin yang dapat memberi role Super Admin.')]);
         }
 
         DB::transaction(function () use ($data, $model) {
@@ -109,16 +109,16 @@ new #[Title('Pengguna & Tim')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Pengguna & Tim" subtitle="Akun admin, pimpinan, pengajar, dan tim kerja (konsumsi, asrama, kesehatan).">
+    <x-page-header :title="__('Pengguna & Tim')" :subtitle="__('Akun admin, pimpinan, pengajar, dan tim kerja (konsumsi, asrama, kesehatan).')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="create">Pengguna baru</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Pengguna baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
-        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" placeholder="Nama, NIP, atau email…" />
+        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Nama, NIP, atau email…')" />
         <flux:select wire:model.live="role">
-            <flux:select.option value="">Semua role</flux:select.option>
+            <flux:select.option value="">{{ __('Semua role') }}</flux:select.option>
             @foreach ($roleOptions as $option)
                 <flux:select.option :value="$option->value">{{ $option->label() }}</flux:select.option>
             @endforeach
@@ -127,13 +127,13 @@ new #[Title('Pengguna & Tim')] class extends Component {
 
     <div class="table-scroll">
         <table>
-            <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Unit</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>{{ __('Nama') }}</th><th>{{ __('Email') }}</th><th>{{ __('Role') }}</th><th>{{ __('Unit') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
             <tbody>
                 @forelse ($users as $user)
                     <tr wire:key="u-{{ $user->id }}">
                         <td>
                             <span class="font-semibold">{{ $user->name }}</span>
-                            @if ($user->username)<span class="block text-xs text-hutan/60 dark:text-santan/60">NIP {{ $user->username }}</span>@endif
+                            @if ($user->username)<span class="block text-xs text-hutan/60 dark:text-santan/60">{{ __('NIP :username', ['username' => $user->username]) }}</span>@endif
                         </td>
                         <td>{{ $user->email }}</td>
                         <td class="space-x-1">
@@ -147,18 +147,18 @@ new #[Title('Pengguna & Tim')] class extends Component {
                             @endforeach
                         </td>
                         <td class="space-x-1 whitespace-nowrap">
-                            <flux:badge size="sm" :color="$user->is_active ? 'green' : 'zinc'">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</flux:badge>
-                            @if ($user->receives_meals)<flux:badge size="sm" color="orange" icon="cake">Konsumsi</flux:badge>@endif
+                            <flux:badge size="sm" :color="$user->is_active ? 'green' : 'zinc'">{{ $user->is_active ? __('Aktif') : __('Nonaktif') }}</flux:badge>
+                            @if ($user->receives_meals)<flux:badge size="sm" color="orange" icon="cake">{{ __('Konsumsi') }}</flux:badge>@endif
                         </td>
                         <td class="whitespace-nowrap text-end">
-                            <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $user->id }})" aria-label="Ubah" />
+                            <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $user->id }})" :aria-label="__('Ubah')" />
                             @unless ($user->is(auth()->user()))
-                                <x-confirm-button action="delete({{ $user->id }})" title="Hapus akun {{ $user->name }}?" />
+                                <x-confirm-button action="delete({{ $user->id }})" :title="__('Hapus akun :name?', ['name' => $user->name])" />
                             @endunless
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6"><x-empty-state title="Belum ada pengguna" /></td></tr>
+                    <tr><td colspan="6"><x-empty-state :title="__('Belum ada pengguna')" /></td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -167,17 +167,17 @@ new #[Title('Pengguna & Tim')] class extends Component {
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-lg">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah pengguna' : 'Pengguna baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah pengguna') : __('Pengguna baru') }}</flux:heading>
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:input wire:model="form.name" label="Nama lengkap" class="sm:col-span-2" required />
-                <flux:input wire:model="form.email" label="Email" type="email" required />
-                <flux:input wire:model="form.username" label="NIP (opsional)" />
-                <flux:input wire:model="form.phone" label="No. HP" type="tel" />
+                <flux:input wire:model="form.name" :label="__('Nama lengkap')" class="sm:col-span-2" required />
+                <flux:input wire:model="form.email" :label="__('Email')" type="email" required />
+                <flux:input wire:model="form.username" :label="__('NIP (opsional)')" />
+                <flux:input wire:model="form.phone" :label="__('No. HP')" type="tel" />
                 <flux:input wire:model="form.password" label="{{ $editingId ? 'Kata sandi baru (opsional)' : 'Kata sandi awal' }}" type="password" viewable autocomplete="new-password" />
             </div>
 
-            <flux:checkbox.group wire:model.live="form.roles" label="Role"
-                                 description="Boleh lebih dari satu, mis. Tim Kerja + Pengajar untuk anggota tim kerja yang juga mengajar.">
+            <flux:checkbox.group wire:model.live="form.roles" :label="__('Role')"
+                                 :description="__('Boleh lebih dari satu, mis. Tim Kerja + Pengajar untuk anggota tim kerja yang juga mengajar.')">
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($roleOptions as $option)
                         <flux:checkbox :value="$option->value" :label="$option->label()" />
@@ -187,7 +187,7 @@ new #[Title('Pengguna & Tim')] class extends Component {
             <flux:error name="form.roles" />
 
             @if (in_array('staff', $form['roles'] ?? [], true))
-                <flux:checkbox.group wire:model="form.units" label="Unit tim kerja">
+                <flux:checkbox.group wire:model="form.units" :label="__('Unit tim kerja')">
                     @foreach ($units as $unit)
                         <flux:checkbox :value="$unit->value" :label="$unit->label()" />
                     @endforeach
@@ -195,13 +195,13 @@ new #[Title('Pengguna & Tim')] class extends Component {
                 <flux:error name="form.units" />
             @endif
 
-            <flux:switch wire:model="form.is_active" label="Akun aktif" />
-            <flux:switch wire:model="form.receives_meals" label="Menerima konsumsi" description="Ikut tanda tangan penerimaan makan/snack seperti peserta (jenis konsumsi diatur tim konsumsi)." />
-            <flux:text class="text-xs">Kata sandi yang diisi admin wajib diganti pengguna saat login berikutnya.</flux:text>
+            <flux:switch wire:model="form.is_active" :label="__('Akun aktif')" />
+            <flux:switch wire:model="form.receives_meals" :label="__('Menerima konsumsi')" :description="__('Ikut tanda tangan penerimaan makan/snack seperti peserta (jenis konsumsi diatur tim konsumsi).')" />
+            <flux:text class="text-xs">{{ __('Kata sandi yang diisi admin wajib diganti pengguna saat login berikutnya.') }}</flux:text>
 
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

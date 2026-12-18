@@ -16,14 +16,14 @@ enum LanguageAspect: string
     public function label(): string
     {
         return match ($this) {
-            self::Listening => 'Menyimak',
-            self::Speaking => 'Berbicara',
-            self::Reading => 'Membaca',
-            self::Writing => 'Menulis',
-            self::Vocabulary => 'Kosakata',
-            self::Grammar => 'Tata bahasa',
-            self::Attitude => 'Sikap',
-            self::Participation => 'Partisipasi',
+            self::Listening => __('Menyimak'),
+            self::Speaking => __('Berbicara'),
+            self::Reading => __('Membaca'),
+            self::Writing => __('Menulis'),
+            self::Vocabulary => __('Kosakata'),
+            self::Grammar => __('Tata bahasa'),
+            self::Attitude => __('Sikap'),
+            self::Participation => __('Partisipasi'),
         };
     }
 

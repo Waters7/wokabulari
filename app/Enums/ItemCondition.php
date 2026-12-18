@@ -15,10 +15,10 @@ enum ItemCondition: string
     public function label(): string
     {
         return match ($this) {
-            self::Good => 'Baik',
-            self::Fair => 'Cukup',
-            self::Damaged => 'Rusak',
-            self::Missing => 'Hilang',
+            self::Good => __('Baik'),
+            self::Fair => __('Cukup'),
+            self::Damaged => __('Rusak'),
+            self::Missing => __('Hilang'),
         };
     }
 

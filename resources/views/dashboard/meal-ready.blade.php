@@ -15,8 +15,8 @@
        class="flex items-center gap-3 rounded-2xl border-s-4 border-woka bg-white px-4 py-3 ring-1 ring-zinc-200/70 transition hover:ring-woka-200 dark:bg-hutan-900 dark:ring-hutan-800">
         <flux:icon :name="$readyMeal->meal_type->icon()" class="size-5 shrink-0 text-woka dark:text-woka-light" />
         <span class="min-w-0 flex-1">
-            <span class="block font-semibold">{{ $readyMeal->meal_type->label() }} siap diambil</span>
-            <span class="block truncate text-xs text-hutan/50 dark:text-santan/50">{{ $readyMeal->delivery->location }} · s.d. {{ jam($readyMeal->ends_at) }} WITA</span>
+            <span class="block font-semibold">{{ __(':label siap diambil', ['label' => $readyMeal->meal_type->label()]) }}</span>
+            <span class="block truncate text-xs text-hutan/50 dark:text-santan/50">{{ __(':location · s.d. :time WITA', ['location' => $readyMeal->delivery->location, 'time' => jam($readyMeal->ends_at)]) }}</span>
         </span>
         <flux:icon.chevron-right class="size-4 shrink-0 text-hutan/40" />
     </a>

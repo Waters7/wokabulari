@@ -59,22 +59,22 @@ new #[Title('Laporan mengajar')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Laporan mengajar" subtitle="Anda tercatat hadir di sesi bila membuat kode kehadiran dan ada peserta yang masuk.">
+    <x-page-header :title="__('Laporan mengajar')" :subtitle="__('Anda tercatat hadir di sesi bila membuat kode kehadiran dan ada peserta yang masuk.')">
         <x-slot:actions>
-            <flux:button icon="arrow-down-tray" wire:click="export">Unduh Excel</flux:button>
+            <flux:button icon="arrow-down-tray" wire:click="export">{{ __('Unduh Excel') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 flex flex-wrap items-end gap-3">
-        <flux:radio.group wire:model.live="period" variant="segmented" aria-label="Periode">
+        <flux:radio.group wire:model.live="period" variant="segmented" :aria-label="__('Periode')">
             @foreach ($periods as $option)
                 <flux:radio :value="$option->value" :label="$option->label()" class="data-checked:bg-woka! data-checked:text-white!" />
             @endforeach
         </flux:radio.group>
         <div class="flex items-center gap-1">
-            <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" aria-label="Periode sebelumnya" />
+            <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" :aria-label="__('Periode sebelumnya')" />
             <p class="min-w-0 text-sm font-semibold">{{ $report['period'] }}</p>
-            <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" aria-label="Periode berikutnya" />
+            <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" :aria-label="__('Periode berikutnya')" />
         </div>
     </div>
 
@@ -94,13 +94,13 @@ new #[Title('Laporan mengajar')] class extends Component {
                     <p class="truncate font-semibold">{{ $topic }}</p>
                     <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ $date }} · {{ $time }} · {{ $class }}</p>
                     <p class="text-xs text-hutan/60 dark:text-santan/60">
-                        @if ($codeAt) Kode {{ $codeAt }} · @endif {{ $attended }}/{{ $expected }} peserta hadir @if ($hours > 0) · {{ angka($hours, 1) }} jam @endif
+                        @if ($codeAt) {{ __('Kode :code_at ·', ['code_at' => $codeAt]) }} @endif {{ __(':attended/:expected peserta hadir', ['attended' => $attended, 'expected' => $expected]) }} @if ($hours > 0) {{ __('· :count jam', ['count' => angka($hours, 1)]) }} @endif
                     </p>
                 </div>
                 <flux:badge size="sm" :color="match ($status) { 'Hadir' => 'green', 'Tidak tercatat' => 'red', 'Belum dimulai' => 'zinc', default => 'amber' }" class="shrink-0">{{ $status }}</flux:badge>
             </div>
         @empty
-            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Belum ada sesi pada periode ini.</p>
+            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada sesi pada periode ini.') }}</p>
         @endforelse
     </div>
 </div>

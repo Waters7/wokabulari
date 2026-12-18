@@ -30,36 +30,36 @@ class ManageAnnouncements
         $audience = AnnouncementAudience::from($data['audience']);
 
         if (! in_array($source, AnnouncementSource::allowedFor($by), true)) {
-            throw new InvalidArgumentException('Anda tidak bisa mengumumkan atas nama '.$source->label().'.');
+            throw new InvalidArgumentException(__('Anda tidak bisa mengumumkan atas nama :source.', ['source' => $source->label()]));
         }
 
         if (! in_array($audience, AnnouncementAudience::forSource($source), true)) {
-            throw new InvalidArgumentException('Sasaran '.$audience->label().' tidak tersedia untuk pengumuman '.$source->label().'.');
+            throw new InvalidArgumentException(__('Sasaran :audience tidak tersedia untuk pengumuman :source.', ['audience' => $audience->label(), 'source' => $source->label()]));
         }
 
         $targetId = null;
         $targetRole = null;
 
         if ($audience === AnnouncementAudience::Classroom) {
-            $classroom = Classroom::query()->find($data['target_id'] ?? null) ?? throw new InvalidArgumentException('Pilih kelas sasaran.');
+            $classroom = Classroom::query()->find($data['target_id'] ?? null) ?? throw new InvalidArgumentException(__('Pilih kelas sasaran.'));
             if ($source === AnnouncementSource::Teacher && ! $classroom->hasTeacher($by) && ! $by->isSuperAdmin()) {
-                throw new InvalidArgumentException('Pengajar hanya bisa mengumumkan ke kelas yang diajarnya.');
+                throw new InvalidArgumentException(__('Pengajar hanya bisa mengumumkan ke kelas yang diajarnya.'));
             }
             $targetId = $classroom->id;
         } elseif ($audience === AnnouncementAudience::Dormitory) {
-            $targetId = Dormitory::query()->find($data['target_id'] ?? null)?->id ?? throw new InvalidArgumentException('Pilih asrama sasaran.');
+            $targetId = Dormitory::query()->find($data['target_id'] ?? null)?->id ?? throw new InvalidArgumentException(__('Pilih asrama sasaran.'));
         } elseif ($audience === AnnouncementAudience::Role) {
-            $targetRole = Role::tryFrom((string) ($data['target_role'] ?? '')) ?? throw new InvalidArgumentException('Pilih peran sasaran.');
+            $targetRole = Role::tryFrom((string) ($data['target_role'] ?? '')) ?? throw new InvalidArgumentException(__('Pilih peran sasaran.'));
         }
 
         $publishedAt = match ($data['publish']) {
             'now' => $announcement?->isPublished() ? $announcement->published_at : now(),
-            'schedule' => CarbonImmutable::parse($data['publish_at'] ?? throw new InvalidArgumentException('Isi waktu terbit.')),
+            'schedule' => CarbonImmutable::parse($data['publish_at'] ?? throw new InvalidArgumentException(__('Isi waktu terbit.'))),
             default => null,
         };
 
         if ($data['publish'] === 'schedule' && $publishedAt->isPast()) {
-            throw new InvalidArgumentException('Waktu terbit terjadwal harus di masa depan.');
+            throw new InvalidArgumentException(__('Waktu terbit terjadwal harus di masa depan.'));
         }
 
         $announcement ??= new Announcement(['created_by' => $by->id]);

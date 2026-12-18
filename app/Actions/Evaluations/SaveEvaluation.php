@@ -25,11 +25,11 @@ class SaveEvaluation
         $closesAt = CarbonImmutable::parse($data['closes_at']);
 
         if ($opensAt && $closesAt->lte($opensAt)) {
-            throw new InvalidArgumentException('Tenggat harus setelah waktu survei dibuka.');
+            throw new InvalidArgumentException(__('Tenggat harus setelah waktu survei dibuka.'));
         }
 
         if (! ($data['target_participants'] ?? false) && ! ($data['target_teachers'] ?? false)) {
-            throw new InvalidArgumentException('Pilih responden: peserta, pengajar, atau keduanya.');
+            throw new InvalidArgumentException(__('Pilih responden: peserta, pengajar, atau keduanya.'));
         }
 
         $questions = $this->questions($data['questions'] ?? []);
@@ -84,7 +84,7 @@ class SaveEvaluation
                     ->map(fn ($option) => trim($option))->filter()->unique()->values()->all();
 
                 if (count($options) < 2) {
-                    throw new InvalidArgumentException('Pertanyaan pilihan ganda nomor '.($i + 1).' butuh minimal 2 pilihan (satu per baris).');
+                    throw new InvalidArgumentException(__('Pertanyaan pilihan ganda nomor :value butuh minimal 2 pilihan (satu per baris).', ['value' => ($i + 1)]));
                 }
             }
 

@@ -110,7 +110,7 @@ new #[Title('Peserta')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => 'nama', 'username' => 'NIS', 'phone' => 'nomor HP', 'classroom_id' => 'kelas', 'school_name' => 'asal sekolah',
+        return ['name' => 'nama', 'username' => 'NIS', 'phone' => __('nomor HP'), 'classroom_id' => 'kelas', 'school_name' => __('asal sekolah'),
             'guardian_name' => 'nama orang tua/wali', 'guardian_phone' => 'HP orang tua/wali', 'guardian_relationship' => 'hubungan'];
     }
 
@@ -148,7 +148,7 @@ new #[Title('Peserta')] class extends Component {
         $phone = Phone::normalize($data['phone'] ?? null);
 
         if ($phone && User::query()->where('phone', $phone)->when($model, fn ($q) => $q->whereKeyNot($model->id))->exists()) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['form.phone' => 'Nomor HP sudah dipakai akun lain.']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['form.phone' => __('Nomor HP sudah dipakai akun lain.')]);
         }
 
         try {
@@ -170,7 +170,7 @@ new #[Title('Peserta')] class extends Component {
         $this->authorize('delete', $user);
 
         app(DeleteParticipants::class)->handle(collect([$user]), auth()->user());
-        Flux::toast(variant: 'success', text: "{$user->name} dihapus. Bisa dipulihkan dari filter Terhapus.");
+        Flux::toast(variant: 'success', text: __(':user dihapus. Bisa dipulihkan dari filter Terhapus.', ['user' => $user->name]));
     }
 
     /** Hapus semua peserta terpilih sekaligus. */
@@ -180,7 +180,7 @@ new #[Title('Peserta')] class extends Component {
 
         $count = $delete->handle($this->selectedParticipants(), auth()->user());
         $this->reset('selected');
-        Flux::toast(variant: 'success', text: "{$count} peserta dihapus. Bisa dipulihkan dari filter Terhapus.");
+        Flux::toast(variant: 'success', text: __(':count peserta dihapus. Bisa dipulihkan dari filter Terhapus.', ['count' => $count]));
     }
 
     public function restore(int $id, RestoreParticipants $restore): void
@@ -204,7 +204,7 @@ new #[Title('Peserta')] class extends Component {
     protected function notifyRestore(array $result): void
     {
         if ($result['restored'] > 0) {
-            Flux::toast(variant: 'success', text: "{$result['restored']} peserta dipulihkan. Atur ulang kamar asrama bila perlu.");
+            Flux::toast(variant: 'success', text: __(':restored peserta dipulihkan. Atur ulang kamar asrama bila perlu.', ['restored' => $result['restored']]));
         }
 
         if ($result['failed'] !== []) {
@@ -255,8 +255,8 @@ new #[Title('Peserta')] class extends Component {
         }
 
         $who = $count === 1 ? User::query()->find($data['user_ids'][0])?->name : "{$count} peserta";
-        $message = ($custom ? "Kata sandi baru {$who} disimpan" : "Kata sandi {$who} dikembalikan ke sandi awal")
-            .($mustChange ? '; wajib diganti saat login berikutnya.' : '.');
+        $message = ($custom ? __('Kata sandi baru :who disimpan', ['who' => $who]) : __('Kata sandi :who dikembalikan ke sandi awal', ['who' => $who]))
+            .($mustChange ? __('; wajib diganti saat login berikutnya.') : '.');
 
         // Kosongkan pilihan bila yang diatur adalah peserta terpilih (aksi massal).
         if ($this->selected !== [] && array_map('intval', $this->selected) == $this->passwordTargets) {
@@ -283,7 +283,7 @@ new #[Title('Peserta')] class extends Component {
         $this->validate([
             'importFile' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120'],
             'importClassroom' => ['nullable', 'exists:classrooms,id'],
-        ], [], ['importFile' => 'berkas', 'importClassroom' => 'kelas']);
+        ], [], ['importFile' => __('berkas'), 'importClassroom' => __('kelas')]);
 
         $reader = new ParticipantRowsImport;
         Excel::import($reader, $this->importFile->getRealPath(), null, $this->readerType());
@@ -392,11 +392,11 @@ new #[Title('Peserta')] class extends Component {
         if ($data['mode'] === 'single') {
             $classroom = Classroom::query()->findOrFail($data['classroom_id']);
             $count = $assign->handle($classroom, $data['user_ids'], auth()->user());
-            $message = "{$count} peserta ditempatkan di {$classroom->label()}.";
+            $message = __(':count peserta ditempatkan di :classroom.', ['count' => $count, 'classroom' => $classroom->label()]);
         } else {
             $plan = $distribute->plan($this->selectedParticipants(), Classroom::query()->whereIn('id', $data['classroom_ids'])->get());
             $count = $distribute->apply($plan, auth()->user());
-            $message = "{$count} peserta dibagi rata ke ".count($data['classroom_ids']).' kelas.';
+            $message = __(':count peserta dibagi rata ke :count_2 kelas.', ['count' => $count, 'count_2' => count($data['classroom_ids'])]);
         }
 
         $this->showBulkClass = false;
@@ -430,7 +430,7 @@ new #[Title('Peserta')] class extends Component {
                 $plan = $rooms->plan($this->selectedParticipants());
                 $placed = $rooms->apply($plan['placements'], $actor);
 
-                return "{$placed} peserta ditempatkan di kamar".(count($plan['skipped']) ? ', '.count($plan['skipped']).' dilewati.' : '.');
+                return __(':placed peserta ditempatkan di kamar:value', ['placed' => $placed, 'value' => (count($plan['skipped']) ? __(', :count dilewati.', ['count' => count($plan['skipped'])]) : '.')]);
             })(),
             'room' => (function () use ($rooms, $actor, $data) {
                 $room = DormRoom::query()->with('dormitory')->findOrFail($data['room_id']);
@@ -445,11 +445,11 @@ new #[Title('Peserta')] class extends Component {
                     }
                 }
 
-                return "{$placed} peserta dipindahkan ke kamar {$room->number}.".($failed ? ' Gagal: '.implode(' ', array_unique($failed)) : '');
+                return __(':placed peserta dipindahkan ke kamar :number.:value', ['placed' => $placed, 'number' => $room->number, 'value' => ($failed ? __(' Gagal: :value', ['value' => implode(' ', array_unique($failed))]) : '')]);
             })(),
-            'resident' => $residency->handle($data['user_ids'], true, $actor).' peserta ditandai tinggal di asrama.',
-            'non_resident' => $residency->handle($data['user_ids'], false, $actor).' peserta ditandai tidak tinggal di asrama.',
-            'gender' => $setGender->handle($data['user_ids'], Gender::from($data['gender']), $actor).' peserta diisi jenis kelaminnya ('.Gender::from($data['gender'])->label().').',
+            'resident' => __(':residency peserta ditandai tinggal di asrama.', ['residency' => $residency->handle($data['user_ids'], true, $actor)]),
+            'non_resident' => __(':residency peserta ditandai tidak tinggal di asrama.', ['residency' => $residency->handle($data['user_ids'], false, $actor)]),
+            'gender' => __(':set_gender peserta diisi jenis kelaminnya (:label).', ['set_gender' => $setGender->handle($data['user_ids'], Gender::from($data['gender']), $actor), 'label' => Gender::from($data['gender'])->label()]),
         };
 
         $this->showBulkDorm = false;
@@ -496,7 +496,7 @@ new #[Title('Peserta')] class extends Component {
             return ['dormPlan' => [
                 'rooms' => collect($plan['placements'])->groupBy(fn ($roomId) => $roomId, preserveKeys: true)
                     ->map(fn ($users, $roomId) => [
-                        'label' => $rooms[$roomId]->dormitory->name.' · Kamar '.$rooms[$roomId]->number,
+                        'label' => __(':name · Kamar :number', ['name' => $rooms[$roomId]->dormitory->name, 'number' => $rooms[$roomId]->number]),
                         'names' => $participants->whereIn('id', $users->keys())->pluck('name')->all(),
                     ])->values()->all(),
                 'skipped' => collect($plan['skipped'])->map(fn ($reason, $userId) => [
@@ -540,62 +540,62 @@ new #[Title('Peserta')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Peserta" subtitle="Data peserta, kelas, akun login, dan status pendaftaran wajah.">
+    <x-page-header :title="__('Peserta')" :subtitle="__('Data peserta, kelas, akun login, dan status pendaftaran wajah.')">
         @if ($canManage)
             <x-slot:actions>
-                <flux:button icon="arrow-up-tray" wire:click="openImport">Import</flux:button>
-                <flux:button variant="primary" icon="plus" wire:click="create">Peserta baru</flux:button>
+                <flux:button icon="arrow-up-tray" wire:click="openImport">{{ __('Import') }}</flux:button>
+                <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Peserta baru') }}</flux:button>
             </x-slot:actions>
         @endif
     </x-page-header>
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
-        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" placeholder="Nama, NIS, atau email…" />
+        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Nama, NIS, atau email…')" />
         <flux:select wire:model.live="classroom">
-            <flux:select.option value="">Semua kelas</flux:select.option>
+            <flux:select.option value="">{{ __('Semua kelas') }}</flux:select.option>
             @foreach ($classrooms as $c)
                 <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
             @endforeach
         </flux:select>
         <flux:select wire:model.live="status">
-            <flux:select.option value="">Semua status</flux:select.option>
-            <flux:select.option value="no_class">Belum punya kelas</flux:select.option>
-            <flux:select.option value="no_room">Asrama: belum dapat kamar</flux:select.option>
-            <flux:select.option value="non_resident">Tidak tinggal di asrama</flux:select.option>
-            <flux:select.option value="no_gender">Jenis kelamin belum diisi</flux:select.option>
-            <flux:select.option value="no_face">Wajah belum didaftarkan</flux:select.option>
-            <flux:select.option value="first_login">Belum ganti kata sandi awal</flux:select.option>
-            <flux:select.option value="inactive">Nonaktif</flux:select.option>
+            <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
+            <flux:select.option value="no_class">{{ __('Belum punya kelas') }}</flux:select.option>
+            <flux:select.option value="no_room">{{ __('Asrama: belum dapat kamar') }}</flux:select.option>
+            <flux:select.option value="non_resident">{{ __('Tidak tinggal di asrama') }}</flux:select.option>
+            <flux:select.option value="no_gender">{{ __('Jenis kelamin belum diisi') }}</flux:select.option>
+            <flux:select.option value="no_face">{{ __('Wajah belum didaftarkan') }}</flux:select.option>
+            <flux:select.option value="first_login">{{ __('Belum ganti kata sandi awal') }}</flux:select.option>
+            <flux:select.option value="inactive">{{ __('Nonaktif') }}</flux:select.option>
             @if ($canManage)
-                <flux:select.option value="deleted">Terhapus (bisa dipulihkan)</flux:select.option>
+                <flux:select.option value="deleted">{{ __('Terhapus (bisa dipulihkan)') }}</flux:select.option>
             @endif
         </flux:select>
     </div>
 
     @if ($showingDeleted)
         <flux:callout icon="trash" class="mb-3" data-test="deleted-note"
-                      text="Peserta terhapus tidak bisa login dan tidak muncul di daftar, laporan, absen, maupun nilai. Riwayatnya tetap tersimpan; Pulihkan untuk mengaktifkan kembali dengan NIS/email semula." />
+                      :text="__('Peserta terhapus tidak bisa login dan tidak muncul di daftar, laporan, absen, maupun nilai. Riwayatnya tetap tersimpan; Pulihkan untuk mengaktifkan kembali dengan NIS/email semula.')" />
     @endif
 
     @if ($participants->isEmpty())
         @if ($showingDeleted)
-            <x-empty-state icon="trash" title="Tidak ada peserta terhapus" />
+            <x-empty-state icon="trash" :title="__('Tidak ada peserta terhapus')" />
         @else
-            <x-empty-state icon="user-group" title="Belum ada peserta" description="Tambahkan peserta satu per satu atau import dari Excel/CSV." />
+            <x-empty-state icon="user-group" :title="__('Belum ada peserta')" :description="__('Tambahkan peserta satu per satu atau import dari Excel/CSV.')" />
         @endif
     @else
         @if ($canBulk)
             <div class="mb-2 flex flex-wrap items-center gap-2 text-sm">
-                <flux:button size="sm" icon="check-circle" wire:click="selectAllFiltered">Pilih semua hasil ({{ $participants->total() }})</flux:button>
-                <span class="text-hutan/60 dark:text-santan/60">{{ $showingDeleted ? 'lalu pulihkan sekaligus.' : ($canManage ? 'lalu atur kelas, asrama, atau hapus sekaligus.' : 'lalu atur asrama sekaligus.') }}</span>
+                <flux:button size="sm" icon="check-circle" wire:click="selectAllFiltered">{{ __('Pilih semua hasil (:total)', ['total' => $participants->total()]) }}</flux:button>
+                <span class="text-hutan/60 dark:text-santan/60">{{ $showingDeleted ? __('lalu pulihkan sekaligus.') : ($canManage ? __('lalu atur kelas, asrama, atau hapus sekaligus.') : __('lalu atur asrama sekaligus.')) }}</span>
             </div>
         @endif
         <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
-                        @if ($canBulk)<th class="w-8"><span class="sr-only">Pilih</span></th>@endif
-                        <th>Nama</th><th>No. HP</th><th>Asal</th><th>Kelas</th><th>Asrama</th><th>Status</th><th></th>
+                        @if ($canBulk)<th class="w-8"><span class="sr-only">{{ __('Pilih') }}</span></th>@endif
+                        <th>{{ __('Nama') }}</th><th>{{ __('No. HP') }}</th><th>{{ __('Asal') }}</th><th>{{ __('Kelas') }}</th><th>{{ __('Asrama') }}</th><th>{{ __('Status') }}</th><th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -603,7 +603,7 @@ new #[Title('Peserta')] class extends Component {
                         <tr wire:key="pt-{{ $participant->id }}">
                             @if ($canBulk)
                                 <td>
-                                    <input type="checkbox" wire:model.live="selected" value="{{ $participant->id }}" aria-label="Pilih {{ $participant->name }}"
+                                    <input type="checkbox" wire:model.live="selected" value="{{ $participant->id }}" aria-label="{{ __('Pilih :name', ['name' => $participant->name]) }}"
                                            class="size-5 rounded border-woka-200 accent-woka">
                                 </td>
                             @endif
@@ -624,40 +624,40 @@ new #[Title('Peserta')] class extends Component {
                                 @if ($participant->trashed())
                                     –
                                 @elseif ($participant->profile?->lives_in_dorm === false)
-                                    <flux:badge size="sm" color="zinc">Tidak asrama</flux:badge>
+                                    <flux:badge size="sm" color="zinc">{{ __('Tidak asrama') }}</flux:badge>
                                 @elseif ($participant->currentRoomAssignment?->room)
-                                    Kamar {{ $participant->currentRoomAssignment->room->number }}
+                                    {{ __('Kamar :number', ['number' => $participant->currentRoomAssignment->room->number]) }}
                                 @else
-                                    <span class="text-xs text-amber-700 dark:text-amber-400">Belum dapat kamar</span>
+                                    <span class="text-xs text-amber-700 dark:text-amber-400">{{ __('Belum dapat kamar') }}</span>
                                 @endif
                             </td>
                             <td class="space-x-1 whitespace-nowrap">
                                 @if ($participant->trashed())
-                                    <flux:badge size="sm" color="red" icon="trash">Terhapus {{ tanggal($participant->deleted_at, 'j M') }}</flux:badge>
+                                    <flux:badge size="sm" color="red" icon="trash">{{ __('Terhapus :date', ['date' => tanggal($participant->deleted_at, 'j M')]) }}</flux:badge>
                                 @endif
                                 @unless ($participant->is_active)
-                                    <flux:badge size="sm" color="zinc">Nonaktif</flux:badge>
+                                    <flux:badge size="sm" color="zinc">{{ __('Nonaktif') }}</flux:badge>
                                 @endunless
                                 @if ($participant->must_change_password)
-                                    <flux:badge size="sm" color="amber">Sandi awal</flux:badge>
+                                    <flux:badge size="sm" color="amber">{{ __('Sandi awal') }}</flux:badge>
                                 @endif
                                 @if ($participant->profile?->face_enrolled_at)
-                                    <flux:badge size="sm" color="green" icon="face-smile">Wajah</flux:badge>
+                                    <flux:badge size="sm" color="green" icon="face-smile">{{ __('Wajah') }}</flux:badge>
                                 @else
-                                    <flux:badge size="sm" color="red">Wajah belum</flux:badge>
+                                    <flux:badge size="sm" color="red">{{ __('Wajah belum') }}</flux:badge>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-end">
                                 @if ($canManage && $participant->trashed())
-                                    <flux:button size="sm" icon="arrow-uturn-left" wire:click="restore({{ $participant->id }})" data-test="restore-{{ $participant->id }}">Pulihkan</flux:button>
+                                    <flux:button size="sm" icon="arrow-uturn-left" wire:click="restore({{ $participant->id }})" data-test="restore-{{ $participant->id }}">{{ __('Pulihkan') }}</flux:button>
                                 @elseif ($canManage)
                                     <flux:dropdown align="end">
-                                        <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi" />
+                                        <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" :aria-label="__('Aksi')" />
                                         <flux:menu>
-                                            <flux:menu.item icon="pencil-square" wire:click="edit({{ $participant->id }})">Ubah</flux:menu.item>
-                                            <flux:menu.item icon="key" wire:click="openPassword({{ $participant->id }})" data-test="password-{{ $participant->id }}">Atur kata sandi</flux:menu.item>
+                                            <flux:menu.item icon="pencil-square" wire:click="edit({{ $participant->id }})">{{ __('Ubah') }}</flux:menu.item>
+                                            <flux:menu.item icon="key" wire:click="openPassword({{ $participant->id }})" data-test="password-{{ $participant->id }}">{{ __('Atur kata sandi') }}</flux:menu.item>
                                             <flux:menu.separator />
-                                            <flux:menu.item icon="trash" variant="danger" wire:click="delete({{ $participant->id }})" wire:confirm="Hapus peserta {{ $participant->name }}? Akun tidak bisa login dan keluar dari kamar asrama. Riwayat tetap tersimpan dan bisa dipulihkan dari filter Terhapus.">Hapus</flux:menu.item>
+                                            <flux:menu.item icon="trash" variant="danger" wire:click="delete({{ $participant->id }})" wire:confirm="{{ __('Hapus peserta :name? Akun tidak bisa login dan keluar dari kamar asrama. Riwayat tetap tersimpan dan bisa dipulihkan dari filter Terhapus.', ['name' => $participant->name]) }}">{{ __('Hapus') }}</flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
                                 @endif
@@ -678,26 +678,26 @@ new #[Title('Peserta')] class extends Component {
                 'bottom-20' => auth()->user()->primaryRole()?->usesBottomNav(),
                 'bottom-4' => ! auth()->user()->primaryRole()?->usesBottomNav(),
             ]) data-test="bulk-bar">
-            <span class="me-auto text-sm font-semibold">{{ count($selected) }} <span class="hidden sm:inline">peserta</span> dipilih</span>
+            <span class="me-auto text-sm font-semibold">{{ count($selected) }} <span class="hidden sm:inline">{{ __('peserta') }}</span> {{ __('dipilih') }}</span>
             @if ($showingDeleted)
-                <flux:button size="sm" icon="arrow-uturn-left" wire:click="restoreSelected" data-test="restore-selected">Pulihkan</flux:button>
-                <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearSelection" aria-label="Batal pilih" class="text-santan!" />
+                <flux:button size="sm" icon="arrow-uturn-left" wire:click="restoreSelected" data-test="restore-selected">{{ __('Pulihkan') }}</flux:button>
+                <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearSelection" :aria-label="__('Batal pilih')" class="text-santan!" />
             @else
                 @if ($canManage)
-                    <flux:button size="sm" icon="academic-cap" wire:click="openBulkClass"><span class="sm:hidden">Kelas</span><span class="hidden sm:inline">Atur kelas</span></flux:button>
+                    <flux:button size="sm" icon="academic-cap" wire:click="openBulkClass"><span class="sm:hidden">{{ __('Kelas') }}</span><span class="hidden sm:inline">{{ __('Atur kelas') }}</span></flux:button>
                 @endif
                 @if ($canDorm)
-                    <flux:button size="sm" icon="home-modern" wire:click="openBulkDorm"><span class="sm:hidden">Asrama</span><span class="hidden sm:inline">Atur asrama</span></flux:button>
+                    <flux:button size="sm" icon="home-modern" wire:click="openBulkDorm"><span class="sm:hidden">{{ __('Asrama') }}</span><span class="hidden sm:inline">{{ __('Atur asrama') }}</span></flux:button>
                 @endif
                 <flux:dropdown position="top" align="end">
-                    <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi lain" class="text-santan!" />
+                    <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" :aria-label="__('Aksi lain')" class="text-santan!" />
                     <flux:menu>
                         @if ($canManage)
-                            <flux:menu.item icon="key" wire:click="openPassword" data-test="password-selected">Atur kata sandi</flux:menu.item>
+                            <flux:menu.item icon="key" wire:click="openPassword" data-test="password-selected">{{ __('Atur kata sandi') }}</flux:menu.item>
                             <flux:menu.item icon="trash" variant="danger" wire:click="deleteSelected" data-test="delete-selected"
-                                            wire:confirm="Hapus {{ count($selected) }} peserta terpilih? Akun mereka tidak bisa login, hilang dari daftar dan laporan, dan keluar dari kamar asrama. Riwayat tetap tersimpan dan bisa dipulihkan dari filter Terhapus.">Hapus peserta</flux:menu.item>
+                                            wire:confirm="{{ __('Hapus :count peserta terpilih? Akun mereka tidak bisa login, hilang dari daftar dan laporan, dan keluar dari kamar asrama. Riwayat tetap tersimpan dan bisa dipulihkan dari filter Terhapus.', ['count' => count($selected)]) }}">{{ __('Hapus peserta') }}</flux:menu.item>
                         @endif
-                        <flux:menu.item icon="x-mark" wire:click="clearSelection">Batal pilih</flux:menu.item>
+                        <flux:menu.item icon="x-mark" wire:click="clearSelection">{{ __('Batal pilih') }}</flux:menu.item>
                     </flux:menu>
                 </flux:dropdown>
             @endif
@@ -709,35 +709,35 @@ new #[Title('Peserta')] class extends Component {
         <flux:modal wire:model.self="showBulkClass" class="w-full max-w-lg">
             <form wire:submit="applyBulkClass" class="space-y-4">
                 <div>
-                    <flux:heading size="lg">Atur kelas {{ count($selected) }} peserta</flux:heading>
-                    <flux:text class="mt-1">Peserta yang sudah di kelas lain pada angkatan ini akan dipindahkan.</flux:text>
+                    <flux:heading size="lg">{{ __('Atur kelas :count peserta', ['count' => count($selected)]) }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Peserta yang sudah di kelas lain pada angkatan ini akan dipindahkan.') }}</flux:text>
                 </div>
                 <flux:error name="selected" />
 
                 <flux:radio.group wire:model.live="bulkClassMode" variant="segmented">
-                    <flux:radio value="single" label="Satu kelas" class="data-checked:bg-woka! data-checked:text-white!" />
-                    <flux:radio value="distribute" label="Bagi rata" class="data-checked:bg-woka! data-checked:text-white!" />
+                    <flux:radio value="single" :label="__('Satu kelas')" class="data-checked:bg-woka! data-checked:text-white!" />
+                    <flux:radio value="distribute" :label="__('Bagi rata')" class="data-checked:bg-woka! data-checked:text-white!" />
                 </flux:radio.group>
 
                 @if ($bulkClassMode === 'single')
-                    <flux:select wire:model="bulkClassroom" label="Kelas tujuan">
-                        <flux:select.option value="">– Pilih kelas –</flux:select.option>
+                    <flux:select wire:model="bulkClassroom" :label="__('Kelas tujuan')">
+                        <flux:select.option value="">{{ __('– Pilih kelas –') }}</flux:select.option>
                         @foreach ($classrooms as $c)
-                            <flux:select.option :value="$c->id">{{ $c->label() }} ({{ $c->participants_count }} peserta)</flux:select.option>
+                            <flux:select.option :value="$c->id">{{ __(':label (:participants_count peserta)', ['label' => $c->label(), 'participants_count' => $c->participants_count]) }}</flux:select.option>
                         @endforeach
                     </flux:select>
                     <flux:error name="classroom_id" />
                 @else
-                    <flux:checkbox.group wire:model.live="bulkClassrooms" label="Bagi ke kelas" description="Kelas dengan peserta paling sedikit diisi lebih dulu; jenis kelamin diseimbangkan.">
+                    <flux:checkbox.group wire:model.live="bulkClassrooms" :label="__('Bagi ke kelas')" :description="__('Kelas dengan peserta paling sedikit diisi lebih dulu; jenis kelamin diseimbangkan.')">
                         @foreach ($classrooms as $c)
-                            <flux:checkbox :value="$c->id" :label="$c->label().' · '.$c->participants_count.' peserta'" />
+                            <flux:checkbox :value="$c->id" :label="__(':c · :participants_count peserta', ['c' => $c->label(), 'participants_count' => $c->participants_count])" />
                         @endforeach
                     </flux:checkbox.group>
                     <flux:error name="classroom_ids" />
 
                     @if ($classSummary)
                         <div class="rounded-xl bg-santan p-3 text-sm dark:bg-hutan-800" data-test="class-preview">
-                            <p class="mb-2 font-semibold">Pratinjau</p>
+                            <p class="mb-2 font-semibold">{{ __('Pratinjau') }}</p>
                             <ul class="space-y-1">
                                 @foreach ($classrooms->whereIn('id', array_keys($classSummary)) as $c)
                                     @php($row = $classSummary[$c->id])
@@ -752,8 +752,8 @@ new #[Title('Peserta')] class extends Component {
                 @endif
 
                 <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary">Simpan</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
                 </div>
             </form>
         </flux:modal>
@@ -761,29 +761,29 @@ new #[Title('Peserta')] class extends Component {
         <flux:modal wire:model.self="showPassword" class="w-full max-w-lg">
             <form wire:submit="applyPassword" class="space-y-4" data-test="password-form">
                 <div>
-                    <flux:heading size="lg">Atur kata sandi {{ $passwordTargetName ?? count($passwordTargets).' peserta' }}</flux:heading>
-                    <flux:text class="mt-1">Sampaikan kata sandi kepada peserta secara langsung atau lewat pesan pribadi.</flux:text>
+                    <flux:heading size="lg">{{ __('Atur kata sandi :value', ['value' => $passwordTargetName ?? count($passwordTargets).' peserta']) }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Sampaikan kata sandi kepada peserta secara langsung atau lewat pesan pribadi.') }}</flux:text>
                 </div>
                 <flux:error name="selected" />
 
-                <flux:radio.group wire:model.live="passwordMode" label="Kata sandi">
-                    <flux:radio value="default" label="Kembalikan ke sandi awal" description="Sandi awal program; peserta wajib menggantinya saat login berikutnya." />
-                    <flux:radio value="custom" label="Atur kata sandi baru" description="Isi sendiri kata sandi untuk peserta." />
+                <flux:radio.group wire:model.live="passwordMode" :label="__('Kata sandi')">
+                    <flux:radio value="default" :label="__('Kembalikan ke sandi awal')" :description="__('Sandi awal program; peserta wajib menggantinya saat login berikutnya.')" />
+                    <flux:radio value="custom" :label="__('Atur kata sandi baru')" :description="__('Isi sendiri kata sandi untuk peserta.')" />
                 </flux:radio.group>
 
                 @if ($passwordMode === 'custom')
                     <div class="space-y-3 rounded-xl bg-santan p-3 dark:bg-hutan-800">
-                        <flux:input wire:model="newPassword" label="Kata sandi baru" type="password" viewable autocomplete="new-password"
-                                    description="Minimal 8 karakter, berisi huruf dan angka." data-test="new-password" />
+                        <flux:input wire:model="newPassword" :label="__('Kata sandi baru')" type="password" viewable autocomplete="new-password"
+                                    :description="__('Minimal 8 karakter, berisi huruf dan angka.')" data-test="new-password" />
                         <flux:error name="password" />
-                        <flux:checkbox wire:model="passwordMustChange" label="Wajib diganti saat login berikutnya"
-                                       description="Matikan bila peserta boleh terus memakai kata sandi ini." />
+                        <flux:checkbox wire:model="passwordMustChange" :label="__('Wajib diganti saat login berikutnya')"
+                                       :description="__('Matikan bila peserta boleh terus memakai kata sandi ini.')" />
                     </div>
                 @endif
 
                 <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary">Simpan</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
                 </div>
             </form>
         </flux:modal>
@@ -792,16 +792,16 @@ new #[Title('Peserta')] class extends Component {
     @if ($canDorm)
         <flux:modal wire:model.self="showBulkDorm" class="w-full max-w-lg">
             <form wire:submit="applyBulkDorm" class="space-y-4">
-                <flux:heading size="lg">Atur asrama {{ count($selected) }} peserta</flux:heading>
+                <flux:heading size="lg">{{ __('Atur asrama :count peserta', ['count' => count($selected)]) }}</flux:heading>
                 <flux:error name="selected" />
 
-                <flux:radio.group wire:model.live="bulkDormMode" label="Tindakan">
-                    <flux:radio value="auto" label="Isi kamar otomatis" description="Ditempatkan di kamar kosong sesuai jenis kelamin dan sisa kapasitas." />
-                    <flux:radio value="room" label="Pindahkan ke kamar tertentu" />
-                    <flux:radio value="non_resident" label="Tandai tidak tinggal di asrama" description="Dikeluarkan dari kamar; tidak ikut absen malam, izin keluar, dan keluhan asrama." />
-                    <flux:radio value="resident" label="Tandai tinggal di asrama" />
+                <flux:radio.group wire:model.live="bulkDormMode" :label="__('Tindakan')">
+                    <flux:radio value="auto" :label="__('Isi kamar otomatis')" :description="__('Ditempatkan di kamar kosong sesuai jenis kelamin dan sisa kapasitas.')" />
+                    <flux:radio value="room" :label="__('Pindahkan ke kamar tertentu')" />
+                    <flux:radio value="non_resident" :label="__('Tandai tidak tinggal di asrama')" :description="__('Dikeluarkan dari kamar; tidak ikut absen malam, izin keluar, dan keluhan asrama.')" />
+                    <flux:radio value="resident" :label="__('Tandai tinggal di asrama')" />
                     @if ($canManage)
-                        <flux:radio value="gender" label="Isi jenis kelamin" description="Wajib sebelum isi kamar otomatis (asrama putra/putri)." />
+                        <flux:radio value="gender" :label="__('Isi jenis kelamin')" :description="__('Wajib sebelum isi kamar otomatis (asrama putra/putri).')" />
                     @endif
                 </flux:radio.group>
 
@@ -815,10 +815,10 @@ new #[Title('Peserta')] class extends Component {
                 @endif
 
                 @if ($bulkDormMode === 'room')
-                    <flux:select wire:model="bulkRoom" label="Kamar tujuan">
-                        <flux:select.option value="">– Pilih kamar –</flux:select.option>
+                    <flux:select wire:model="bulkRoom" :label="__('Kamar tujuan')">
+                        <flux:select.option value="">{{ __('– Pilih kamar –') }}</flux:select.option>
                         @foreach ($dormRooms as $room)
-                            <flux:select.option :value="$room->id">{{ $room->dormitory?->name }} · Kamar {{ $room->number }} ({{ $room->active_assignments_count }}/{{ $room->capacity }})</flux:select.option>
+                            <flux:select.option :value="$room->id">{{ __(':name · Kamar :number (:active_assignments_count/:capacity)', ['name' => $room->dormitory?->name, 'number' => $room->number, 'active_assignments_count' => $room->active_assignments_count, 'capacity' => $room->capacity]) }}</flux:select.option>
                         @endforeach
                     </flux:select>
                     <flux:error name="room_id" />
@@ -826,7 +826,7 @@ new #[Title('Peserta')] class extends Component {
 
                 @if ($bulkDormMode === 'auto' && $dormPlan)
                     <div class="max-h-64 space-y-2 overflow-y-auto rounded-xl bg-santan p-3 text-sm dark:bg-hutan-800" data-test="dorm-preview">
-                        <p class="font-semibold">Pratinjau: {{ collect($dormPlan['rooms'])->sum(fn ($r) => count($r['names'])) }} ditempatkan, {{ count($dormPlan['skipped']) }} dilewati</p>
+                        <p class="font-semibold">{{ __('Pratinjau: :value ditempatkan, :count dilewati', ['value' => collect($dormPlan['rooms'])->sum(fn ($r) => count($r['names'])), 'count' => count($dormPlan['skipped'])]) }}</p>
                         @foreach ($dormPlan['rooms'] as $row)
                             <p><span class="font-semibold">{{ $row['label'] }}:</span> {{ implode(', ', $row['names']) }}</p>
                         @endforeach
@@ -837,8 +837,8 @@ new #[Title('Peserta')] class extends Component {
                 @endif
 
                 <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary">Simpan</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
                 </div>
             </form>
         </flux:modal>
@@ -848,54 +848,54 @@ new #[Title('Peserta')] class extends Component {
     {{-- Form peserta --}}
     <flux:modal wire:model.self="showForm" class="w-full max-w-2xl">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah peserta' : 'Peserta baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah peserta') : __('Peserta baru') }}</flux:heading>
             @unless ($editingId)
-                <flux:callout icon="key" color="amber" text="Akun baru memakai kata sandi awal dan wajib diganti saat login pertama." />
+                <flux:callout icon="key" color="amber" :text="__('Akun baru memakai kata sandi awal dan wajib diganti saat login pertama.')" />
             @endunless
 
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:input wire:model="form.name" label="Nama lengkap" class="sm:col-span-2" required />
-                <flux:input wire:model="form.phone" label="No. HP (untuk login)" type="tel" placeholder="08xxxxxxxxxx" />
-                <flux:input wire:model="form.username" label="NIS (opsional)" />
-                <flux:input wire:model="form.email" label="Email (opsional)" type="email" />
-                <flux:select wire:model="form.classroom_id" label="Kelas">
-                    <flux:select.option value="">– Belum ada kelas –</flux:select.option>
+                <flux:input wire:model="form.name" :label="__('Nama lengkap')" class="sm:col-span-2" required />
+                <flux:input wire:model="form.phone" :label="__('No. HP (untuk login)')" type="tel" placeholder="08xxxxxxxxxx" />
+                <flux:input wire:model="form.username" :label="__('NIS (opsional)')" />
+                <flux:input wire:model="form.email" :label="__('Email (opsional)')" type="email" />
+                <flux:select wire:model="form.classroom_id" :label="__('Kelas')">
+                    <flux:select.option value="">{{ __('– Belum ada kelas –') }}</flux:select.option>
                     @foreach ($classrooms as $c)
                         <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.school_name" label="Asal sekolah/kampus" />
-                <flux:input wire:model="form.major" label="Jurusan" />
-                <flux:select wire:model="form.gender" label="Jenis kelamin">
+                <flux:input wire:model="form.school_name" :label="__('Asal sekolah/kampus')" />
+                <flux:input wire:model="form.major" :label="__('Jurusan')" />
+                <flux:select wire:model="form.gender" :label="__('Jenis kelamin')">
                     <flux:select.option value="">–</flux:select.option>
                     @foreach ($genders as $gender)
                         <flux:select.option :value="$gender->value">{{ $gender->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.birth_date" label="Tanggal lahir" type="date" />
-                <flux:input wire:model="form.emergency_contact_name" label="Kontak darurat" />
-                <flux:input wire:model="form.emergency_contact_phone" label="HP kontak darurat" type="tel" />
-                <flux:input wire:model="form.guardian_name" label="Nama orang tua/wali" />
-                <flux:select wire:model="form.guardian_relationship" label="Hubungan dengan peserta">
+                <flux:input wire:model="form.birth_date" :label="__('Tanggal lahir')" type="date" />
+                <flux:input wire:model="form.emergency_contact_name" :label="__('Kontak darurat')" />
+                <flux:input wire:model="form.emergency_contact_phone" :label="__('HP kontak darurat')" type="tel" />
+                <flux:input wire:model="form.guardian_name" :label="__('Nama orang tua/wali')" />
+                <flux:select wire:model="form.guardian_relationship" :label="__('Hubungan dengan peserta')">
                     <flux:select.option value="">–</flux:select.option>
                     @foreach ($relationships as $relationship)
                         <flux:select.option :value="$relationship->value">{{ $relationship->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.guardian_phone" label="HP orang tua/wali" type="tel" placeholder="081234567890"
-                            description="Boleh kosong; peserta wajib mengisinya saat login." />
-                <flux:switch wire:model="form.lives_in_dorm" label="Tinggal di asrama" class="sm:col-span-2"
-                             description="Matikan untuk peserta pulang-pergi: dikeluarkan dari kamar dan konsumsinya mengikuti pengaturan tim konsumsi." />
-                <flux:input wire:model="form.target_exam" label="Target ujian" placeholder="IELTS, HSK 3, JFT" />
-                <flux:input wire:model="form.target_score" label="Target skor" />
-                <flux:textarea wire:model="form.allergies" label="Alergi / pantangan makanan" rows="2" class="sm:col-span-2" />
-                <flux:textarea wire:model="form.medical_history" label="Riwayat penyakit (rahasia)" rows="2" class="sm:col-span-2" />
+                <flux:input wire:model="form.guardian_phone" :label="__('HP orang tua/wali')" type="tel" placeholder="081234567890"
+                            :description="__('Boleh kosong; peserta wajib mengisinya saat login.')" />
+                <flux:switch wire:model="form.lives_in_dorm" :label="__('Tinggal di asrama')" class="sm:col-span-2"
+                             :description="__('Matikan untuk peserta pulang-pergi: dikeluarkan dari kamar dan konsumsinya mengikuti pengaturan tim konsumsi.')" />
+                <flux:input wire:model="form.target_exam" :label="__('Target ujian')" :placeholder="__('IELTS, HSK 3, JFT')" />
+                <flux:input wire:model="form.target_score" :label="__('Target skor')" />
+                <flux:textarea wire:model="form.allergies" :label="__('Alergi / pantangan makanan')" rows="2" class="sm:col-span-2" />
+                <flux:textarea wire:model="form.medical_history" :label="__('Riwayat penyakit (rahasia)')" rows="2" class="sm:col-span-2" />
             </div>
-            <flux:switch wire:model="form.is_active" label="Akun aktif" />
+            <flux:switch wire:model="form.is_active" :label="__('Akun aktif')" />
 
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>
@@ -903,32 +903,30 @@ new #[Title('Peserta')] class extends Component {
     {{-- Import --}}
     <flux:modal wire:model.self="showImport" class="w-full max-w-lg">
         <div class="space-y-4">
-            <flux:heading size="lg">Import peserta</flux:heading>
+            <flux:heading size="lg">{{ __('Import peserta') }}</flux:heading>
             <flux:text>
-                Unggah Excel/CSV dengan kolom minimal <strong>nama</strong> dan <strong>no_hp</strong>. Kolom lain opsional:
-                nis, email, asal_sekolah, jurusan, jenis_kelamin (L/P), tanggal_lahir, kelas, alergi, riwayat_penyakit, kontak_darurat_nama, kontak_darurat_hp.
-                Peserta yang sudah ada (No. HP/NIS/email sama) akan diperbarui.
+                {{ __('Unggah Excel/CSV dengan kolom minimal') }} <strong>nama</strong> {{ __('dan') }} <strong>no_hp</strong>{{ __('. Kolom lain opsional: nis, email, asal_sekolah, jurusan, jenis_kelamin (L/P), tanggal_lahir, kelas, alergi, riwayat_penyakit, kontak_darurat_nama, kontak_darurat_hp. Peserta yang sudah ada (No. HP/NIS/email sama) akan diperbarui.') }}
             </flux:text>
-            <flux:button size="sm" icon="arrow-down-tray" :href="route('master.participants.template')">Unduh template</flux:button>
+            <flux:button size="sm" icon="arrow-down-tray" :href="route('master.participants.template')">{{ __('Unduh template') }}</flux:button>
 
             <form wire:submit="import" class="space-y-4">
-                <flux:input type="file" wire:model="importFile" label="Berkas Excel/CSV" accept=".xlsx,.xls,.csv" />
-                <flux:select wire:model="importClassroom" label="Masukkan ke kelas (opsional)">
-                    <flux:select.option value="">– Sesuai kolom "kelas" / tanpa kelas –</flux:select.option>
+                <flux:input type="file" wire:model="importFile" :label="__('Berkas Excel/CSV')" accept=".xlsx,.xls,.csv" />
+                <flux:select wire:model="importClassroom" :label="__('Masukkan ke kelas (opsional)')">
+                    <flux:select.option value="">{{ __('– Sesuai kolom "kelas" / tanpa kelas –') }}</flux:select.option>
                     @foreach ($classrooms as $c)
                         <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
                 <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button variant="ghost">Tutup</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary" icon="arrow-up-tray">Import</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Tutup') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary" icon="arrow-up-tray">{{ __('Import') }}</flux:button>
                 </div>
             </form>
 
             @if ($importResult)
                 <flux:callout icon="check-circle" color="green" :heading="$importResult['summary']" />
                 @if ($importResult['warnings'])
-                    <flux:callout icon="exclamation-triangle" color="amber" heading="Perlu diperiksa">
+                    <flux:callout icon="exclamation-triangle" color="amber" :heading="__('Perlu diperiksa')">
                         <flux:callout.text>
                             <ul class="list-disc ps-4">
                                 @foreach ($importResult['warnings'] as $warning)
@@ -939,7 +937,7 @@ new #[Title('Peserta')] class extends Component {
                     </flux:callout>
                 @endif
                 @if ($importResult['notes'])
-                    <flux:callout icon="information-circle" heading="Catatan dari berkas">
+                    <flux:callout icon="information-circle" :heading="__('Catatan dari berkas')">
                         <flux:callout.text>
                             <ul class="list-disc ps-4">
                                 @foreach ($importResult['notes'] as $note)

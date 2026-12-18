@@ -65,20 +65,20 @@ new #[Title('Pengumuman')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Pengumuman" subtitle="Kabar dari tim kerja, pengajar, dan pengelola asrama.">
+    <x-page-header :title="__('Pengumuman')" :subtitle="__('Kabar dari tim kerja, pengajar, dan pengelola asrama.')">
         <x-slot:actions>
             @if ($unread->sum() > 0)
-                <flux:button size="sm" icon="check" wire:click="readAll">Tandai semua dibaca</flux:button>
+                <flux:button size="sm" icon="check" wire:click="readAll">{{ __('Tandai semua dibaca') }}</flux:button>
             @endif
             @if ($canManage)
-                <flux:button size="sm" variant="primary" icon="pencil-square" :href="route('manage.announcements')" wire:navigate>Kelola</flux:button>
+                <flux:button size="sm" variant="primary" icon="pencil-square" :href="route('manage.announcements')" wire:navigate>{{ __('Kelola') }}</flux:button>
             @endif
         </x-slot:actions>
     </x-page-header>
 
     {{-- Filter per sumber dengan jumlah belum dibaca --}}
     <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist">
-        @foreach (array_merge([['all', 'Semua', 'inbox', null]], array_map(fn ($s) => [$s->value, $s->label(), $s->icon(), $s], $sources)) as [$key, $label, $icon, $src])
+        @foreach (array_merge([['all', __('Semua'), 'inbox', null]], array_map(fn ($s) => [$s->value, $s->label(), $s->icon(), $s], $sources)) as [$key, $label, $icon, $src])
             @php($count = $key === 'all' ? $unread->sum() : ($unread[$key] ?? 0))
             <button type="button" wire:click="$set('source', '{{ $key }}')" role="tab" aria-selected="{{ $source === $key ? 'true' : 'false' }}" wire:key="f-{{ $key }}"
                     @class(['flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition',
@@ -107,16 +107,16 @@ new #[Title('Pengumuman')] class extends Component {
                         <span class="flex flex-wrap items-center gap-1">
                             <flux:badge size="sm" :color="$item->source->color()">{{ $item->source->label() }}</flux:badge>
                             @if ($item->is_pinned)
-                                <flux:badge size="sm" color="red" icon="bookmark">Penting</flux:badge>
+                                <flux:badge size="sm" color="red" icon="bookmark">{{ __('Penting') }}</flux:badge>
                             @endif
-                            <span class="text-xs text-hutan/60 dark:text-santan/60">untuk {{ $item->audienceLabel() }}</span>
+                            <span class="text-xs text-hutan/60 dark:text-santan/60">{{ __('untuk :audience_label', ['audience_label' => $item->audienceLabel()]) }}</span>
                         </span>
                         <span @class(['mt-1 block leading-snug', 'font-bold' => ! $isRead, 'font-semibold' => $isRead])>{{ $item->title }}</span>
                         <span class="mt-0.5 block text-xs text-hutan/60 dark:text-santan/60">{{ $item->creator?->name }} · {{ tanggal_jam($item->published_at) }}</span>
                         <span x-show="!open" class="mt-1 line-clamp-2 text-sm text-hutan/70 dark:text-santan/70">{{ $item->body }}</span>
                     </span>
                     @unless ($isRead)
-                        <span class="mt-1 size-2.5 shrink-0 rounded-full bg-rica" aria-label="Belum dibaca"></span>
+                        <span class="mt-1 size-2.5 shrink-0 rounded-full bg-rica" aria-label="{{ __('Belum dibaca') }}"></span>
                     @endunless
                 </button>
                 <div x-show="open" x-collapse class="px-4 pb-4 ps-[4.25rem]">
@@ -124,7 +124,7 @@ new #[Title('Pengumuman')] class extends Component {
                 </div>
             </article>
         @empty
-            <x-empty-state icon="megaphone" title="Belum ada pengumuman" description="Pengumuman dari tim kerja, pengajar, dan asrama akan tampil di sini." />
+            <x-empty-state icon="megaphone" :title="__('Belum ada pengumuman')" :description="__('Pengumuman dari tim kerja, pengajar, dan asrama akan tampil di sini.')" />
         @endforelse
     </div>
 

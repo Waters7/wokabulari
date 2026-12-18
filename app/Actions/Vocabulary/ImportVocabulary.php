@@ -47,7 +47,7 @@ class ImportVocabulary
                 }
 
                 if ($line - 1 > self::MAX_ROWS) {
-                    $errors[] = 'Baris setelah '.self::MAX_ROWS.' dilewati; bagi berkas menjadi beberapa bagian.';
+                    $errors[] = __('Baris setelah :value dilewati; bagi berkas menjadi beberapa bagian.', ['value' => self::MAX_ROWS]);
                     break;
                 }
 

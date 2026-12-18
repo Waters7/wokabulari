@@ -29,8 +29,8 @@ class SessionDocumentationRule
     {
         if ($this->missing($session, $phase)) {
             throw new InvalidArgumentException($phase === SessionPhase::Start
-                ? 'Ambil foto kelas atau unggah file dokumentasi dulu sebelum memulai sesi.'
-                : 'Ambil foto kelas atau unggah file dokumentasi akhir sesi dulu sebelum menyelesaikan sesi.');
+                ? __('Ambil foto kelas atau unggah file dokumentasi dulu sebelum memulai sesi.')
+                : __('Ambil foto kelas atau unggah file dokumentasi akhir sesi dulu sebelum menyelesaikan sesi.'));
         }
     }
 }

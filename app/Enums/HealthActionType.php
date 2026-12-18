@@ -17,11 +17,11 @@ enum HealthActionType: string
     public function label(): string
     {
         return match ($this) {
-            self::Examination => 'Pemeriksaan',
-            self::Medication => 'Pemberian obat',
-            self::Rest => 'Istirahat',
-            self::Referral => 'Rujukan',
-            self::Monitoring => 'Pemantauan',
+            self::Examination => __('Pemeriksaan'),
+            self::Medication => __('Pemberian obat'),
+            self::Rest => __('Istirahat'),
+            self::Referral => __('Rujukan'),
+            self::Monitoring => __('Pemantauan'),
             self::Resolved => 'Selesai/pulih',
         };
     }

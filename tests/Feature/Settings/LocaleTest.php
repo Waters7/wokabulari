@@ -53,6 +53,16 @@ test('tamu bisa mengganti bahasa di halaman masuk', function () {
     $this->get(route('login'))->assertOk()->assertSee('lang="en"', false);
 });
 
+test('bahasa pilihan tamu ikut tersimpan ke akun saat login', function () {
+    $user = participant();
+
+    $this->from(route('login'))->post(route('locale.update'), ['locale' => 'en']);
+    $this->post(route('login.store'), ['login' => $user->username, 'password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->locale)->toBe('en');
+});
+
 test('ganti bahasa lewat rute juga tersimpan di akun', function () {
     $user = teacher();
 
@@ -80,4 +90,41 @@ test('dokumen resmi tetap berbahasa Indonesia', function () {
 
     expect($inside)->toBe(['id', 'Oktober'])
         ->and(App::getLocale())->toBe('en');
+});
+
+test('teks berbilang memakai bentuk tunggal/jamak sesuai bahasa', function () {
+    App::setLocale('en');
+    expect(jumlah('(:day_count hari)', 1, ['day_count' => 1]))->toBe('(1 day)')
+        ->and(jumlah('(:day_count hari)', 3, ['day_count' => 3]))->toBe('(3 days)')
+        ->and(jumlah(':count poin', 2.5, ['count' => '2,5']))->toBe('2,5 points');
+
+    App::setLocale('id');
+    expect(jumlah('(:day_count hari)', 1, ['day_count' => 1]))->toBe('(1 hari)')
+        ->and(__('Simpan'))->toBe('Simpan');
+
+    App::setLocale('en');
+    expect(__('Simpan'))->toBe('Save');
+});
+
+test('kunci terjemahan Inggris memakai placeholder yang sama', function () {
+    $en = json_decode(file_get_contents(lang_path('en.json')), true);
+    $placeholders = function (string $text): array {
+        preg_match_all('/:[a-z][a-z0-9_]*/i', $text, $m);
+        $found = array_values(array_unique($m[0]));
+        sort($found);
+
+        return $found;
+    };
+
+    foreach ($en as $key => $value) {
+        expect($placeholders($value))->toBe($placeholders($key), "Placeholder berbeda untuk: {$key}");
+    }
+});
+
+test('format angka dan durasi mengikuti bahasa', function () {
+    App::setLocale('id');
+    expect(angka(1234.5, 1))->toBe('1.234,5')->and(poin(7.5))->toBe('7,5')->and(durasi(212))->toBe('3 j 32 mnt');
+
+    App::setLocale('en');
+    expect(angka(1234.5, 1))->toBe('1,234.5')->and(poin(7.5))->toBe('7.5')->and(poin(10))->toBe('10')->and(durasi(45))->toBe('45 min');
 });

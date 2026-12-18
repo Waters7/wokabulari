@@ -79,9 +79,9 @@ class User extends Authenticatable implements HasLocalePreference
 
             foreach ($identity as $field => $value) {
                 if (static::query()->where($field, $value)->whereKeyNot($user->id)->exists()) {
-                    $label = ['username' => 'NIS/NIP', 'email' => 'Email', 'phone' => 'No. HP'][$field] ?? $field;
+                    $label = ['username' => 'NIS/NIP', 'email' => __('Email'), 'phone' => 'No. HP'][$field] ?? $field;
 
-                    throw new InvalidArgumentException("{$user->name} tidak bisa dipulihkan: {$label} {$value} sudah dipakai akun lain.");
+                    throw new InvalidArgumentException(__(':user tidak bisa dipulihkan: :label :value sudah dipakai akun lain.', ['user' => $user->name, 'label' => $label, 'value' => $value]));
                 }
             }
 
@@ -385,7 +385,7 @@ class User extends Authenticatable implements HasLocalePreference
             $names = $this->getRoleNames();
             $labels = collect(self::ROLE_PRIORITY)->filter(fn (Role $role) => $names->contains($role->value))->map->label();
 
-            return $labels->isEmpty() ? 'Pengguna' : $labels->join(' · ');
+            return $labels->isEmpty() ? __('Pengguna') : $labels->join(' · ');
         });
     }
 

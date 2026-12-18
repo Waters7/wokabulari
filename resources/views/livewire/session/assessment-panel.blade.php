@@ -85,7 +85,7 @@ new class extends Component {
         $this->authorize('assess', $this->session);
         $this->resetErrorBag();
 
-        $validator = Validator::make($this->component, AssessmentComponentRequest::rulesFor(), [], ['name' => 'nama komponen', 'aspect' => 'aspek', 'weight' => 'bobot', 'max_score' => 'skor maksimal']);
+        $validator = Validator::make($this->component, AssessmentComponentRequest::rulesFor(), [], ['name' => __('nama komponen'), 'aspect' => __('aspek'), 'weight' => __('bobot'), 'max_score' => __('skor maksimal')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['component.'.$k => $m])->all());
         }
@@ -105,14 +105,14 @@ new class extends Component {
         }
 
         if ($this->editingComponentId && filled($this->moveTo)) {
-            $move = Validator::make(['learning_session_id' => $this->moveTo], AssessmentComponentRequest::moveRules(), [], ['learning_session_id' => 'sesi tujuan']);
+            $move = Validator::make(['learning_session_id' => $this->moveTo], AssessmentComponentRequest::moveRules(), [], ['learning_session_id' => __('sesi tujuan')]);
             if ($move->fails()) {
                 throw ValidationException::withMessages(['moveTo' => $move->errors()->first('learning_session_id')]);
             }
 
             $target = $this->moveTargets()->firstWhere('id', (int) $this->moveTo);
             if (! $target) {
-                $this->addError('moveTo', 'Sesi tujuan harus di kelas yang sama dan Anda nilai.');
+                $this->addError('moveTo', __('Sesi tujuan harus di kelas yang sama dan Anda nilai.'));
 
                 return;
             }
@@ -126,13 +126,13 @@ new class extends Component {
             }
 
             $this->showComponent = false;
-            Flux::toast(variant: 'success', text: 'Komponen "'.$saved->name.'" dan '.$saved->scores()->count().' nilainya dipindah ke sesi '.tanggal($target->date, 'j M').' · '.$target->topic.'.');
+            Flux::toast(variant: 'success', text: __('Komponen ":saved" dan :count nilainya dipindah ke sesi :date · :topic.', ['saved' => $saved->name, 'count' => $saved->scores()->count(), 'date' => tanggal($target->date, 'j M'), 'topic' => $target->topic]));
 
             return;
         }
 
         $this->showComponent = false;
-        Flux::toast(variant: 'success', text: 'Komponen tersimpan.');
+        Flux::toast(variant: 'success', text: __('Komponen tersimpan.'));
     }
 
     public function deleteComponent(int $id, ManageComponents $components): void
@@ -141,7 +141,7 @@ new class extends Component {
 
         try {
             $components->delete($this->session->components()->findOrFail($id));
-            Flux::toast(text: 'Komponen dihapus.');
+            Flux::toast(text: __('Komponen dihapus.'));
         } catch (\InvalidArgumentException $e) {
             Flux::toast(variant: 'danger', text: $e->getMessage());
         }
@@ -153,7 +153,7 @@ new class extends Component {
         $count = $components->applyTemplates($this->session, auth()->user(), $this->selectedTemplates);
         $this->showTemplates = false;
         $this->selectedTemplates = [];
-        Flux::toast(variant: 'success', text: "{$count} komponen ditambahkan dari template.");
+        Flux::toast(variant: 'success', text: __(':count komponen ditambahkan dari template.', ['count' => $count]));
     }
 
     public function deleteTemplate(int $id): void
@@ -171,7 +171,7 @@ new class extends Component {
         $this->skipRender();
 
         if (! $this->canAssess()) {
-            return ['ok' => false, 'message' => 'Tidak berwenang.'];
+            return ['ok' => false, 'message' => __('Tidak berwenang.')];
         }
 
         $component = $this->session->components()->findOrFail($componentId);
@@ -210,19 +210,19 @@ new class extends Component {
 <div>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm text-hutan/70 dark:text-santan/70">
-            Nilai akhir = rata-rata tertimbang (0–100). Total bobot: <span class="font-semibold">{{ angka($totalWeight) }}</span>
+            {{ __('Nilai akhir = rata-rata tertimbang (0–100). Total bobot:') }} <span class="font-semibold">{{ angka($totalWeight) }}</span>
         </p>
         @if ($canAssess)
             <div class="flex flex-wrap gap-2">
-                <flux:button size="sm" icon="rectangle-stack" wire:click="$set('showTemplates', true)">Pakai template</flux:button>
-                <flux:button size="sm" variant="primary" icon="plus" wire:click="createComponent">Komponen</flux:button>
+                <flux:button size="sm" icon="rectangle-stack" wire:click="$set('showTemplates', true)">{{ __('Pakai template') }}</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus" wire:click="createComponent">{{ __('Komponen') }}</flux:button>
             </div>
         @endif
     </div>
 
     @if ($components->isEmpty())
-        <x-empty-state icon="adjustments-horizontal" title="Belum ada komponen penilaian"
-                       description="Contoh: Speaking Practice (40%), Role Play (30%), Partisipasi (30%). Skor quiz & tugas yang ditautkan ke sesi masuk otomatis." />
+        <x-empty-state icon="adjustments-horizontal" :title="__('Belum ada komponen penilaian')"
+                       :description="__('Contoh: Speaking Practice (40%), Role Play (30%), Partisipasi (30%). Skor quiz & tugas yang ditautkan ke sesi masuk otomatis.')" />
     @else
         <div class="mb-4 flex gap-2 overflow-x-auto pb-1">
             @foreach ($components as $c)
@@ -231,12 +231,12 @@ new class extends Component {
                         <p class="text-sm font-semibold leading-tight">{{ $c->name }}</p>
                         @if ($canAssess && $c->isEditable())
                             <div class="-me-2 -mt-1 flex">
-                                <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="editComponent({{ $c->id }})" aria-label="Ubah" />
-                                <x-confirm-button action="deleteComponent({{ $c->id }})" size="xs" title="Hapus komponen {{ $c->name }}?" message="Semua skor komponen ini ikut terhapus." />
+                                <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="editComponent({{ $c->id }})" :aria-label="__('Ubah')" />
+                                <x-confirm-button action="deleteComponent({{ $c->id }})" size="xs" :title="__('Hapus komponen :name?', ['name' => $c->name])" :message="__('Semua skor komponen ini ikut terhapus.')" />
                             </div>
                         @elseif ($canAssess && $c->source === \App\Enums\ComponentSource::Quiz && $c->source_id)
                             {{-- Nilai quiz dipindah/diubah jenisnya dari halaman quiz. --}}
-                            <flux:button size="xs" variant="ghost" icon="arrow-top-right-on-square" class="-me-2 -mt-1" :href="route('teach.quizzes.show', $c->source_id)" wire:navigate aria-label="Buka quiz" />
+                            <flux:button size="xs" variant="ghost" icon="arrow-top-right-on-square" class="-me-2 -mt-1" :href="route('teach.quizzes.show', $c->source_id)" wire:navigate :aria-label="__('Buka quiz')" />
                         @endif
                     </div>
                     <div class="mt-1 flex flex-wrap gap-1">
@@ -245,7 +245,7 @@ new class extends Component {
                             <x-status-badge :status="$c->source" />
                         @endunless
                     </div>
-                    <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">Bobot {{ angka($c->weight) }} · maks {{ angka($c->max_score) }}</p>
+                    <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ __('Bobot :count · maks :count_b', ['count' => angka($c->weight), 'count_b' => angka($c->max_score)]) }}</p>
                 </div>
             @endforeach
         </div>
@@ -277,11 +277,11 @@ new class extends Component {
             <table>
                 <thead>
                     <tr>
-                        <th class="sticky start-0 z-10 bg-santan dark:bg-hutan-800">Peserta</th>
+                        <th class="sticky start-0 z-10 bg-santan dark:bg-hutan-800">{{ __('Peserta') }}</th>
                         @foreach ($components as $c)
                             <th class="text-center">{{ \Illuminate\Support\Str::limit($c->name, 18) }}<span class="block font-normal normal-case">/{{ angka($c->max_score) }}</span></th>
                         @endforeach
-                        <th class="text-center">Akhir</th>
+                        <th class="text-center">{{ __('Akhir') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -296,7 +296,7 @@ new class extends Component {
                                            data-saved="{{ $formatted }}" data-c="{{ $c->id }}" data-u="{{ $participant->id }}"
                                            data-row="{{ $rowIndex }}" data-col="{{ $colIndex }}"
                                            @disabled(! $canAssess || ! $c->isEditable())
-                                           aria-label="Skor {{ $c->name }} untuk {{ $participant->name }}"
+                                           aria-label="{{ __('Skor :name untuk :name_b', ['name' => $c->name, 'name_b' => $participant->name]) }}"
                                            x-on:change.debounce.400ms="save($el)"
                                            x-on:keydown.enter.prevent="save($el); move($el, 1)"
                                            x-on:keydown.arrow-down.prevent="move($el, 1)"
@@ -314,56 +314,56 @@ new class extends Component {
                 </tbody>
             </table>
         </div>
-        <p class="mt-2 text-xs text-hutan/60 dark:text-santan/60">Tersimpan otomatis per sel. Enter/↓ pindah ke peserta berikutnya, ↑ ke sebelumnya, Tab ke komponen berikutnya.</p>
+        <p class="mt-2 text-xs text-hutan/60 dark:text-santan/60">{{ __('Tersimpan otomatis per sel. Enter/↓ pindah ke peserta berikutnya, ↑ ke sebelumnya, Tab ke komponen berikutnya.') }}</p>
     @endif
 
     <flux:modal wire:model.self="showComponent" class="w-full max-w-md">
         <form wire:submit="saveComponent" class="space-y-4">
-            <flux:heading size="lg">{{ $editingComponentId ? 'Ubah komponen' : 'Komponen baru' }}</flux:heading>
-            <flux:input wire:model="component.name" label="Nama" placeholder="Speaking Practice" />
-            <flux:select wire:model="component.aspect" label="Aspek">
+            <flux:heading size="lg">{{ $editingComponentId ? __('Ubah komponen') : __('Komponen baru') }}</flux:heading>
+            <flux:input wire:model="component.name" :label="__('Nama')" :placeholder="__('Speaking Practice')" />
+            <flux:select wire:model="component.aspect" :label="__('Aspek')">
                 @foreach ($aspects as $aspect)
                     <flux:select.option :value="$aspect->value">{{ $aspect->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="component.weight" type="number" step="0.5" min="1" max="100" label="Bobot (%)" />
-                <flux:input wire:model="component.max_score" type="number" step="0.5" min="1" label="Skor maksimal" />
+                <flux:input wire:model="component.weight" type="number" step="0.5" min="1" max="100" :label="__('Bobot (%)')" />
+                <flux:input wire:model="component.max_score" type="number" step="0.5" min="1" :label="__('Skor maksimal')" />
             </div>
             @unless ($editingComponentId)
-                <flux:checkbox wire:model="saveAsTemplate" label="Simpan juga sebagai template saya" />
+                <flux:checkbox wire:model="saveAsTemplate" :label="__('Simpan juga sebagai template saya')" />
             @endunless
             @if ($editingComponentId && $moveTargets->isNotEmpty())
-                <flux:select wire:model="moveTo" label="Pindahkan ke sesi lain" description="Komponen beserta semua nilainya pindah ke sesi tujuan." data-test="component-move">
-                    <flux:select.option value="">– Tetap di sesi ini –</flux:select.option>
+                <flux:select wire:model="moveTo" :label="__('Pindahkan ke sesi lain')" :description="__('Komponen beserta semua nilainya pindah ke sesi tujuan.')" data-test="component-move">
+                    <flux:select.option value="">{{ __('– Tetap di sesi ini –') }}</flux:select.option>
                     @foreach ($moveTargets as $s)
                         <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} {{ substr((string) $s->start_time, 0, 5) }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
                     @endforeach
                 </flux:select>
             @endif
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>
 
     <flux:modal wire:model.self="showTemplates" class="w-full max-w-md">
         <form wire:submit="applyTemplates" class="space-y-4">
-            <flux:heading size="lg">Template komponen saya</flux:heading>
+            <flux:heading size="lg">{{ __('Template komponen saya') }}</flux:heading>
             @forelse ($templates as $template)
                 <div class="flex items-center justify-between gap-2" wire:key="tpl-{{ $template->id }}">
                     <flux:checkbox wire:model="selectedTemplates" :value="$template->id"
-                                   :label="$template->name.' · '.$template->aspect->label().' · bobot '.angka($template->weight).' · maks '.angka($template->max_score)" />
-                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="deleteTemplate({{ $template->id }})" aria-label="Hapus template" />
+                                   :label="__(':template · :template_2 · bobot :weight · maks :max_score', ['template' => $template->name, 'template_2' => $template->aspect->label(), 'weight' => angka($template->weight), 'max_score' => angka($template->max_score)])" />
+                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="deleteTemplate({{ $template->id }})" :aria-label="__('Hapus template')" />
                 </div>
             @empty
-                <flux:text>Belum ada template. Centang "Simpan juga sebagai template" saat membuat komponen.</flux:text>
+                <flux:text>{{ __('Belum ada template. Centang "Simpan juga sebagai template" saat membuat komponen.') }}</flux:text>
             @endforelse
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Tutup</flux:button></flux:modal.close>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Tutup') }}</flux:button></flux:modal.close>
                 @if ($templates->isNotEmpty())
-                    <flux:button type="submit" variant="primary">Tambahkan</flux:button>
+                    <flux:button type="submit" variant="primary">{{ __('Tambahkan') }}</flux:button>
                 @endif
             </div>
         </form>

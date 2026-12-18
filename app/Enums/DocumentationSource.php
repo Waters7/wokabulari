@@ -10,8 +10,8 @@ enum DocumentationSource: string
     public function label(): string
     {
         return match ($this) {
-            self::Camera => 'Foto kamera',
-            self::Upload => 'File unggahan',
+            self::Camera => __('Foto kamera'),
+            self::Upload => __('File unggahan'),
         };
     }
 

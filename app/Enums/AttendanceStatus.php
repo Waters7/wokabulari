@@ -17,12 +17,12 @@ enum AttendanceStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Present => 'Hadir',
-            self::Late => 'Terlambat',
-            self::Excused => 'Izin',
-            self::Sick => 'Sakit',
-            self::Absent => 'Alpa',
-            self::Rejected => 'Ditolak',
+            self::Present => __('Hadir'),
+            self::Late => __('Terlambat'),
+            self::Excused => __('Izin'),
+            self::Sick => __('Sakit'),
+            self::Absent => __('Alpa'),
+            self::Rejected => __('Ditolak'),
         };
     }
 

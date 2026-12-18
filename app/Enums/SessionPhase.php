@@ -11,8 +11,8 @@ enum SessionPhase: string
     public function label(): string
     {
         return match ($this) {
-            self::Start => 'Mulai sesi',
-            self::End => 'Akhir sesi',
+            self::Start => __('Mulai sesi'),
+            self::End => __('Akhir sesi'),
         };
     }
 

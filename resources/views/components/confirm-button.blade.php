@@ -29,7 +29,7 @@
                 <p class="font-display text-lg font-bold text-hutan dark:text-santan">{{ $title }}</p>
                 <p class="mt-1 text-sm text-hutan/70 dark:text-santan/70">{{ $message }}</p>
                 <div class="mt-5 flex justify-end gap-2">
-                    <flux:button variant="ghost" x-on:click="open = false">Batal</flux:button>
+                    <flux:button variant="ghost" x-on:click="open = false">{{ __('Batal') }}</flux:button>
                     <flux:button :variant="$variant" x-on:click="open = false; $wire.{{ $call }}">{{ $confirmLabel }}</flux:button>
                 </div>
             </div>

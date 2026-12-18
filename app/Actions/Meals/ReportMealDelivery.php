@@ -33,28 +33,28 @@ class ReportMealDelivery
     public function handle(User $reporter, array $data, ?UploadedFile $menuPhoto = null, ?UploadedFile $totalPhoto = null): MealDelivery
     {
         if (! $reporter->can('meal.manage')) {
-            throw new InvalidArgumentException('Hanya tim konsumsi yang dapat menginput konsumsi.');
+            throw new InvalidArgumentException(__('Hanya tim konsumsi yang dapat menginput konsumsi.'));
         }
 
         $vendor = Vendor::query()->active()->find($data['vendor_id'] ?? null);
         if (! $vendor) {
-            throw new InvalidArgumentException('Pilih vendor yang masih aktif.');
+            throw new InvalidArgumentException(__('Pilih vendor yang masih aktif.'));
         }
 
         $schedule = $this->findSchedule($vendor->id, $data);
         $delivery = $schedule?->delivery;
 
         if ($schedule && $schedule->date->lt(today()->subDays(self::BACKDATE_DAYS))) {
-            throw new InvalidArgumentException('Konsumsi lebih dari '.self::BACKDATE_DAYS.' hari lalu tidak bisa diubah.');
+            throw new InvalidArgumentException(__('Konsumsi lebih dari :value hari lalu tidak bisa diubah.', ['value' => self::BACKDATE_DAYS]));
         }
 
         if ($schedule && $schedule->vendor_id !== $vendor->id && MealSchedule::query()->whereDate('date', $schedule->date)
             ->where('meal_type', $schedule->meal_type)->where('vendor_id', $vendor->id)->exists()) {
-            throw new InvalidArgumentException('Sudah ada '.$schedule->meal_type->label().' dari '.$vendor->name.' pada tanggal ini.');
+            throw new InvalidArgumentException(__('Sudah ada :schedule dari :vendor pada tanggal ini.', ['schedule' => $schedule->meal_type->label(), 'vendor' => $vendor->name]));
         }
 
         if (! $delivery && (! $menuPhoto || ! $totalPhoto)) {
-            throw new InvalidArgumentException('Foto menu dan foto total makanan wajib dilampirkan.');
+            throw new InvalidArgumentException(__('Foto menu dan foto total makanan wajib dilampirkan.'));
         }
 
         $type = $schedule?->meal_type ?? MealType::from($data['meal_type']);

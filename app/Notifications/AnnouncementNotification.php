@@ -19,7 +19,7 @@ class AnnouncementNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Pengumuman '.$this->announcement->source->label().': '.$this->announcement->title;
+        return __('Pengumuman :this: :this_2', ['this' => $this->announcement->source->label(), 'this_2' => $this->announcement->title]);
     }
 
     public function body(): string

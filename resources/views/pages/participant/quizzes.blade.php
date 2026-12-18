@@ -53,8 +53,8 @@ new #[Title('Quiz & ujian')] class extends Component {
                 ->values();
         } else {
             $sections = collect([
-                ['key' => 'active', 'label' => 'Bisa dikerjakan', 'items' => $groups['active']],
-                ['key' => 'upcoming', 'label' => 'Akan datang', 'items' => $groups['upcoming']],
+                ['key' => 'active', 'label' => __('Bisa dikerjakan'), 'items' => $groups['active']],
+                ['key' => 'upcoming', 'label' => __('Akan datang'), 'items' => $groups['upcoming']],
             ])->filter(fn (array $section) => $section['items']->isNotEmpty())->values();
         }
 
@@ -66,11 +66,11 @@ new #[Title('Quiz & ujian')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Quiz & ujian" subtitle="Quiz, pretest, posttest, dan tryout kelasmu." />
+    <x-page-header :title="__('Quiz & ujian')" :subtitle="__('Quiz, pretest, posttest, dan tryout kelasmu.')" />
 
-    <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-4" aria-label="Tampilkan quiz" data-test="quiz-tabs">
-        <flux:radio value="current" :label="'Berjalan ('.$counts['current'].')'" />
-        <flux:radio value="done" :label="'Selesai ('.$counts['done'].')'" />
+    <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-4" :aria-label="__('Tampilkan quiz')" data-test="quiz-tabs">
+        <flux:radio value="current" :label="__('Berjalan (:current)', ['current' => $counts['current']])" />
+        <flux:radio value="done" :label="__('Selesai (:done)', ['done' => $counts['done']])" />
     </flux:radio.group>
 
     @foreach ($sections as $section)
@@ -85,18 +85,18 @@ new #[Title('Quiz & ujian')] class extends Component {
                             <div class="flex flex-wrap gap-1"><x-status-badge :status="$quiz->type" /></div>
                             <p class="mt-1 font-semibold">{{ $quiz->title }}</p>
                             <p class="text-xs text-hutan/60 dark:text-santan/60">
-                                {{ $quiz->questions_count }} soal · {{ $quiz->duration_minutes }} menit
-                                @if ($quiz->closes_at) · tutup {{ tanggal_jam($quiz->closes_at) }} @endif
-                                @if ($key === 'upcoming') · dibuka {{ tanggal_jam($quiz->opens_at) }} @endif
+                                {{ __(':questions_count soal · :duration_minutes menit', ['questions_count' => $quiz->questions_count, 'duration_minutes' => $quiz->duration_minutes]) }}
+                                @if ($quiz->closes_at) {{ __('· tutup :date', ['date' => tanggal_jam($quiz->closes_at)]) }} @endif
+                                @if ($key === 'upcoming') {{ __('· dibuka :date', ['date' => tanggal_jam($quiz->opens_at)]) }} @endif
                             </p>
                         </div>
                         <div class="shrink-0 text-end">
                             @if ($key === 'active')
                                 <flux:button size="sm" variant="primary" icon="play" :href="route('quizzes.take', $quiz)" wire:navigate>
-                                    {{ $last?->status === AttemptStatus::InProgress ? 'Lanjutkan' : 'Mulai' }}
+                                    {{ $last?->status === AttemptStatus::InProgress ? __('Lanjutkan') : __('Mulai') }}
                                 </flux:button>
                             @elseif ($key === 'upcoming')
-                                <flux:badge size="sm" color="sky" icon="clock">Segera</flux:badge>
+                                <flux:badge size="sm" color="sky" icon="clock">{{ __('Segera') }}</flux:badge>
                             @elseif ($last)
                                 @if ($quiz->resultsVisible() && $last->percentage !== null)
                                     <a href="{{ route('quizzes.result', $last) }}" wire:navigate class="font-display text-2xl font-bold text-woka">{{ angka($last->percentage, 0) }}</a>
@@ -104,7 +104,7 @@ new #[Title('Quiz & ujian')] class extends Component {
                                     <a href="{{ route('quizzes.result', $last) }}" wire:navigate><x-status-badge :status="$last->status" /></a>
                                 @endif
                             @else
-                                <flux:badge size="sm" color="zinc">Tidak dikerjakan</flux:badge>
+                                <flux:badge size="sm" color="zinc">{{ __('Tidak dikerjakan') }}</flux:badge>
                             @endif
                         </div>
                     </div>
@@ -115,11 +115,11 @@ new #[Title('Quiz & ujian')] class extends Component {
 
     @if ($sections->isEmpty())
         @if ($tab === 'done')
-            <x-empty-state icon="pencil-square" title="Belum ada quiz yang selesai" description="Quiz yang sudah kamu kerjakan atau sudah ditutup akan pindah ke sini." />
+            <x-empty-state icon="pencil-square" :title="__('Belum ada quiz yang selesai')" :description="__('Quiz yang sudah kamu kerjakan atau sudah ditutup akan pindah ke sini.')" />
         @elseif ($counts['done'] > 0)
-            <x-empty-state icon="pencil-square" title="Tidak ada quiz yang bisa dikerjakan" description="Nilai quiz sebelumnya ada di tombol Selesai." />
+            <x-empty-state icon="pencil-square" :title="__('Tidak ada quiz yang bisa dikerjakan')" :description="__('Nilai quiz sebelumnya ada di tombol Selesai.')" />
         @else
-            <x-empty-state icon="pencil-square" title="Belum ada quiz" />
+            <x-empty-state icon="pencil-square" :title="__('Belum ada quiz')" />
         @endif
     @endif
 </div>

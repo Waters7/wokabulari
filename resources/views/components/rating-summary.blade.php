@@ -6,9 +6,9 @@
         <div class="min-w-0">
             <p class="font-display text-lg font-bold leading-tight">{{ $title }}</p>
             <p class="text-sm text-hutan/60 dark:text-santan/60">
-                {{ $summary['count'] }} rating
+                {{ __(':value rating', ['value' => $summary['count']]) }}
                 @if ($participants)
-                    · {{ round($summary['count'] / max($participants, 1) * 100) }}% partisipasi
+                    {{ __('· :value% partisipasi', ['value' => round($summary['count'] / max($participants, 1) * 100)]) }}
                 @endif
                 @if ($subtitle) · {{ $subtitle }} @endif
             </p>
@@ -39,7 +39,7 @@
     @php($comments = $summary['ratings']->filter(fn ($r) => filled($r->comment) || filled($r->suggestion)))
     @if ($comments->isNotEmpty())
         <details class="mt-4 rounded-xl bg-santan p-3 dark:bg-hutan-800" @if ($comments->count() <= 3) open @endif>
-            <summary class="cursor-pointer text-sm font-semibold">Komentar & saran ({{ $comments->count() }})</summary>
+            <summary class="cursor-pointer text-sm font-semibold">{{ __('Komentar & saran (:count)', ['count' => $comments->count()]) }}</summary>
             <ul class="mt-2 space-y-3">
                 @foreach ($comments as $rating)
                     <li class="text-sm" wire:key="c-{{ $rating->getTable() }}-{{ $rating->id }}">
@@ -49,12 +49,12 @@
                             @elseif ($showNames)
                                 {{ $rating->user?->name }}
                             @else
-                                Peserta
+                                {{ __('Peserta') }}
                             @endif
                             · {{ $rating->rating }}/5 · {{ tanggal($rating->created_at, 'j M') }}
                         </p>
                         @if ($rating->comment)<p>{{ $rating->comment }}</p>@endif
-                        @if ($rating->suggestion)<p class="text-hutan/70 dark:text-santan/70"><span class="font-semibold">Saran:</span> {{ $rating->suggestion }}</p>@endif
+                        @if ($rating->suggestion)<p class="text-hutan/70 dark:text-santan/70"><span class="font-semibold">{{ __('Saran:') }}</span> {{ $rating->suggestion }}</p>@endif
                     </li>
                 @endforeach
             </ul>

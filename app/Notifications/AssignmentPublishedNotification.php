@@ -12,12 +12,12 @@ class AssignmentPublishedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Tugas baru: '.$this->assignment->title;
+        return __('Tugas baru: :this', ['this' => $this->assignment->title]);
     }
 
     public function body(): string
     {
-        return 'Tenggat '.tanggal_jam($this->assignment->due_at).' WITA. Ayo kumpulkan sebelum tenggat!';
+        return __('Tenggat :due_at WITA. Ayo kumpulkan sebelum tenggat!', ['due_at' => tanggal_jam($this->assignment->due_at)]);
     }
 
     public function url(): ?string

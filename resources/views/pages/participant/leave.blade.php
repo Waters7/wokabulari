@@ -40,7 +40,7 @@ new #[Title('Izin / sakit')] class extends Component {
         $this->authorize('create', LeaveRequest::class);
         $this->resetErrorBag();
 
-        $validator = Validator::make(array_merge($this->form, ['attachment' => $this->attachment]), LeaveRequestRequest::rulesFor(), [], ['type' => 'jenis', 'date_from' => 'tanggal mulai', 'date_to' => 'tanggal selesai', 'reason' => 'alasan', 'attachment' => 'lampiran']);
+        $validator = Validator::make(array_merge($this->form, ['attachment' => $this->attachment]), LeaveRequestRequest::rulesFor(), [], ['type' => __('jenis'), 'date_from' => __('tanggal mulai'), 'date_to' => __('tanggal selesai'), 'reason' => __('alasan'), 'attachment' => __('lampiran')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => [$k === 'attachment' ? 'attachment' : 'form.'.$k => $m])->all());
         }
@@ -67,7 +67,7 @@ new #[Title('Izin / sakit')] class extends Component {
         Notification::send(User::query()->whereHas('teachingClassrooms', fn ($c) => $c->whereIn('classrooms.id', $classroomIds))->get(), new LeaveRequestSubmitted($leave));
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Pengajuan terkirim. Semoga urusanmu lancar!');
+        Flux::toast(variant: 'success', text: __('Pengajuan terkirim. Semoga urusanmu lancar!'));
     }
 
     public function cancel(int $id): void
@@ -75,7 +75,7 @@ new #[Title('Izin / sakit')] class extends Component {
         $leave = auth()->user()->leaveRequests()->findOrFail($id);
         $this->authorize('delete', $leave);
         $leave->delete();
-        Flux::toast(text: 'Pengajuan dibatalkan.');
+        Flux::toast(text: __('Pengajuan dibatalkan.'));
     }
 
     public function with(): array
@@ -88,9 +88,9 @@ new #[Title('Izin / sakit')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Izin / sakit" subtitle="Ajukan izin atau sakit kelas. Disetujui pengajar atau admin program.">
+    <x-page-header :title="__('Izin / sakit')" :subtitle="__('Ajukan izin atau sakit kelas. Disetujui pengajar atau admin program.')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="create">Ajukan</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Ajukan') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -103,42 +103,42 @@ new #[Title('Izin / sakit')] class extends Component {
                             <x-status-badge :status="$leave->type" />
                             <x-status-badge :status="$leave->status" />
                         </div>
-                        <p class="mt-1 font-semibold">{{ $leave->periodLabel() }} <span class="font-normal text-hutan/60 dark:text-santan/60">({{ $leave->dayCount() }} hari)</span></p>
+                        <p class="mt-1 font-semibold">{{ $leave->periodLabel() }} <span class="font-normal text-hutan/60 dark:text-santan/60">{{ jumlah('(:day_count hari)', $leave->dayCount(), ['day_count' => $leave->dayCount()]) }}</span></p>
                         <p class="text-sm">{{ $leave->reason }}</p>
                         @if ($leave->review_note)
-                            <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">Catatan {{ $leave->reviewer?->name }}: {{ $leave->review_note }}</p>
+                            <p class="mt-1 text-xs text-hutan/60 dark:text-santan/60">{{ __('Catatan :name: :review_note', ['name' => $leave->reviewer?->name, 'review_note' => $leave->review_note]) }}</p>
                         @endif
                     </div>
                     @if ($leave->status === ReviewStatus::Pending)
-                        <x-confirm-button action="cancel({{ $leave->id }})" icon="x-mark" title="Batalkan pengajuan ini?" confirmLabel="Batalkan" />
+                        <x-confirm-button action="cancel({{ $leave->id }})" icon="x-mark" :title="__('Batalkan pengajuan ini?')" :confirmLabel="__('Batalkan')" />
                     @endif
                 </div>
             </x-card>
         @empty
-            <x-empty-state icon="document-text" title="Belum ada pengajuan" />
+            <x-empty-state icon="document-text" :title="__('Belum ada pengajuan')" />
         @endforelse
     </div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">Ajukan izin / sakit</flux:heading>
+            <flux:heading size="lg">{{ __('Ajukan izin / sakit') }}</flux:heading>
             <flux:radio.group wire:model="form.type" variant="segmented">
                 @foreach ($types as $type)
                     <flux:radio :value="$type->value">{{ $type->label() }}</flux:radio>
                 @endforeach
             </flux:radio.group>
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="form.date_from" type="date" label="Dari" />
-                <flux:input wire:model="form.date_to" type="date" label="Sampai" />
+                <flux:input wire:model="form.date_from" type="date" :label="__('Dari')" />
+                <flux:input wire:model="form.date_to" type="date" :label="__('Sampai')" />
             </div>
-            <flux:textarea wire:model="form.reason" label="Alasan" rows="3" />
+            <flux:textarea wire:model="form.reason" :label="__('Alasan')" rows="3" />
             <div>
-                <flux:input type="file" wire:model="attachment" label="Lampiran surat (opsional)" accept="image/*,application/pdf" description="Foto surat dokter/izin atau PDF, maks. 5 MB." />
+                <flux:input type="file" wire:model="attachment" :label="__('Lampiran surat (opsional)')" accept="image/*,application/pdf" :description="__('Foto surat dokter/izin atau PDF, maks. 5 MB.')" />
                 <flux:error name="attachment" />
             </div>
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Kirim</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Kirim') }}</flux:button>
             </div>
         </form>
     </flux:modal>

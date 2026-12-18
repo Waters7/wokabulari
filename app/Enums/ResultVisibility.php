@@ -11,9 +11,9 @@ enum ResultVisibility: string
     public function label(): string
     {
         return match ($this) {
-            self::Immediately => 'Langsung setelah dikumpulkan',
-            self::AfterClose => 'Setelah quiz ditutup',
-            self::Manual => 'Dirilis manual oleh pengajar',
+            self::Immediately => __('Langsung setelah dikumpulkan'),
+            self::AfterClose => __('Setelah quiz ditutup'),
+            self::Manual => __('Dirilis manual oleh pengajar'),
         };
     }
 

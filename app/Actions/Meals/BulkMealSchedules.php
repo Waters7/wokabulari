@@ -36,11 +36,11 @@ class BulkMealSchedules
         $end = CarbonImmutable::parse($to)->startOfDay();
 
         if ($end->lt($start)) {
-            throw new InvalidArgumentException('Tanggal akhir harus sama atau setelah tanggal mulai.');
+            throw new InvalidArgumentException(__('Tanggal akhir harus sama atau setelah tanggal mulai.'));
         }
 
         if ($start->diffInDays($end) + 1 > self::MAX_DAYS) {
-            throw new InvalidArgumentException('Rentang maksimal '.self::MAX_DAYS.' hari sekali proses.');
+            throw new InvalidArgumentException(__('Rentang maksimal :value hari sekali proses.', ['value' => self::MAX_DAYS]));
         }
 
         $days = array_map('intval', $weekdays);
@@ -108,7 +108,7 @@ class BulkMealSchedules
                     $ends = $date->setTimeFromTimeString($meal['end_time']);
 
                     if ($ends->lte($starts)) {
-                        throw new InvalidArgumentException($mealType->label().': jam selesai harus setelah jam mulai.');
+                        throw new InvalidArgumentException(__(':meal_type: jam selesai harus setelah jam mulai.', ['meal_type' => $mealType->label()]));
                     }
 
                     $attributes = [
@@ -169,7 +169,7 @@ class BulkMealSchedules
             foreach ($query->get() as $schedule) {
                 if ($schedule->receipts_count > 0) {
                     $result['skipped']++;
-                    $result['notes']['receipts'] = 'Jadwal yang sudah ada penerimaannya tidak diubah.';
+                    $result['notes']['receipts'] = __('Jadwal yang sudah ada penerimaannya tidak diubah.');
 
                     continue;
                 }
@@ -189,7 +189,7 @@ class BulkMealSchedules
 
                     if ($clash) {
                         $result['skipped']++;
-                        $result['notes']['clash'] = 'Sebagian dilewati karena vendor tujuan sudah punya jadwal yang sama pada tanggal itu.';
+                        $result['notes']['clash'] = __('Sebagian dilewati karena vendor tujuan sudah punya jadwal yang sama pada tanggal itu.');
 
                         continue;
                     }
@@ -206,7 +206,7 @@ class BulkMealSchedules
 
                     if (! $attributes['starts_at']->isSameDay($schedule->date) || ! $attributes['ends_at']->isSameDay($schedule->date)) {
                         $result['skipped']++;
-                        $result['notes']['day'] = 'Sebagian dilewati karena jam hasil geser melewati hari yang sama.';
+                        $result['notes']['day'] = __('Sebagian dilewati karena jam hasil geser melewati hari yang sama.');
 
                         continue;
                     }

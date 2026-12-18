@@ -30,7 +30,7 @@ new class extends Component {
         $this->authorize('assess', $this->session);
         $this->resetErrorBag();
 
-        $validator = Validator::make($this->form, AssessmentComponentRequest::noteRules(), [], ['user_id' => 'peserta', 'note' => 'catatan', 'aspect' => 'aspek']);
+        $validator = Validator::make($this->form, AssessmentComponentRequest::noteRules(), [], ['user_id' => __('peserta'), 'note' => __('catatan'), 'aspect' => __('aspek')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['form.'.$k => $m])->all());
         }
@@ -47,7 +47,7 @@ new class extends Component {
         ]);
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Catatan tersimpan.');
+        Flux::toast(variant: 'success', text: __('Catatan tersimpan.'));
     }
 
     public function delete(int $id): void
@@ -70,7 +70,7 @@ new class extends Component {
 
 <div>
     @if ($canAssess)
-        <flux:button class="mb-4" variant="primary" icon="plus" wire:click="create">Tulis catatan</flux:button>
+        <flux:button class="mb-4" variant="primary" icon="plus" wire:click="create">{{ __('Tulis catatan') }}</flux:button>
     @endif
 
     <div class="space-y-2">
@@ -81,40 +81,40 @@ new class extends Component {
                         <p class="font-semibold">{{ $note->user->name }}</p>
                         <div class="mt-0.5 flex flex-wrap items-center gap-1">
                             @if ($note->aspect)<x-status-badge :status="$note->aspect" />@endif
-                            @if ($note->visible_to_guardian)<flux:badge size="sm" color="teal" icon="eye">Dilihat wali</flux:badge>@endif
-                            @if ($note->read_at)<flux:badge size="sm" color="zinc">Dibaca {{ tanggal($note->read_at, 'j M') }}</flux:badge>@endif
+                            @if ($note->visible_to_guardian)<flux:badge size="sm" color="teal" icon="eye">{{ __('Dilihat wali') }}</flux:badge>@endif
+                            @if ($note->read_at)<flux:badge size="sm" color="zinc">{{ __('Dibaca :date', ['date' => tanggal($note->read_at, 'j M')]) }}</flux:badge>@endif
                         </div>
                         <p class="mt-2 whitespace-pre-line text-sm">{{ $note->note }}</p>
                     </div>
                     @if ($note->teacher_id === auth()->id())
-                        <x-confirm-button action="delete({{ $note->id }})" title="Hapus catatan ini?" />
+                        <x-confirm-button action="delete({{ $note->id }})" :title="__('Hapus catatan ini?')" />
                     @endif
                 </div>
             </x-card>
         @empty
-            <x-empty-state icon="chat-bubble-left-ellipsis" title="Belum ada catatan" description="Catatan perkembangan untuk peserta tertentu, misalnya pelafalan atau keberanian berbicara." />
+            <x-empty-state icon="chat-bubble-left-ellipsis" :title="__('Belum ada catatan')" :description="__('Catatan perkembangan untuk peserta tertentu, misalnya pelafalan atau keberanian berbicara.')" />
         @endforelse
     </div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">Catatan perkembangan</flux:heading>
-            <flux:select wire:model="form.user_id" label="Peserta">
+            <flux:heading size="lg">{{ __('Catatan perkembangan') }}</flux:heading>
+            <flux:select wire:model="form.user_id" :label="__('Peserta')">
                 @foreach ($participants as $p)
                     <flux:select.option :value="$p->id">{{ $p->name }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:select wire:model="form.aspect" label="Aspek (opsional)">
-                <flux:select.option value="">– Umum –</flux:select.option>
+            <flux:select wire:model="form.aspect" :label="__('Aspek (opsional)')">
+                <flux:select.option value="">{{ __('– Umum –') }}</flux:select.option>
                 @foreach ($aspects as $aspect)
                     <flux:select.option :value="$aspect->value">{{ $aspect->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:textarea wire:model="form.note" label="Catatan" rows="4" />
-            <flux:switch wire:model="form.visible_to_guardian" label="Boleh dilihat wali" />
+            <flux:textarea wire:model="form.note" :label="__('Catatan')" rows="4" />
+            <flux:switch wire:model="form.visible_to_guardian" :label="__('Boleh dilihat wali')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

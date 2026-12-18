@@ -36,7 +36,7 @@ new #[Title('Role & hak akses')] class extends Component {
         }
 
         activity('pengaturan')->causedBy(auth()->user())->log('Mengubah hak akses role');
-        Flux::toast(variant: 'success', text: 'Hak akses tersimpan.');
+        Flux::toast(variant: 'success', text: __('Hak akses tersimpan.'));
     }
 
     public function with(): array
@@ -49,19 +49,19 @@ new #[Title('Role & hak akses')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Role & hak akses" subtitle="Atur permission tiap role tanpa mengubah kode. Super admin selalu memiliki semua akses; pimpinan selalu read-only.">
+    <x-page-header :title="__('Role & hak akses')" :subtitle="__('Atur permission tiap role tanpa mengubah kode. Super admin selalu memiliki semua akses; pimpinan selalu read-only.')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="check" wire:click="save">Simpan</flux:button>
+            <flux:button variant="primary" icon="check" wire:click="save">{{ __('Simpan') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
-    <flux:callout icon="information-circle" class="mb-4" text="Permission tim kerja diberikan otomatis sesuai unit (konsumsi, asrama, kesehatan) saat akun disimpan." />
+    <flux:callout icon="information-circle" class="mb-4" :text="__('Permission tim kerja diberikan otomatis sesuai unit (konsumsi, asrama, kesehatan) saat akun disimpan.')" />
 
     <div class="table-scroll">
         <table>
             <thead>
                 <tr>
-                    <th>Permission</th>
+                    <th>{{ __('Permission') }}</th>
                     @foreach ($roles as $role)
                         <th class="text-center">{{ $role->label() }}</th>
                     @endforeach

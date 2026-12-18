@@ -29,7 +29,7 @@ class GuardianInvitationNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Undangan portal wali Wokabulari';
+        return __('Undangan portal wali Wokabulari');
     }
 
     public function body(): string

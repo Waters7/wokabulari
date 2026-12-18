@@ -26,10 +26,10 @@ class DormAbsenceNotification extends WokabulariNotification
     public function title(): string
     {
         if ($this->audience === 'guardian') {
-            return $this->names[0].' belum tercatat di asrama';
+            return __(':this belum tercatat di asrama', ['this' => $this->names[0]]);
         }
 
-        return count($this->names).' peserta belum absen '.$this->dormitory->name;
+        return __(':names peserta belum absen :this', ['names' => count($this->names), 'this' => $this->dormitory->name]);
     }
 
     public function body(): string
@@ -38,7 +38,7 @@ class DormAbsenceNotification extends WokabulariNotification
             return 'Sampai jam malam ('.substr((string) $this->dormitory->curfew_time, 0, 5).' WITA), anak Bapak/Ibu belum tercatat hadir di '.$this->dormitory->name.'. Petugas asrama sedang memastikan.';
         }
 
-        return implode(', ', array_slice($this->names, 0, 15)).(count($this->names) > 15 ? ', dan lainnya' : '').'.';
+        return implode(', ', array_slice($this->names, 0, 15)).(count($this->names) > 15 ? __(', dan lainnya') : '').'.';
     }
 
     public function url(): ?string

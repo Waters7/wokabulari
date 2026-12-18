@@ -43,10 +43,10 @@ new #[Title('Tugas')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Tugas" subtitle="Kumpulkan dari HP: tulis jawaban, foto tugas tulis, atau rekam suara." />
+    <x-page-header :title="__('Tugas')" :subtitle="__('Kumpulkan dari HP: tulis jawaban, foto tugas tulis, atau rekam suara.')" />
 
     <div class="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-white p-1 ring-1 ring-woka-100 dark:bg-hutan-900 dark:ring-hutan-800" role="tablist">
-        @foreach (['todo' => 'Belum dikerjakan', 'soon' => 'Mendekati tenggat', 'done' => 'Selesai'] as $key => $label)
+        @foreach (['todo' => __('Belum dikerjakan'), 'soon' => __('Mendekati tenggat'), 'done' => __('Selesai')] as $key => $label)
             <button type="button" role="tab" wire:click="$set('tab', '{{ $key }}')" aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
                     @class(['min-h-11 rounded-lg px-1 text-xs font-semibold leading-tight sm:text-sm', 'bg-woka text-white' => $tab === $key, 'text-hutan/70 dark:text-santan/70' => $tab !== $key])>
                 {{ $label }}
@@ -62,7 +62,7 @@ new #[Title('Tugas')] class extends Component {
                     <div class="min-w-0">
                         <p class="font-semibold">{{ $assignment->title }}</p>
                         <p @class(['text-xs', 'font-semibold text-rica' => $assignment->isDueSoon() || ($assignment->isOverdue() && $tab !== 'done'), 'text-hutan/60 dark:text-santan/60' => ! $assignment->isDueSoon()])>
-                            Tenggat {{ tanggal_jam($assignment->due_at) }}
+                            {{ __('Tenggat :date', ['date' => tanggal_jam($assignment->due_at)]) }}
                             @if ($assignment->due_at->isFuture()) · {{ $assignment->due_at->diffForHumans(['parts' => 2]) }}@endif
                         </p>
                         <div class="mt-1 flex flex-wrap gap-1">
@@ -76,7 +76,7 @@ new #[Title('Tugas')] class extends Component {
                 </div>
             </x-card>
         @empty
-            <x-empty-state icon="clipboard-document-check" :title="$tab === 'done' ? 'Belum ada tugas selesai' : 'Tidak ada tugas di sini'" :description="$tab === 'done' ? null : 'Semua tugas sudah selesai. Kerja bagus!'" />
+            <x-empty-state icon="clipboard-document-check" :title="$tab === 'done' ? __('Belum ada tugas selesai') : __('Tidak ada tugas di sini')" :description="$tab === 'done' ? null : __('Semua tugas sudah selesai. Kerja bagus!')" />
         @endforelse
     </div>
 </div>

@@ -31,8 +31,8 @@
              }">
         <div class="mb-2 flex items-end justify-between gap-2">
             <div class="min-w-0">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">Kosakata hari ini · {{ $vocabLanguage->name }}</h2>
-                <p class="text-xs text-hutan/50 dark:text-santan/50">Geser untuk kartu berikutnya, ketuk untuk melihat arti. Berganti tiap hari.</p>
+                <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Kosakata hari ini · :name', ['name' => $vocabLanguage->name]) }}</h2>
+                <p class="text-xs text-hutan/50 dark:text-santan/50">{{ __('Geser untuk kartu berikutnya, ketuk untuk melihat arti. Berganti tiap hari.') }}</p>
             </div>
             <span class="shrink-0 text-xs font-semibold tabular-nums text-hutan/60 dark:text-santan/60"><span x-text="index + 1">1</span>/{{ $vocabCards->count() }}</span>
         </div>
@@ -44,13 +44,13 @@
                     <button type="button" @click="flipped[{{ $i }}] = ! flipped[{{ $i }}]" :aria-pressed="flipped[{{ $i }}] ? 'true' : 'false'"
                             class="relative flex h-44 w-full flex-col items-center justify-center rounded-2xl bg-white px-4 text-center ring-1 ring-zinc-200/70 transition dark:bg-hutan-900 dark:ring-hutan-800"
                             :class="flipped[{{ $i }}] ? 'ring-woka-200 bg-woka-50/60 dark:bg-hutan-800' : ''">
-                        <span class="absolute start-3 top-3 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-hutan/60 dark:bg-hutan-800 dark:text-santan/60">{{ $word->topic ?? 'Kosakata' }}</span>
+                        <span class="absolute start-3 top-3 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-hutan/60 dark:bg-hutan-800 dark:text-santan/60">{{ $word->topic ?? __('Kosakata') }}</span>
                         <span x-show="! flipped[{{ $i }}]" class="flex flex-col items-center">
                             <span @class(['text-4xl font-bold leading-tight text-hutan dark:text-santan', 'font-cjk' => $cjk])>{{ $word->word }}</span>
                             @if ($word->reading)
                                 <span class="mt-1 text-sm text-woka dark:text-woka-light">{{ $word->reading }}</span>
                             @endif
-                            <span class="mt-3 text-[11px] text-hutan/40 dark:text-santan/40">Ketuk untuk arti</span>
+                            <span class="mt-3 text-[11px] text-hutan/40 dark:text-santan/40">{{ __('Ketuk untuk arti') }}</span>
                         </span>
                         <span x-show="flipped[{{ $i }}]" x-cloak class="flex flex-col items-center">
                             <span class="font-display text-2xl font-bold leading-tight">{{ $word->meaning }}</span>
@@ -63,7 +63,7 @@
                     </button>
                     <div class="mt-1 flex justify-center">
                         <button type="button" @click="speak(@js($word->word))" class="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold text-woka hover:bg-woka-50 dark:text-woka-light dark:hover:bg-hutan-800">
-                            <flux:icon.speaker-wave class="size-4" /> Dengar
+                            <flux:icon.speaker-wave class="size-4" /> {{ __('Dengar') }}
                         </button>
                     </div>
                 </div>

@@ -23,6 +23,6 @@ class ImportResult
 
     public function summary(): string
     {
-        return "{$this->created} peserta baru, {$this->updated} diperbarui, {$this->skipped} dilewati.";
+        return __(':created peserta baru, :updated diperbarui, :skipped dilewati.', ['created' => $this->created, 'updated' => $this->updated, 'skipped' => $this->skipped]);
     }
 }

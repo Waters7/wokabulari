@@ -16,14 +16,14 @@ enum QuestionType: string
     public function label(): string
     {
         return match ($this) {
-            self::MultipleChoice => 'Pilihan ganda',
+            self::MultipleChoice => __('Pilihan ganda'),
             self::TrueFalse => 'Benar/Salah',
-            self::ShortAnswer => 'Isian singkat',
-            self::Matching => 'Menjodohkan',
-            self::Essay => 'Esai',
-            self::Listening => 'Menyimak (audio)',
-            self::Speaking => 'Berbicara (rekam suara)',
-            self::Tone => 'Nada Mandarin',
+            self::ShortAnswer => __('Isian singkat'),
+            self::Matching => __('Menjodohkan'),
+            self::Essay => __('Esai'),
+            self::Listening => __('Menyimak (audio)'),
+            self::Speaking => __('Berbicara (rekam suara)'),
+            self::Tone => __('Nada Mandarin'),
         };
     }
 

@@ -14,9 +14,9 @@ enum DormRequestStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::New => 'Baru',
-            self::InProgress => 'Diproses',
-            self::Resolved => 'Selesai',
+            self::New => __('Baru'),
+            self::InProgress => __('Diproses'),
+            self::Resolved => __('Selesai'),
         };
     }
 

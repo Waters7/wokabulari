@@ -15,10 +15,10 @@ enum DormRequestCategory: string
     public function label(): string
     {
         return match ($this) {
-            self::BrokenFacility => 'Fasilitas rusak',
-            self::Cleanliness => 'Kebersihan',
-            self::Supplies => 'Perlengkapan',
-            self::Other => 'Lainnya',
+            self::BrokenFacility => __('Fasilitas rusak'),
+            self::Cleanliness => __('Kebersihan'),
+            self::Supplies => __('Perlengkapan'),
+            self::Other => __('Lainnya'),
         };
     }
 

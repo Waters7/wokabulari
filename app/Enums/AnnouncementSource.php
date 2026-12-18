@@ -16,9 +16,9 @@ enum AnnouncementSource: string
     public function label(): string
     {
         return match ($this) {
-            self::Team => 'Tim Kerja',
-            self::Teacher => 'Pengajar',
-            self::Dormitory => 'Asrama',
+            self::Team => __('Tim Kerja'),
+            self::Teacher => __('Pengajar'),
+            self::Dormitory => __('Asrama'),
         };
     }
 

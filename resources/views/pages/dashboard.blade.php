@@ -86,13 +86,13 @@ new #[Title('Beranda')] class extends Component {
 
     @if ($shortcuts)
         <section>
-            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">Akses cepat</h2>
+            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Akses cepat') }}</h2>
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 @foreach ($shortcuts as $item)
                     <a href="{{ $item['url'] }}" wire:navigate wire:key="sc-{{ $item['route'] }}"
                        class="flex min-w-0 items-center gap-2.5 rounded-2xl bg-white px-3 py-3 text-sm font-medium ring-1 ring-zinc-200/70 transition hover:ring-woka-200 dark:bg-hutan-900 dark:ring-hutan-800">
                         <flux:icon :name="$item['icon']" class="size-5 shrink-0 text-woka dark:text-woka-light" />
-                        <span class="min-w-0 truncate">{{ $item['label'] }}</span>
+                        <span class="line-clamp-2 min-w-0 break-words hyphens-auto leading-tight">{{ $item['label'] }}</span>
                     </a>
                 @endforeach
             </div>

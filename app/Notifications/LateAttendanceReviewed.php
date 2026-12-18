@@ -17,16 +17,16 @@ class LateAttendanceReviewed extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Absen terlambat '.strtolower($this->request->status->label());
+        return __('Absen terlambat :this', ['this' => strtolower($this->request->status->label())]);
     }
 
     public function body(): string
     {
         $text = $this->request->status === ReviewStatus::Approved
-            ? 'Pengajuan absen terlambat '.tanggal($this->request->date, 'l, j M').' disetujui. Absen tercatat Terlambat.'
-            : 'Pengajuan absen terlambat '.tanggal($this->request->date, 'l, j M').' ditolak.';
+            ? __('Pengajuan absen terlambat :date disetujui. Absen tercatat Terlambat.', ['date' => tanggal($this->request->date, 'l, j M')])
+            : __('Pengajuan absen terlambat :date ditolak.', ['date' => tanggal($this->request->date, 'l, j M')]);
 
-        return $this->request->review_note ? $text.' Catatan: '.$this->request->review_note : $text;
+        return $this->request->review_note ? __(':text Catatan: :review_note', ['text' => $text, 'review_note' => $this->request->review_note]) : $text;
     }
 
     public function url(): ?string

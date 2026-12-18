@@ -51,12 +51,12 @@ new #[Title('Asrama & Kamar')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => 'nama asrama', 'gender' => 'jenis', 'curfew_time' => 'jam malam', 'check_window_start' => 'awal jendela absen', 'check_window_end' => 'akhir jendela absen'];
+        return ['name' => __('nama asrama'), 'gender' => 'jenis', 'curfew_time' => __('jam malam'), 'check_window_start' => __('awal jendela absen'), 'check_window_end' => __('akhir jendela absen')];
     }
 
     protected function deleteBlockedReason(Model $model): ?string
     {
-        return $model->assignments()->whereNull('check_out_date')->exists() ? 'Asrama masih memiliki penghuni.' : null;
+        return $model->assignments()->whereNull('check_out_date')->exists() ? __('Asrama masih memiliki penghuni.') : null;
     }
 
     public function with(): array
@@ -73,12 +73,12 @@ new #[Title('Asrama & Kamar')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Asrama & Kamar" subtitle="Asrama putra/putri, jam malam, jendela absen malam, kamar, dan penghuni.">
+    <x-page-header :title="__('Asrama & Kamar')" :subtitle="__('Asrama putra/putri, jam malam, jendela absen malam, kamar, dan penghuni.')">
         <x-slot:actions>
             @can('participant.view')
-                <flux:button icon="arrows-right-left" :href="route('master.participants', ['status' => 'no_room'])" wire:navigate>Isi kamar otomatis</flux:button>
+                <flux:button icon="arrows-right-left" :href="route('master.participants', ['status' => 'no_room'])" wire:navigate>{{ __('Isi kamar otomatis') }}</flux:button>
             @endcan
-            <flux:button variant="primary" icon="plus" wire:click="create">Asrama baru</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Asrama baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -87,51 +87,51 @@ new #[Title('Asrama & Kamar')] class extends Component {
             <x-card wire:key="d-{{ $dormitory->id }}">
                 <div class="flex items-start justify-between gap-2">
                     <a href="{{ route('master.dormitories.show', $dormitory) }}" wire:navigate class="min-w-0">
-                        <flux:badge size="sm" :color="$dormitory->gender->color()">Asrama {{ $dormitory->gender->dormLabel() }}</flux:badge>
+                        <flux:badge size="sm" :color="$dormitory->gender->color()">{{ __('Asrama :dorm_label', ['dorm_label' => $dormitory->gender->dormLabel()]) }}</flux:badge>
                         <p class="mt-1 font-display text-lg font-bold hover:text-woka">{{ $dormitory->name }}</p>
                     </a>
                     <div class="flex shrink-0">
-                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $dormitory->id }})" aria-label="Ubah" />
-                        <x-confirm-button action="delete({{ $dormitory->id }})" title="Hapus asrama {{ $dormitory->name }}?" />
+                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $dormitory->id }})" :aria-label="__('Ubah')" />
+                        <x-confirm-button action="delete({{ $dormitory->id }})" :title="__('Hapus asrama :name?', ['name' => $dormitory->name])" />
                     </div>
                 </div>
                 <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
-                    <div><dt class="text-hutan/60 dark:text-santan/60">Penghuni</dt><dd class="font-semibold">{{ $occupancy[$dormitory->id] ?? 0 }} / {{ $dormitory->capacity }}</dd></div>
-                    <div><dt class="text-hutan/60 dark:text-santan/60">Kamar</dt><dd class="font-semibold">{{ $dormitory->rooms_count }}</dd></div>
-                    <div><dt class="text-hutan/60 dark:text-santan/60">Absen malam</dt><dd class="font-semibold">{{ jam($dormitory->check_window_start) }}–{{ jam($dormitory->check_window_end) }}</dd></div>
-                    <div><dt class="text-hutan/60 dark:text-santan/60">Jam malam</dt><dd class="font-semibold">{{ jam($dormitory->curfew_time) }}</dd></div>
+                    <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Penghuni') }}</dt><dd class="font-semibold">{{ $occupancy[$dormitory->id] ?? 0 }} / {{ $dormitory->capacity }}</dd></div>
+                    <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Kamar') }}</dt><dd class="font-semibold">{{ $dormitory->rooms_count }}</dd></div>
+                    <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Absen malam') }}</dt><dd class="font-semibold">{{ jam($dormitory->check_window_start) }}–{{ jam($dormitory->check_window_end) }}</dd></div>
+                    <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Jam malam') }}</dt><dd class="font-semibold">{{ jam($dormitory->curfew_time) }}</dd></div>
                 </dl>
-                <flux:button class="mt-3 w-full" size="sm" icon:trailing="arrow-right" :href="route('master.dormitories.show', $dormitory)" wire:navigate>Kamar & penghuni</flux:button>
+                <flux:button class="mt-3 w-full" size="sm" icon:trailing="arrow-right" :href="route('master.dormitories.show', $dormitory)" wire:navigate>{{ __('Kamar & penghuni') }}</flux:button>
             </x-card>
         @empty
-            <x-empty-state class="sm:col-span-2" icon="home-modern" title="Belum ada asrama" />
+            <x-empty-state class="sm:col-span-2" icon="home-modern" :title="__('Belum ada asrama')" />
         @endforelse
     </div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-lg">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah asrama' : 'Asrama baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah asrama') : __('Asrama baru') }}</flux:heading>
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:input wire:model="form.name" label="Nama asrama" class="sm:col-span-2" required />
-                <flux:select wire:model="form.gender" label="Jenis">
+                <flux:input wire:model="form.name" :label="__('Nama asrama')" class="sm:col-span-2" required />
+                <flux:select wire:model="form.gender" :label="__('Jenis')">
                     @foreach ($genders as $gender)
-                        <flux:select.option :value="$gender->value">Asrama {{ $gender->dormLabel() }}</flux:select.option>
+                        <flux:select.option :value="$gender->value">{{ __('Asrama :dorm_label', ['dorm_label' => $gender->dormLabel()]) }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.capacity" label="Kapasitas" type="number" min="0" required />
-                <flux:select wire:model="form.location_id" label="Lokasi (geofence)" class="sm:col-span-2">
-                    <flux:select.option value="">– Pilih lokasi –</flux:select.option>
+                <flux:input wire:model="form.capacity" :label="__('Kapasitas')" type="number" min="0" required />
+                <flux:select wire:model="form.location_id" :label="__('Lokasi (geofence)')" class="sm:col-span-2">
+                    <flux:select.option value="">{{ __('– Pilih lokasi –') }}</flux:select.option>
                     @foreach ($locations as $location)
                         <flux:select.option :value="$location->id">{{ $location->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.check_window_start" label="Absen malam mulai" type="time" required />
-                <flux:input wire:model="form.check_window_end" label="Absen malam selesai" type="time" required />
-                <flux:input wire:model="form.curfew_time" label="Jam malam" type="time" required />
+                <flux:input wire:model="form.check_window_start" :label="__('Absen malam mulai')" type="time" required />
+                <flux:input wire:model="form.check_window_end" :label="__('Absen malam selesai')" type="time" required />
+                <flux:input wire:model="form.curfew_time" :label="__('Jam malam')" type="time" required />
             </div>
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

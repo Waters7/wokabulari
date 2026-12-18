@@ -13,11 +13,11 @@ enum SubmissionStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::NotSubmitted => 'Belum dikumpulkan',
-            self::Submitted => 'Dikumpulkan',
-            self::Late => 'Terlambat',
-            self::Graded => 'Dinilai',
-            self::RevisionRequested => 'Perlu revisi',
+            self::NotSubmitted => __('Belum dikumpulkan'),
+            self::Submitted => __('Dikumpulkan'),
+            self::Late => __('Terlambat'),
+            self::Graded => __('Dinilai'),
+            self::RevisionRequested => __('Perlu revisi'),
         };
     }
 

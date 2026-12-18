@@ -2,7 +2,7 @@
 @props(['children', 'child'])
 
 @if ($children->count() > 1)
-    <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Pilih anak">
+    <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="{{ __('Pilih anak') }}">
         @foreach ($children as $item)
             <button type="button" wire:click="selectChild({{ $item->id }})" wire:key="ch-{{ $item->id }}" role="tab" :aria-selected="@js($child?->id === $item->id)"
                     @class(['flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1',

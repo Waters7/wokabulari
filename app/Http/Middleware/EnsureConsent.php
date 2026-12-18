@@ -17,7 +17,7 @@ class EnsureConsent
 
         if ($user && $user->needsConsent()) {
             if ($request->expectsJson()) {
-                abort(403, 'Persetujuan data pribadi belum diberikan.');
+                abort(403, __('Persetujuan data pribadi belum diberikan.'));
             }
 
             return redirect()->route('consent.show');

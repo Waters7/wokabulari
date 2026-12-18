@@ -28,14 +28,14 @@ class ExitPermitNotification extends WokabulariNotification
         $name = $this->permit->user->name;
 
         return match ($this->event) {
-            'guardian_needed' => "Persetujuan izin keluar {$name}",
-            'review_needed' => "Izin keluar baru: {$name}",
-            'approved' => 'Izin keluar disetujui',
-            'rejected' => 'Izin keluar ditolak',
-            'guardian_info' => "Izin keluar {$name} ".($this->permit->status->value === 'rejected' ? 'ditolak' : 'disetujui'),
-            'late' => "{$name} terlambat kembali ke asrama",
-            'returned' => "{$name} sudah kembali ke asrama",
-            default => 'Izin keluar asrama',
+            'guardian_needed' => __('Persetujuan izin keluar :name', ['name' => $name]),
+            'review_needed' => __('Izin keluar baru: :name', ['name' => $name]),
+            'approved' => __('Izin keluar disetujui'),
+            'rejected' => __('Izin keluar ditolak'),
+            'guardian_info' => __('Izin keluar :name :value', ['name' => $name, 'value' => ($this->permit->status->value === 'rejected' ? 'ditolak' : 'disetujui')]),
+            'late' => __(':name terlambat kembali ke asrama', ['name' => $name]),
+            'returned' => __(':name sudah kembali ke asrama', ['name' => $name]),
+            default => __('Izin keluar asrama'),
         };
     }
 
@@ -45,11 +45,11 @@ class ExitPermitNotification extends WokabulariNotification
         $info = $permit->type->label().' ke '.$permit->destination.' · '.$permit->periodLabel().' WITA';
 
         return match ($this->event) {
-            'guardian_needed' => "{$info}. Alasan: {$permit->reason}. Mohon setujui atau tolak di portal wali.",
-            'approved' => "{$info}. Tunjukkan QR izin ke petugas saat keluar dan kembali.".($permit->approval_note ? " Catatan: {$permit->approval_note}" : ''),
-            'rejected' => 'Alasan: '.($permit->approval_note ?: $permit->guardian_note ?: '-'),
-            'late' => 'Rencana kembali '.tanggal_jam($permit->planned_return).' WITA belum tercatat kembali. Tujuan: '.$permit->destination.', kontak '.$permit->contact_phone.'.',
-            'returned' => 'Tercatat kembali pukul '.jam($permit->actual_return).' WITA.',
+            'guardian_needed' => __(':info. Alasan: :reason. Mohon setujui atau tolak di portal wali.', ['info' => $info, 'reason' => $permit->reason]),
+            'approved' => __(':info. Tunjukkan QR izin ke petugas saat keluar dan kembali.:value', ['info' => $info, 'value' => ($permit->approval_note ? " Catatan: {$permit->approval_note}" : '')]),
+            'rejected' => __('Alasan: :value', ['value' => ($permit->approval_note ?: $permit->guardian_note ?: '-')]),
+            'late' => __('Rencana kembali :planned_return WITA belum tercatat kembali. Tujuan: :destination, kontak :contact_phone.', ['planned_return' => tanggal_jam($permit->planned_return), 'destination' => $permit->destination, 'contact_phone' => $permit->contact_phone]),
+            'returned' => __('Tercatat kembali pukul :actual_return WITA.', ['actual_return' => jam($permit->actual_return)]),
             default => $info,
         };
     }

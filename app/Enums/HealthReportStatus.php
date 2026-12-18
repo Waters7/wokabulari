@@ -16,11 +16,11 @@ enum HealthReportStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Reported => 'Dilaporkan',
-            self::Handled => 'Ditangani',
-            self::Monitoring => 'Dipantau',
-            self::Referred => 'Dirujuk',
-            self::Recovered => 'Pulih',
+            self::Reported => __('Dilaporkan'),
+            self::Handled => __('Ditangani'),
+            self::Monitoring => __('Dipantau'),
+            self::Referred => __('Dirujuk'),
+            self::Recovered => __('Pulih'),
         };
     }
 

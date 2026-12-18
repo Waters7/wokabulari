@@ -94,7 +94,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
     protected function check(array $data, array $rules, array $map): array
     {
         $this->resetErrorBag();
-        $validator = Validator::make($data, $rules, ['weekdays.required' => 'Pilih minimal satu hari.', 'types.required' => 'Pilih minimal satu waktu makan.', 'changes.required' => 'Centang minimal satu perubahan.'], BulkMealScheduleRequest::attributesFor());
+        $validator = Validator::make($data, $rules, ['weekdays.required' => __('Pilih minimal satu hari.'), 'types.required' => __('Pilih minimal satu waktu makan.'), 'changes.required' => __('Centang minimal satu perubahan.')], BulkMealScheduleRequest::attributesFor());
 
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(function ($messages, $key) use ($map) {
@@ -128,7 +128,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
             return;
         }
 
-        $this->result = ['mode' => 'isi', 'text' => "{$result['create']} jadwal dibuat, {$result['update']} diperbarui, {$result['skip']} dilewati.", 'from' => $this->range['from']];
+        $this->result = ['mode' => 'isi', 'text' => __(':create jadwal dibuat, :update diperbarui, :skip dilewati.', ['create' => $result['create'], 'update' => $result['update'], 'skip' => $result['skip']]), 'from' => $this->range['from']];
         Flux::toast(variant: 'success', text: $this->result['text']);
     }
 
@@ -171,8 +171,8 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
             return;
         }
 
-        $this->result = ['mode' => 'ubah', 'text' => trim("{$result['updated']} jadwal diubah, {$result['skipped']} dilewati. ".implode(' ', $result['notes'])), 'from' => $this->range['from']];
-        Flux::toast(variant: 'success', text: "{$result['updated']} jadwal diubah.");
+        $this->result = ['mode' => 'ubah', 'text' => trim(__(':updated jadwal diubah, :skipped dilewati. :value', ['updated' => $result['updated'], 'skipped' => $result['skipped'], 'value' => implode(' ', $result['notes'])])), 'from' => $this->range['from']];
+        Flux::toast(variant: 'success', text: __(':updated jadwal diubah.', ['updated' => $result['updated']]));
     }
 
     public function runDelete(BulkMealSchedules $bulk): void
@@ -189,7 +189,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
             return;
         }
 
-        $this->result = ['mode' => 'hapus', 'text' => "{$result['deleted']} jadwal dihapus".($result['skipped'] ? ", {$result['skipped']} dilewati karena sudah ada penerimaan." : '.'), 'from' => $this->range['from']];
+        $this->result = ['mode' => 'hapus', 'text' => __(':deleted jadwal dihapus:value', ['deleted' => $result['deleted'], 'value' => ($result['skipped'] ? ', '.$result['skipped'].' dilewati karena sudah ada penerimaan.' : '.')]), 'from' => $this->range['from']];
         Flux::toast(text: $this->result['text']);
     }
 
@@ -200,7 +200,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
         try {
             $dates = $bulk->dates($this->range['from'] ?: today()->toDateString(), $this->range['to'] ?: today()->toDateString(), $this->range['weekdays'] ?? []);
         } catch (\Throwable $e) {
-            $rangeError = $e instanceof \InvalidArgumentException ? $e->getMessage() : 'Tanggal belum lengkap.';
+            $rangeError = $e instanceof \InvalidArgumentException ? $e->getMessage() : __('Tanggal belum lengkap.');
         }
 
         $types = collect(MealType::cases());
@@ -228,7 +228,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Isi & ubah massal" subtitle="Buat atau ubah banyak jadwal makan sekaligus untuk rentang tanggal, tanpa satu per satu."
+    <x-page-header :title="__('Isi & ubah massal')" :subtitle="__('Buat atau ubah banyak jadwal makan sekaligus untuk rentang tanggal, tanpa satu per satu.')"
                    :back="route('meals.schedules', ['week' => CarbonImmutable::parse($range['from'] ?: today())->startOfWeek()->toDateString()])" />
 
     @php
@@ -239,20 +239,20 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
     @if ($result)
         <flux:callout class="mb-4" icon="check-circle" color="green" data-test="bulk-result" :heading="$result['text']">
             <x-slot name="actions">
-                <flux:button size="sm" :href="route('meals.schedules', ['week' => CarbonImmutable::parse($result['from'])->startOfWeek()->toDateString()])" wire:navigate>Lihat jadwal</flux:button>
+                <flux:button size="sm" :href="route('meals.schedules', ['week' => CarbonImmutable::parse($result['from'])->startOfWeek()->toDateString()])" wire:navigate>{{ __('Lihat jadwal') }}</flux:button>
             </x-slot>
         </flux:callout>
     @endif
 
     {{-- Langkah 1: rentang & hari --}}
     <x-card class="mb-3">
-        <p class="{{ $label }} mb-2">1 · Rentang tanggal & hari</p>
+        <p class="{{ $label }} mb-2">{{ __('1 · Rentang tanggal & hari') }}</p>
         <div class="grid gap-2 sm:grid-cols-2">
-            <flux:input type="date" wire:model.live.debounce.400ms="range.from" label="Dari" />
-            <flux:input type="date" wire:model.live.debounce.400ms="range.to" label="Sampai" />
+            <flux:input type="date" wire:model.live.debounce.400ms="range.from" :label="__('Dari')" />
+            <flux:input type="date" wire:model.live.debounce.400ms="range.to" :label="__('Sampai')" />
         </div>
         <div class="mt-2 flex flex-wrap gap-1.5">
-            @foreach (['this_week' => 'Minggu ini', 'next_week' => 'Minggu depan', 'two_weeks' => '2 minggu ke depan', 'this_month' => 'Bulan ini', 'next_month' => 'Bulan depan'] as $key => $text)
+            @foreach (['this_week' => __('Minggu ini'), 'next_week' => __('Minggu depan'), 'two_weeks' => '2 minggu ke depan', 'this_month' => __('Bulan ini'), 'next_month' => __('Bulan depan')] as $key => $text)
                 <flux:button size="xs" variant="ghost" wire:click="preset('{{ $key }}')">{{ $text }}</flux:button>
             @endforeach
         </div>
@@ -260,21 +260,21 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
         <div class="mt-3 grid grid-cols-7 gap-1">
             @foreach ($this::WEEKDAYS as $day => $name)
                 <label class="{{ $chip }} px-0" wire:key="wd-{{ $day }}">
-                    <input type="checkbox" class="sr-only" value="{{ $day }}" wire:model.live="range.weekdays"> {{ $name }}
+                    <input type="checkbox" class="sr-only" value="{{ $day }}" wire:model.live="range.weekdays"> {{ __($name) }}
                 </label>
             @endforeach
         </div>
         <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="flex gap-2">
-                <button type="button" wire:click="weekdaysPreset('all')" class="font-semibold text-woka hover:underline dark:text-woka-light">Setiap hari</button>
-                <button type="button" wire:click="weekdaysPreset('weekdays')" class="font-semibold text-woka hover:underline dark:text-woka-light">Senin–Jumat</button>
+                <button type="button" wire:click="weekdaysPreset('all')" class="font-semibold text-woka hover:underline dark:text-woka-light">{{ __('Setiap hari') }}</button>
+                <button type="button" wire:click="weekdaysPreset('weekdays')" class="font-semibold text-woka hover:underline dark:text-woka-light">{{ __('Senin–Jumat') }}</button>
             </span>
             @if ($rangeError)
                 <span class="font-semibold text-rica">{{ $rangeError }}</span>
             @elseif ($dates->isNotEmpty())
-                <span class="text-hutan/60 dark:text-santan/60" data-test="day-count"><strong>{{ $dates->count() }} hari</strong> · {{ tanggal($dates->first(), 'j M') }} – {{ tanggal($dates->last(), 'j M Y') }}</span>
+                <span class="text-hutan/60 dark:text-santan/60" data-test="day-count"><strong>{{ jumlah(':count hari', $dates->count(), ['count' => $dates->count()]) }}</strong> · {{ tanggal($dates->first(), 'j M') }} – {{ tanggal($dates->last(), 'j M Y') }}</span>
             @else
-                <span class="font-semibold text-rica">Tidak ada tanggal yang cocok dengan hari terpilih.</span>
+                <span class="font-semibold text-rica">{{ __('Tidak ada tanggal yang cocok dengan hari terpilih.') }}</span>
             @endif
         </div>
         <flux:error name="range.from" />
@@ -282,16 +282,16 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
         <flux:error name="range.weekdays" />
     </x-card>
 
-    <flux:radio.group wire:model.live="mode" variant="segmented" class="mb-3" aria-label="Jenis proses">
-        <flux:radio value="isi" icon="squares-plus">Isi jadwal baru</flux:radio>
-        <flux:radio value="ubah" icon="pencil-square">Ubah / hapus</flux:radio>
+    <flux:radio.group wire:model.live="mode" variant="segmented" class="mb-3" :aria-label="__('Jenis proses')">
+        <flux:radio value="isi" icon="squares-plus">{{ __('Isi jadwal baru') }}</flux:radio>
+        <flux:radio value="ubah" icon="pencil-square">{{ __('Ubah / hapus') }}</flux:radio>
     </flux:radio.group>
 
     @if ($mode === 'isi')
         {{-- Langkah 2: waktu makan --}}
         <x-card class="mb-3">
-            <p class="{{ $label }}">2 · Waktu makan yang dibuat</p>
-            <p class="mt-0.5 text-xs text-hutan/60 dark:text-santan/60">Centang waktu makan, lalu atur vendor, jam ambil, porsi, dan menu.</p>
+            <p class="{{ $label }}">{{ __('2 · Waktu makan yang dibuat') }}</p>
+            <p class="mt-0.5 text-xs text-hutan/60 dark:text-santan/60">{{ __('Centang waktu makan, lalu atur vendor, jam ambil, porsi, dan menu.') }}</p>
             <flux:error name="fillTypes" />
             <div class="mt-3 space-y-3">
                 @foreach ($types as $type)
@@ -303,33 +303,33 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
                             <input type="checkbox" value="{{ $type->value }}" wire:model.live="fillTypes" class="size-5 accent-woka">
                             <flux:icon :name="$type->icon()" class="size-4 text-woka dark:text-woka-light" />
                             <span class="font-semibold">{{ $type->label() }}</span>
-                            @if ($type->isSnack())<span class="text-xs text-hutan/50 dark:text-santan/50">bila tersedia</span>@endif
+                            @if ($type->isSnack())<span class="text-xs text-hutan/50 dark:text-santan/50">{{ __('bila tersedia') }}</span>@endif
                         </label>
                         @if ($on)
                             <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                                <flux:select wire:model.live="meals.{{ $type->value }}.vendor_id" label="Vendor">
+                                <flux:select wire:model.live="meals.{{ $type->value }}.vendor_id" :label="__('Vendor')">
                                     @foreach ($vendors as $vendor)
                                         <flux:select.option :value="(string) $vendor->id">{{ $vendor->name }}</flux:select.option>
                                     @endforeach
                                 </flux:select>
                                 <div class="grid grid-cols-2 gap-2">
-                                    <flux:input type="time" wire:model="meals.{{ $type->value }}.start_time" label="Mulai ambil" />
-                                    <flux:input type="time" wire:model="meals.{{ $type->value }}.end_time" label="Selesai" />
+                                    <flux:input type="time" wire:model="meals.{{ $type->value }}.start_time" :label="__('Mulai ambil')" />
+                                    <flux:input type="time" wire:model="meals.{{ $type->value }}.end_time" :label="__('Selesai')" />
                                 </div>
                                 <div class="sm:col-span-2">
-                                    <p class="mb-1 text-sm font-medium">Porsi dipesan</p>
+                                    <p class="mb-1 text-sm font-medium">{{ __('Porsi dipesan') }}</p>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <label class="{{ $chip }}"><input type="radio" class="sr-only" value="auto" wire:model.live="meals.{{ $type->value }}.portions_mode"> Otomatis ({{ $recipients[$type->value] }} penerima)</label>
-                                        <label class="{{ $chip }}"><input type="radio" class="sr-only" value="fixed" wire:model.live="meals.{{ $type->value }}.portions_mode"> Angka</label>
+                                        <label class="{{ $chip }}"><input type="radio" class="sr-only" value="auto" wire:model.live="meals.{{ $type->value }}.portions_mode"> {{ __('Otomatis (:value penerima)', ['value' => $recipients[$type->value]]) }}</label>
+                                        <label class="{{ $chip }}"><input type="radio" class="sr-only" value="fixed" wire:model.live="meals.{{ $type->value }}.portions_mode"> {{ __('Angka') }}</label>
                                         @if (($meals[$type->value]['portions_mode'] ?? 'auto') === 'fixed')
-                                            <flux:input type="number" min="0" wire:model="meals.{{ $type->value }}.portions" class="w-24" aria-label="Jumlah porsi {{ $type->label() }}" />
+                                            <flux:input type="number" min="0" wire:model="meals.{{ $type->value }}.portions" class="w-24" :aria-label="__('Jumlah porsi :label', ['label' => $type->label()])" />
                                         @endif
                                     </div>
                                     <flux:error name="meals.{{ $type->value }}.portions" />
                                 </div>
                                 <div class="sm:col-span-2">
-                                    <flux:textarea wire:model="meals.{{ $type->value }}.menu" rows="3" label="Menu (opsional)"
-                                                   placeholder="Nasi kuning, telur, sambal&#10;Nasi, ikan woku, kangkung&#10;…"
+                                    <flux:textarea wire:model="meals.{{ $type->value }}.menu" rows="3" :label="__('Menu (opsional)')"
+                                                   :placeholder="__('Nasi kuning, telur, sambal Nasi, ikan woku, kangkung …')"
                                                    description="Satu baris = menu satu hari, dipakai bergilir. Satu baris saja = menu sama setiap hari. Kosong = &quot;Menu menyusul&quot;." />
                                 </div>
                             </div>
@@ -341,26 +341,26 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
 
         {{-- Langkah 3: jadwal yang sudah ada --}}
         <x-card class="mb-3">
-            <p class="{{ $label }} mb-2">3 · Bila jadwal sudah ada</p>
+            <p class="{{ $label }} mb-2">{{ __('3 · Bila jadwal sudah ada') }}</p>
             <flux:radio.group wire:model.live="existing">
-                <flux:radio value="skip" label="Lewati" description="Jadwal yang sudah ada tidak diubah." />
-                <flux:radio value="update" label="Perbarui dengan isian ini" description="Vendor, jam, porsi, dan menu diganti. Jadwal yang sudah ada penerimaannya tetap tidak diubah." />
+                <flux:radio value="skip" :label="__('Lewati')" :description="__('Jadwal yang sudah ada tidak diubah.')" />
+                <flux:radio value="update" :label="__('Perbarui dengan isian ini')" :description="__('Vendor, jam, porsi, dan menu diganti. Jadwal yang sudah ada penerimaannya tetap tidak diubah.')" />
             </flux:radio.group>
         </x-card>
 
         <div class="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-woka-100 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border dark:border-hutan-800 dark:bg-hutan-900/95">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <p class="text-sm" data-test="fill-plan">
-                    <strong>{{ $plan['create'] }}</strong> dibuat · <strong>{{ $plan['update'] }}</strong> diperbarui · <strong>{{ $plan['skip'] }}</strong> dilewati
+                    <strong>{{ $plan['create'] }}</strong> {{ __('dibuat ·') }} <strong>{{ $plan['update'] }}</strong> {{ __('diperbarui ·') }} <strong>{{ $plan['skip'] }}</strong> {{ __('dilewati') }}
                 </p>
-                <x-confirm-button action="runFill" :label="'Proses '.$plan['total'].' jadwal'" icon="bolt" variant="primary" size="base" class="w-full sm:w-auto"
-                                  title="Isi jadwal makan sekaligus?" :message="$plan['create'].' jadwal baru dibuat, '.$plan['update'].' diperbarui, '.$plan['skip'].' dilewati.'" confirmLabel="Proses" />
+                <x-confirm-button action="runFill" :label="__('Proses :total jadwal', ['total' => $plan['total']])" icon="bolt" variant="primary" size="base" class="w-full sm:w-auto"
+                                  :title="__('Isi jadwal makan sekaligus?')" :message="__(':create jadwal baru dibuat, :update diperbarui, :skip dilewati.', ['create' => $plan['create'], 'update' => $plan['update'], 'skip' => $plan['skip']])" :confirmLabel="__('Proses')" />
             </div>
         </div>
     @else
         {{-- Langkah 2: pilih jadwal --}}
         <x-card class="mb-3">
-            <p class="{{ $label }} mb-2">2 · Jadwal yang diubah</p>
+            <p class="{{ $label }} mb-2">{{ __('2 · Jadwal yang diubah') }}</p>
             <div class="flex flex-wrap gap-1.5">
                 @foreach ($types as $type)
                     <label class="{{ $chip }}" wire:key="ft-{{ $type->value }}">
@@ -370,8 +370,8 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
             </div>
             <flux:error name="edit.types" />
             <div class="mt-3">
-                <flux:select wire:model.live="edit.vendor_filter" label="Vendor">
-                    <flux:select.option value="">Semua vendor</flux:select.option>
+                <flux:select wire:model.live="edit.vendor_filter" :label="__('Vendor')">
+                    <flux:select.option value="">{{ __('Semua vendor') }}</flux:select.option>
                     @foreach ($allVendors as $vendor)
                         <flux:select.option :value="(string) $vendor->id">{{ $vendor->name }}</flux:select.option>
                     @endforeach
@@ -379,20 +379,20 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
             </div>
 
             <p class="mt-3 text-sm" data-test="matched-count">
-                <strong>{{ $matched->count() }}</strong> jadwal cocok
-                @if ($locked) · <span class="text-kunyit-700 dark:text-kunyit">{{ $locked }} sudah ada penerimaan (tidak diubah)</span>@endif
+                <strong>{{ $matched->count() }}</strong> {{ __('jadwal cocok') }}
+                @if ($locked) · <span class="text-kunyit-700 dark:text-kunyit">{{ __(':locked sudah ada penerimaan (tidak diubah)', ['locked' => $locked]) }}</span>@endif
             </p>
             @if ($matched->isNotEmpty())
                 <details class="mt-2 text-sm">
-                    <summary class="cursor-pointer font-semibold text-woka dark:text-woka-light">Lihat daftar</summary>
+                    <summary class="cursor-pointer font-semibold text-woka dark:text-woka-light">{{ __('Lihat daftar') }}</summary>
                     <ul class="mt-2 max-h-72 divide-y divide-woka-100 overflow-y-auto dark:divide-hutan-800">
                         @foreach ($matched->take(100) as $schedule)
                             <li class="flex items-start justify-between gap-2 py-1.5" wire:key="m-{{ $schedule->id }}">
                                 <span class="min-w-0">
                                     <span class="font-semibold">{{ tanggal($schedule->date, 'D, j M') }} · {{ $schedule->meal_type->label() }}</span>
-                                    <span class="block truncate text-xs text-hutan/60 dark:text-santan/60">{{ $schedule->vendor?->name }} · {{ $schedule->windowLabel() }} · {{ $schedule->portions_ordered }} porsi · {{ $schedule->menu }}</span>
+                                    <span class="block truncate text-xs text-hutan/60 dark:text-santan/60">{{ __(':name · :window_label · :portions_ordered porsi · :menu', ['name' => $schedule->vendor?->name, 'window_label' => $schedule->windowLabel(), 'portions_ordered' => $schedule->portions_ordered, 'menu' => $schedule->menu]) }}</span>
                                 </span>
-                                @if ($schedule->receipts_count > 0)<flux:badge size="sm" color="amber">{{ $schedule->receipts_count }} ttd</flux:badge>@endif
+                                @if ($schedule->receipts_count > 0)<flux:badge size="sm" color="amber">{{ __(':receipts_count ttd', ['receipts_count' => $schedule->receipts_count]) }}</flux:badge>@endif
                             </li>
                         @endforeach
                     </ul>
@@ -402,17 +402,17 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
 
         {{-- Langkah 3: perubahan --}}
         <x-card class="mb-3">
-            <p class="{{ $label }}">3 · Perubahan</p>
-            <p class="mt-0.5 text-xs text-hutan/60 dark:text-santan/60">Centang yang ingin diubah; bagian lain tetap seperti semula.</p>
+            <p class="{{ $label }}">{{ __('3 · Perubahan') }}</p>
+            <p class="mt-0.5 text-xs text-hutan/60 dark:text-santan/60">{{ __('Centang yang ingin diubah; bagian lain tetap seperti semula.') }}</p>
             <flux:error name="edit.changes" />
             @php
                 $changes = $edit['changes'] ?? [];
             @endphp
             <div class="mt-3 space-y-3">
                 <div class="rounded-xl border border-woka-100 p-3 dark:border-hutan-800">
-                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="vendor" wire:model.live="edit.changes" class="size-5 accent-woka"> Ganti vendor</label>
+                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="vendor" wire:model.live="edit.changes" class="size-5 accent-woka"> {{ __('Ganti vendor') }}</label>
                     @if (in_array('vendor', $changes, true))
-                        <flux:select wire:model="edit.vendor_id" class="mt-2" aria-label="Vendor baru">
+                        <flux:select wire:model="edit.vendor_id" class="mt-2" :aria-label="__('Vendor baru')">
                             @foreach ($vendors as $vendor)
                                 <flux:select.option :value="(string) $vendor->id">{{ $vendor->name }}</flux:select.option>
                             @endforeach
@@ -422,38 +422,38 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
                 </div>
 
                 <div class="rounded-xl border border-woka-100 p-3 dark:border-hutan-800">
-                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="time" wire:model.live="edit.changes" class="size-5 accent-woka"> Jam ambil</label>
+                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="time" wire:model.live="edit.changes" class="size-5 accent-woka"> {{ __('Jam ambil') }}</label>
                     @if (in_array('time', $changes, true))
                         <div class="mt-2 flex flex-wrap gap-2">
-                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="shift" wire:model.live="edit.time_mode"> Geser jam</label>
-                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="set" wire:model.live="edit.time_mode"> Atur jam</label>
+                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="shift" wire:model.live="edit.time_mode"> {{ __('Geser jam') }}</label>
+                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="set" wire:model.live="edit.time_mode"> {{ __('Atur jam') }}</label>
                         </div>
                         @if (($edit['time_mode'] ?? 'shift') === 'shift')
                             <div class="mt-2 flex flex-wrap items-center gap-2">
-                                <flux:input type="number" step="5" min="-240" max="240" wire:model="edit.shift_minutes" class="w-28" aria-label="Geser menit" />
-                                <span class="text-sm">menit (negatif = lebih awal)</span>
+                                <flux:input type="number" step="5" min="-240" max="240" wire:model="edit.shift_minutes" class="w-28" :aria-label="__('Geser menit')" />
+                                <span class="text-sm">{{ __('menit (negatif = lebih awal)') }}</span>
                             </div>
                             <flux:error name="edit.shift_minutes" />
                         @else
                             <div class="mt-2 grid grid-cols-2 gap-2">
-                                <flux:input type="time" wire:model="edit.start_time" label="Mulai ambil" />
-                                <flux:input type="time" wire:model="edit.end_time" label="Selesai" />
+                                <flux:input type="time" wire:model="edit.start_time" :label="__('Mulai ambil')" />
+                                <flux:input type="time" wire:model="edit.end_time" :label="__('Selesai')" />
                             </div>
                             @if (count($edit['types'] ?? []) > 1)
-                                <p class="mt-1 text-xs text-kunyit-700 dark:text-kunyit">Jam yang sama dipakai untuk semua waktu makan terpilih. Untuk banyak waktu makan, pakai Geser jam.</p>
+                                <p class="mt-1 text-xs text-kunyit-700 dark:text-kunyit">{{ __('Jam yang sama dipakai untuk semua waktu makan terpilih. Untuk banyak waktu makan, pakai Geser jam.') }}</p>
                             @endif
                         @endif
                     @endif
                 </div>
 
                 <div class="rounded-xl border border-woka-100 p-3 dark:border-hutan-800">
-                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="portions" wire:model.live="edit.changes" class="size-5 accent-woka"> Porsi dipesan</label>
+                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="portions" wire:model.live="edit.changes" class="size-5 accent-woka"> {{ __('Porsi dipesan') }}</label>
                     @if (in_array('portions', $changes, true))
                         <div class="mt-2 flex flex-wrap items-center gap-2">
-                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="auto" wire:model.live="edit.portions_mode"> Sesuai jumlah penerima</label>
-                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="fixed" wire:model.live="edit.portions_mode"> Angka</label>
+                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="auto" wire:model.live="edit.portions_mode"> {{ __('Sesuai jumlah penerima') }}</label>
+                            <label class="{{ $chip }}"><input type="radio" class="sr-only" value="fixed" wire:model.live="edit.portions_mode"> {{ __('Angka') }}</label>
                             @if (($edit['portions_mode'] ?? 'auto') === 'fixed')
-                                <flux:input type="number" min="0" wire:model="edit.portions" class="w-24" aria-label="Jumlah porsi" />
+                                <flux:input type="number" min="0" wire:model="edit.portions" class="w-24" :aria-label="__('Jumlah porsi')" />
                             @endif
                         </div>
                         <flux:error name="edit.portions" />
@@ -461,9 +461,9 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
                 </div>
 
                 <div class="rounded-xl border border-woka-100 p-3 dark:border-hutan-800">
-                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="menu" wire:model.live="edit.changes" class="size-5 accent-woka"> Menu</label>
+                    <label class="flex items-center gap-2 font-semibold"><input type="checkbox" value="menu" wire:model.live="edit.changes" class="size-5 accent-woka"> {{ __('Menu') }}</label>
                     @if (in_array('menu', $changes, true))
-                        <flux:textarea wire:model="edit.menu" rows="3" class="mt-2" placeholder="Satu baris = menu satu hari (bergilir per waktu makan)" aria-label="Menu baru" />
+                        <flux:textarea wire:model="edit.menu" rows="3" class="mt-2" :placeholder="__('Satu baris = menu satu hari (bergilir per waktu makan)')" :aria-label="__('Menu baru')" />
                         <flux:error name="edit.menu" />
                     @endif
                 </div>
@@ -472,10 +472,10 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
 
         <div class="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-woka-100 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border dark:border-hutan-800 dark:bg-hutan-900/95">
             <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-                <x-confirm-button action="runDelete" :label="'Hapus '.($matched->count() - $locked)" icon="trash" variant="danger" size="base"
-                                  title="Hapus jadwal terpilih?" :message="($matched->count() - $locked).' jadwal tanpa penerimaan akan dihapus. Jadwal yang sudah ada penerimaannya tetap disimpan.'" confirmLabel="Ya, hapus" />
-                <x-confirm-button action="runChange" :label="'Ubah '.($matched->count() - $locked).' jadwal'" icon="check" variant="primary" size="base"
-                                  title="Terapkan perubahan?" :message="'Perubahan diterapkan ke '.($matched->count() - $locked).' jadwal tanpa penerimaan.'" confirmLabel="Terapkan" />
+                <x-confirm-button action="runDelete" :label="__('Hapus :value', ['value' => ($matched->count() - $locked)])" icon="trash" variant="danger" size="base"
+                                  :title="__('Hapus jadwal terpilih?')" :message="__(':value jadwal tanpa penerimaan akan dihapus. Jadwal yang sudah ada penerimaannya tetap disimpan.', ['value' => ($matched->count() - $locked)])" :confirmLabel="__('Ya, hapus')" />
+                <x-confirm-button action="runChange" :label="__('Ubah :value jadwal', ['value' => ($matched->count() - $locked)])" icon="check" variant="primary" size="base"
+                                  :title="__('Terapkan perubahan?')" :message="__('Perubahan diterapkan ke :value jadwal tanpa penerimaan.', ['value' => ($matched->count() - $locked)])" :confirmLabel="__('Terapkan')" />
             </div>
         </div>
     @endif

@@ -56,7 +56,7 @@ new #[Title('Jadwal makan')] class extends Component {
 
         $setTypes->handle($validator->validated()['types'], auth()->user(), $validator->validated()['staff_types'] ?? []);
         $this->showNonResident = false;
-        Flux::toast(variant: 'success', text: 'Konsumsi peserta tidak asrama & tim tersimpan.');
+        Flux::toast(variant: 'success', text: __('Konsumsi peserta tidak asrama & tim tersimpan.'));
     }
 
     protected function resetForm(?string $date = null, ?string $type = null): void
@@ -128,7 +128,7 @@ new #[Title('Jadwal makan')] class extends Component {
         $this->authorize($schedule ? 'update' : 'create', $schedule ?? MealSchedule::class);
         $this->resetErrorBag();
 
-        $validator = Validator::make($this->form, MealScheduleRequest::rulesFor(), [], ['meal_type' => 'waktu makan', 'vendor_id' => 'vendor', 'start_time' => 'jam mulai', 'end_time' => 'jam selesai', 'portions_ordered' => 'porsi dipesan']);
+        $validator = Validator::make($this->form, MealScheduleRequest::rulesFor(), [], ['meal_type' => __('waktu makan'), 'vendor_id' => __('vendor'), 'start_time' => __('jam mulai'), 'end_time' => __('jam selesai'), 'portions_ordered' => __('porsi dipesan')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['form.'.$k => $m])->all());
         }
@@ -142,7 +142,7 @@ new #[Title('Jadwal makan')] class extends Component {
         }
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Jadwal makan tersimpan.');
+        Flux::toast(variant: 'success', text: __('Jadwal makan tersimpan.'));
     }
 
     public function delete(int $id): void
@@ -151,20 +151,20 @@ new #[Title('Jadwal makan')] class extends Component {
 
         // Super admin melewati policy, jadi cek penerimaan tetap eksplisit.
         if (! auth()->user()->can('delete', $schedule) || $schedule->receipts()->exists()) {
-            Flux::toast(variant: 'danger', text: 'Jadwal yang sudah ada penerimaannya tidak bisa dihapus.');
+            Flux::toast(variant: 'danger', text: __('Jadwal yang sudah ada penerimaannya tidak bisa dihapus.'));
 
             return;
         }
 
         $schedule->delete();
-        Flux::toast(text: 'Jadwal dihapus.');
+        Flux::toast(text: __('Jadwal dihapus.'));
     }
 
     public function duplicate(ManageMealSchedules $manage): void
     {
         $this->authorize('create', MealSchedule::class);
         $count = $manage->duplicateWeek(CarbonImmutable::parse($this->week), auth()->user());
-        Flux::toast(variant: 'success', text: "{$count} jadwal disalin ke minggu berikutnya.");
+        Flux::toast(variant: 'success', text: __(':count jadwal disalin ke minggu berikutnya.', ['count' => $count]));
         $this->shift(1);
     }
 
@@ -187,22 +187,22 @@ new #[Title('Jadwal makan')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Jadwal makan" subtitle="Sarapan, snack, makan siang, dan makan malam per hari beserta vendor dan rentang pengambilan.">
+    <x-page-header :title="__('Jadwal makan')" :subtitle="__('Sarapan, snack, makan siang, dan makan malam per hari beserta vendor dan rentang pengambilan.')">
         <x-slot:actions>
             @can('meal.manage')
-                <flux:button icon="adjustments-horizontal" wire:click="$set('showNonResident', true)">Penerima konsumsi</flux:button>
+                <flux:button icon="adjustments-horizontal" wire:click="$set('showNonResident', true)">{{ __('Penerima konsumsi') }}</flux:button>
             @endcan
-            <flux:button icon="bolt" :href="route('meals.schedules.bulk', ['dari' => $start->toDateString()])" wire:navigate>Isi & ubah massal</flux:button>
-            <x-confirm-button action="duplicate" label="Salin ke minggu depan" icon="document-duplicate" variant="filled" size="base"
-                              title="Salin jadwal minggu ini?" message="Jadwal makan utama minggu ini disalin ke minggu berikutnya (snack tidak ikut). Jadwal yang sudah ada tidak ditimpa." confirmLabel="Salin" />
-            <flux:button variant="primary" icon="plus" wire:click="create">Jadwal baru</flux:button>
+            <flux:button icon="bolt" :href="route('meals.schedules.bulk', ['dari' => $start->toDateString()])" wire:navigate>{{ __('Isi & ubah massal') }}</flux:button>
+            <x-confirm-button action="duplicate" :label="__('Salin ke minggu depan')" icon="document-duplicate" variant="filled" size="base"
+                              :title="__('Salin jadwal minggu ini?')" :message="__('Jadwal makan utama minggu ini disalin ke minggu berikutnya (snack tidak ikut). Jadwal yang sudah ada tidak ditimpa.')" :confirmLabel="__('Salin')" />
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Jadwal baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 flex items-center gap-2">
-        <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" aria-label="Minggu sebelumnya" />
+        <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" :aria-label="__('Minggu sebelumnya')" />
         <p class="font-display text-lg font-bold">{{ tanggal($start, 'j M') }} – {{ tanggal($start->endOfWeek()) }}</p>
-        <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" aria-label="Minggu berikutnya" />
+        <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" :aria-label="__('Minggu berikutnya')" />
     </div>
 
     <div class="space-y-4">
@@ -220,18 +220,18 @@ new #[Title('Jadwal makan')] class extends Component {
                                         <x-status-badge :status="$schedule->meal_type" />
                                         <p class="mt-1 text-sm font-semibold">{{ $schedule->vendor->name }}</p>
                                         <p class="line-clamp-2 text-sm">{{ $schedule->menu }}</p>
-                                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $schedule->windowLabel() }} · {{ $schedule->receipts_count }}/{{ $schedule->portions_ordered }} porsi</p>
+                                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __(':window_label · :receipts_count/:portions_ordered porsi', ['window_label' => $schedule->windowLabel(), 'receipts_count' => $schedule->receipts_count, 'portions_ordered' => $schedule->portions_ordered]) }}</p>
                                         @if ($schedule->extended_at)
-                                            <p class="text-xs font-semibold text-kunyit-700 dark:text-kunyit">Diperpanjang · {{ $schedule->late_note }}</p>
+                                            <p class="text-xs font-semibold text-kunyit-700 dark:text-kunyit">{{ __('Diperpanjang · :late_note', ['late_note' => $schedule->late_note]) }}</p>
                                         @endif
                                     </div>
                                     <div class="flex shrink-0 flex-col">
-                                        <flux:button size="xs" variant="ghost" icon="truck" :href="route('meals.deliveries.create', ['jadwal' => $schedule->id])" wire:navigate aria-label="Input konsumsi" />
-                                        <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="edit({{ $schedule->id }})" aria-label="Ubah" />
+                                        <flux:button size="xs" variant="ghost" icon="truck" :href="route('meals.deliveries.create', ['jadwal' => $schedule->id])" wire:navigate :aria-label="__('Input konsumsi')" />
+                                        <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="edit({{ $schedule->id }})" :aria-label="__('Ubah')" />
                                         @if ($schedule->date->isToday())
                                             <livewire:meals.extend-window :schedule="$schedule" :with-label="false" :key="'ext-'.$schedule->id" />
                                         @endif
-                                        <flux:button size="xs" variant="ghost" icon="trash" wire:click="delete({{ $schedule->id }})" wire:confirm="Hapus jadwal ini?" aria-label="Hapus" />
+                                        <flux:button size="xs" variant="ghost" icon="trash" wire:click="delete({{ $schedule->id }})" wire:confirm="{{ __('Hapus jadwal ini?') }}" :aria-label="__('Hapus')" />
                                     </div>
                                 </div>
                             </x-card>
@@ -251,30 +251,29 @@ new #[Title('Jadwal makan')] class extends Component {
         <flux:modal wire:model.self="showNonResident" class="w-full max-w-md">
             <form wire:submit="saveNonResident" class="space-y-4">
                 <div>
-                    <flux:heading size="lg">Penerima konsumsi</flux:heading>
+                    <flux:heading size="lg">{{ __('Penerima konsumsi') }}</flux:heading>
                     <flux:text class="mt-1">
-                        {{ $nonResidentCount }} peserta terdaftar tidak tinggal di asrama. Centang konsumsi yang tetap mereka terima;
-                        jenis lain tidak dihitung di porsi, monitor, maupun daftar konsumsi mereka.
+                        {{ __(':non_resident_count peserta terdaftar tidak tinggal di asrama. Centang konsumsi yang tetap mereka terima; jenis lain tidak dihitung di porsi, monitor, maupun daftar konsumsi mereka.', ['non_resident_count' => $nonResidentCount]) }}
                     </flux:text>
                 </div>
-                <flux:checkbox.group wire:model="nonResidentTypes" label="Konsumsi peserta tidak asrama">
+                <flux:checkbox.group wire:model="nonResidentTypes" :label="__('Konsumsi peserta tidak asrama')">
                     @foreach ($types as $type)
                         <flux:checkbox :value="$type->value" :label="$type->label()" />
                     @endforeach
                 </flux:checkbox.group>
                 <div>
-                    <flux:heading size="sm">Tim pengajar & tim kerja</flux:heading>
-                    <flux:text class="mt-1 text-sm">{{ $staffCount }} akun ditandai <em>Menerima konsumsi</em> di Pengguna & Tim. Mereka menandatangani penerimaan seperti peserta untuk jenis berikut.</flux:text>
+                    <flux:heading size="sm">{{ __('Tim pengajar & tim kerja') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm">{{ __(':staff_count akun ditandai', ['staff_count' => $staffCount]) }} <em>{{ __('Menerima konsumsi') }}</em> {{ __('di Pengguna & Tim. Mereka menandatangani penerimaan seperti peserta untuk jenis berikut.') }}</flux:text>
                 </div>
-                <flux:checkbox.group wire:model="staffTypes" label="Konsumsi tim">
+                <flux:checkbox.group wire:model="staffTypes" :label="__('Konsumsi tim')">
                     @foreach ($types as $type)
                         <flux:checkbox :value="$type->value" :label="$type->label()" />
                     @endforeach
                 </flux:checkbox.group>
                 <flux:error name="nonResidentTypes" />
                 <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary">Simpan</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
                 </div>
             </form>
         </flux:modal>
@@ -282,29 +281,29 @@ new #[Title('Jadwal makan')] class extends Component {
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah jadwal makan' : 'Jadwal makan baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah jadwal makan') : __('Jadwal makan baru') }}</flux:heading>
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="form.date" type="date" label="Tanggal" />
-                <flux:select wire:model.live="form.meal_type" label="Waktu makan">
+                <flux:input wire:model="form.date" type="date" :label="__('Tanggal')" />
+                <flux:select wire:model.live="form.meal_type" :label="__('Waktu makan')">
                     @foreach ($types as $type)
                         <flux:select.option :value="$type->value">{{ $type->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>
-            <flux:select wire:model="form.vendor_id" label="Vendor">
+            <flux:select wire:model="form.vendor_id" :label="__('Vendor')">
                 @foreach ($vendors as $vendor)
                     <flux:select.option :value="$vendor->id">{{ $vendor->name }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:textarea wire:model="form.menu" label="Menu" rows="2" placeholder="Nasi, ikan woku, sayur kangkung, pisang" />
+            <flux:textarea wire:model="form.menu" :label="__('Menu')" rows="2" :placeholder="__('Nasi, ikan woku, sayur kangkung, pisang')" />
             <div class="grid grid-cols-3 gap-3">
-                <flux:input wire:model="form.start_time" type="time" label="Mulai ambil" />
-                <flux:input wire:model="form.end_time" type="time" label="Selesai" />
-                <flux:input wire:model="form.portions_ordered" type="number" min="0" label="Porsi" />
+                <flux:input wire:model="form.start_time" type="time" :label="__('Mulai ambil')" />
+                <flux:input wire:model="form.end_time" type="time" :label="__('Selesai')" />
+                <flux:input wire:model="form.portions_ordered" type="number" min="0" :label="__('Porsi')" />
             </div>
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

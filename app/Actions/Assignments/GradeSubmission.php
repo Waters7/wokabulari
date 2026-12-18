@@ -27,7 +27,7 @@ class GradeSubmission
         $assignment = $submission->assignment;
 
         if ($score < 0 || $score > $assignment->max_score) {
-            throw new InvalidArgumentException('Nilai harus 0–'.angka($assignment->max_score).'.');
+            throw new InvalidArgumentException(__('Nilai harus 0–:max_score.', ['max_score' => angka($assignment->max_score)]));
         }
 
         $submission->fill([
@@ -52,7 +52,7 @@ class GradeSubmission
     public function requestRevision(AssignmentSubmission $submission, User $grader, string $feedback, ?UploadedFile $voiceNote = null): AssignmentSubmission
     {
         if (trim($feedback) === '' && ! $voiceNote) {
-            throw new InvalidArgumentException('Tuliskan apa yang perlu diperbaiki.');
+            throw new InvalidArgumentException(__('Tuliskan apa yang perlu diperbaiki.'));
         }
 
         $submission->fill([

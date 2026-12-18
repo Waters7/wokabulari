@@ -17,7 +17,7 @@ class DeleteCancelledSession
     public function handle(LearningSession $session): void
     {
         if ($session->status !== SessionStatus::Cancelled) {
-            throw new InvalidArgumentException('Hanya sesi yang dibatalkan yang bisa dihapus. Batalkan sesinya dulu.');
+            throw new InvalidArgumentException(__('Hanya sesi yang dibatalkan yang bisa dihapus. Batalkan sesinya dulu.'));
         }
 
         $attached = array_keys(array_filter([
@@ -31,7 +31,7 @@ class DeleteCancelledSession
         ]));
 
         if ($attached !== []) {
-            throw new InvalidArgumentException('Sesi ini masih berisi '.implode(', ', $attached).'. Pindahkan atau hapus dulu, lalu hapus sesinya.');
+            throw new InvalidArgumentException(__('Sesi ini masih berisi :value. Pindahkan atau hapus dulu, lalu hapus sesinya.', ['value' => implode(', ', $attached)]));
         }
 
         $session->delete();

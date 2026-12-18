@@ -14,12 +14,12 @@ class HealthCheckReminderNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Jadwal pantau: '.$this->action->report->user->name;
+        return __('Jadwal pantau: :this', ['this' => $this->action->report->user->name]);
     }
 
     public function body(): string
     {
-        return 'Pemantauan kondisi dijadwalkan pukul '.jam($this->action->next_check_at).' WITA.';
+        return __('Pemantauan kondisi dijadwalkan pukul :next_check_at WITA.', ['next_check_at' => jam($this->action->next_check_at)]);
     }
 
     public function url(): ?string

@@ -19,11 +19,11 @@ class ApproveDailyAttendance
     public function handle(User $approver, User $participant, CarbonInterface|string $date, AttendanceStatus $status, string $note): DailyAttendance
     {
         if (trim($note) === '') {
-            throw new InvalidArgumentException('Alasan wajib diisi.');
+            throw new InvalidArgumentException(__('Alasan wajib diisi.'));
         }
 
         if ($status === AttendanceStatus::Rejected) {
-            throw new InvalidArgumentException('Status tidak valid.');
+            throw new InvalidArgumentException(__('Status tidak valid.'));
         }
 
         $date = Carbon::parse($date)->toDateString();

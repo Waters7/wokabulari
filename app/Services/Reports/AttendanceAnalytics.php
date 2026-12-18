@@ -127,7 +127,7 @@ class AttendanceAnalytics
     /** Label status untuk tabel, termasuk "Tidak absen". */
     public static function label(string $key): string
     {
-        return $key === 'missing' ? 'Tidak absen' : AttendanceStatus::from($key)->label();
+        return $key === 'missing' ? __('Tidak absen') : AttendanceStatus::from($key)->label();
     }
 
     protected function isExpected(?Batch $batch, CarbonImmutable $date): bool

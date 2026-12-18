@@ -71,19 +71,19 @@ class ImageService
     protected function decodeDataUri(string $dataUri, array $allowedMimes): ImageInterface
     {
         if (! preg_match('#^data:(image/[a-z+]+);base64,#', $dataUri, $matches) || ! in_array($matches[1], $allowedMimes, true)) {
-            throw new InvalidArgumentException('Format gambar tidak valid.');
+            throw new InvalidArgumentException(__('Format gambar tidak valid.'));
         }
 
         $binary = base64_decode(substr($dataUri, strlen($matches[0])), true);
 
         if ($binary === false || strlen($binary) > self::MAX_DATA_URI_BYTES) {
-            throw new InvalidArgumentException('Ukuran gambar terlalu besar atau rusak.');
+            throw new InvalidArgumentException(__('Ukuran gambar terlalu besar atau rusak.'));
         }
 
         // Pastikan isi benar-benar gambar sesuai MIME (bukan sekadar header).
         $realMime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($binary);
         if (! in_array($realMime, $allowedMimes, true)) {
-            throw new InvalidArgumentException('Isi berkas bukan gambar yang diizinkan.');
+            throw new InvalidArgumentException(__('Isi berkas bukan gambar yang diizinkan.'));
         }
 
         return $this->manager()->decodeBinary($binary);

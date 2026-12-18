@@ -35,7 +35,7 @@ new #[Title('Aspek penilaian')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => 'nama aspek', 'language_id' => 'bahasa', 'description' => 'petunjuk', 'source_aspect' => 'sumber saran nilai', 'sort_order' => 'urutan'];
+        return ['name' => __('nama aspek'), 'language_id' => 'bahasa', 'description' => 'petunjuk', 'source_aspect' => __('sumber saran nilai'), 'sort_order' => 'urutan'];
     }
 
     protected function fillFrom(Model $model): array
@@ -63,8 +63,8 @@ new #[Title('Aspek penilaian')] class extends Component {
     protected function deleteBlockedReason(Model $model): ?string
     {
         return match (true) {
-            $model->isBuiltIn() => 'Aspek bawaan tidak bisa dihapus. Nonaktifkan saja bila tidak dipakai.',
-            $model->scores()->exists() => 'Aspek sudah berisi nilai peserta. Nonaktifkan saja agar tidak bisa dipilih lagi.',
+            $model->isBuiltIn() => __('Aspek bawaan tidak bisa dihapus. Nonaktifkan saja bila tidak dipakai.'),
+            $model->scores()->exists() => __('Aspek sudah berisi nilai peserta. Nonaktifkan saja agar tidak bisa dipilih lagi.'),
             default => null,
         };
     }
@@ -74,7 +74,7 @@ new #[Title('Aspek penilaian')] class extends Component {
         $aspect = AssessmentAspect::query()->findOrFail($id);
         $this->authorize('update', $aspect);
         $aspect->update(['is_active' => ! $aspect->is_active]);
-        Flux::toast(text: $aspect->is_active ? "{$aspect->name} diaktifkan." : "{$aspect->name} dinonaktifkan; tidak muncul lagi di pilihan pengajar.");
+        Flux::toast(text: $aspect->is_active ? "{$aspect->name} diaktifkan." : __(':aspect dinonaktifkan; tidak muncul lagi di pilihan pengajar.', ['aspect' => $aspect->name]));
     }
 
     public function with(): array
@@ -91,22 +91,22 @@ new #[Title('Aspek penilaian')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Aspek penilaian" subtitle="Daftar aspek untuk penilaian mingguan/bulanan. Pengajar memilih aspek yang dinilai untuk tiap kelas.">
+    <x-page-header :title="__('Aspek penilaian')" :subtitle="__('Daftar aspek untuk penilaian mingguan/bulanan. Pengajar memilih aspek yang dinilai untuk tiap kelas.')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="create">Aspek baru</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Aspek baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <x-card class="mb-4">
         <ol class="grid gap-3 text-sm sm:grid-cols-3">
-            <li class="flex gap-2"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-woka-50 text-xs font-bold text-woka dark:bg-hutan-800 dark:text-woka-light">1</span><span>Admin menambah aspek di sini, umum atau khusus satu bahasa (mis. <em>Hanzi</em> untuk Mandarin).</span></li>
-            <li class="flex gap-2"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-woka-50 text-xs font-bold text-woka dark:bg-hutan-800 dark:text-woka-light">2</span><span>Aspek <strong>bawaan</strong> otomatis dipakai kelas yang belum memilih aspek sendiri.</span></li>
-            <li class="flex gap-2"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-woka-50 text-xs font-bold text-woka dark:bg-hutan-800 dark:text-woka-light">3</span><span>Pengajar memilih aspek kelasnya di <strong>Penilaian Periodik → Atur aspek</strong>.</span></li>
+            <li class="flex gap-2"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-woka-50 text-xs font-bold text-woka dark:bg-hutan-800 dark:text-woka-light">1</span><span>{{ __('Admin menambah aspek di sini, umum atau khusus satu bahasa (mis.') }} <em>{{ __('Hanzi') }}</em> {{ __('untuk Mandarin).') }}</span></li>
+            <li class="flex gap-2"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-woka-50 text-xs font-bold text-woka dark:bg-hutan-800 dark:text-woka-light">2</span><span>{{ __('Aspek') }} <strong>{{ __('bawaan') }}</strong> {{ __('otomatis dipakai kelas yang belum memilih aspek sendiri.') }}</span></li>
+            <li class="flex gap-2"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-woka-50 text-xs font-bold text-woka dark:bg-hutan-800 dark:text-woka-light">3</span><span>{{ __('Pengajar memilih aspek kelasnya di') }} <strong>{{ __('Penilaian Periodik → Atur aspek') }}</strong>.</span></li>
         </ol>
     </x-card>
 
     <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        @foreach (['' => 'Semua', 'general' => 'Semua bahasa'] + $languages->mapWithKeys(fn ($l) => [(string) $l->id => $l->name])->all() as $value => $label)
+        @foreach (['' => __('Semua'), 'general' => __('Semua bahasa')] + $languages->mapWithKeys(fn ($l) => [(string) $l->id => $l->name])->all() as $value => $label)
             <button type="button" wire:click="$set('languageFilter', '{{ $value }}')" wire:key="lf-{{ $value ?: 'all' }}"
                     @class(['shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition',
                         'border-woka bg-woka text-white' => $languageFilter === (string) $value,
@@ -123,15 +123,15 @@ new #[Title('Aspek penilaian')] class extends Component {
                     <div class="min-w-0">
                         <p class="font-display text-lg font-bold leading-tight">{{ $aspect->name }}</p>
                         <div class="mt-1 flex flex-wrap gap-1">
-                            <flux:badge size="sm" color="{{ $aspect->language ? 'sky' : 'zinc' }}">{{ $aspect->language?->name ?? 'Semua bahasa' }}</flux:badge>
-                            @if ($aspect->is_default)<flux:badge size="sm" color="green">Bawaan</flux:badge>@endif
-                            @unless ($aspect->is_active)<flux:badge size="sm" color="red">Nonaktif</flux:badge>@endunless
+                            <flux:badge size="sm" color="{{ $aspect->language ? 'sky' : 'zinc' }}">{{ $aspect->language?->name ?? __('Semua bahasa') }}</flux:badge>
+                            @if ($aspect->is_default)<flux:badge size="sm" color="green">{{ __('Bawaan') }}</flux:badge>@endif
+                            @unless ($aspect->is_active)<flux:badge size="sm" color="red">{{ __('Nonaktif') }}</flux:badge>@endunless
                         </div>
                     </div>
                     <div class="flex shrink-0">
-                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $aspect->id }})" aria-label="Ubah {{ $aspect->name }}" />
+                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $aspect->id }})" :aria-label="__('Ubah :name', ['name' => $aspect->name])" />
                         @unless ($aspect->isBuiltIn() || $aspect->scores_count > 0)
-                            <x-confirm-button action="delete({{ $aspect->id }})" title="Hapus aspek {{ $aspect->name }}?" />
+                            <x-confirm-button action="delete({{ $aspect->id }})" :title="__('Hapus aspek :name?', ['name' => $aspect->name])" />
                         @endunless
                     </div>
                 </div>
@@ -139,43 +139,43 @@ new #[Title('Aspek penilaian')] class extends Component {
                     <p class="mt-2 text-sm text-hutan/70 dark:text-santan/70">{{ $aspect->description }}</p>
                 @endif
                 <dl class="mt-3 space-y-1 text-sm">
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">Saran nilai dari</dt><dd class="text-end font-semibold">{{ $aspect->source_aspect ? 'komponen '.$aspect->source_aspect->label() : 'diisi manual' }}</dd></div>
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">Dipakai</dt><dd class="text-end font-semibold">{{ $aspect->classrooms_count }} kelas memilih · {{ angka($aspect->scores_count) }} nilai</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Saran nilai dari') }}</dt><dd class="text-end font-semibold">{{ $aspect->source_aspect ? __('komponen :aspect', ['aspect' => $aspect->source_aspect->label()]) : __('diisi manual') }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Dipakai') }}</dt><dd class="text-end font-semibold">{{ __(':classrooms_count kelas memilih · :count nilai', ['classrooms_count' => $aspect->classrooms_count, 'count' => angka($aspect->scores_count)]) }}</dd></div>
                 </dl>
                 <div class="mt-3 border-t border-woka-100 pt-2 dark:border-hutan-800">
                     <button type="button" wire:click="toggleActive({{ $aspect->id }})" class="text-sm font-semibold text-woka hover:underline dark:text-woka-light">
-                        {{ $aspect->is_active ? 'Nonaktifkan' : 'Aktifkan lagi' }}
+                        {{ $aspect->is_active ? __('Nonaktifkan') : __('Aktifkan lagi') }}
                     </button>
                 </div>
             </x-card>
         @empty
-            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="adjustments-horizontal" title="Belum ada aspek untuk filter ini" />
+            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="adjustments-horizontal" :title="__('Belum ada aspek untuk filter ini')" />
         @endforelse
     </div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah aspek' : 'Aspek baru' }}</flux:heading>
-            <flux:input wire:model="form.name" label="Nama aspek" placeholder="Pengucapan, Hanzi, Kanji…" required />
-            <flux:select wire:model="form.language_id" label="Berlaku untuk">
-                <flux:select.option value="">Semua bahasa</flux:select.option>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah aspek') : __('Aspek baru') }}</flux:heading>
+            <flux:input wire:model="form.name" :label="__('Nama aspek')" :placeholder="__('Pengucapan, Hanzi, Kanji…')" required />
+            <flux:select wire:model="form.language_id" :label="__('Berlaku untuk')">
+                <flux:select.option value="">{{ __('Semua bahasa') }}</flux:select.option>
                 @foreach ($languages as $language)
-                    <flux:select.option :value="(string) $language->id">Khusus {{ $language->name }}</flux:select.option>
+                    <flux:select.option :value="(string) $language->id">{{ __('Khusus :name', ['name' => $language->name]) }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:textarea wire:model="form.description" label="Petunjuk penilaian (opsional)" rows="2" placeholder="Apa yang dinilai pada aspek ini" />
-            <flux:select wire:model="form.source_aspect" label="Saran nilai otomatis dari" description="Rata-rata komponen sesi, quiz, dan tugas beraspek ini pada periode tersebut.">
-                <flux:select.option value="">Tidak ada (diisi manual)</flux:select.option>
+            <flux:textarea wire:model="form.description" :label="__('Petunjuk penilaian (opsional)')" rows="2" :placeholder="__('Apa yang dinilai pada aspek ini')" />
+            <flux:select wire:model="form.source_aspect" :label="__('Saran nilai otomatis dari')" :description="__('Rata-rata komponen sesi, quiz, dan tugas beraspek ini pada periode tersebut.')">
+                <flux:select.option value="">{{ __('Tidak ada (diisi manual)') }}</flux:select.option>
                 @foreach ($sources as $source)
-                    <flux:select.option :value="$source->value">Komponen {{ $source->label() }}</flux:select.option>
+                    <flux:select.option :value="$source->value">{{ __('Komponen :label', ['label' => $source->label()]) }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:input type="number" wire:model="form.sort_order" label="Urutan tampil" min="0" max="9999" description="Angka kecil tampil lebih dulu." />
-            <flux:switch wire:model="form.is_default" label="Aspek bawaan" description="Otomatis dipakai kelas yang belum memilih aspek sendiri." />
-            <flux:switch wire:model="form.is_active" label="Aktif" description="Aspek nonaktif tidak muncul di pilihan pengajar; nilai lama tetap tersimpan." />
+            <flux:input type="number" wire:model="form.sort_order" :label="__('Urutan tampil')" min="0" max="9999" :description="__('Angka kecil tampil lebih dulu.')" />
+            <flux:switch wire:model="form.is_default" :label="__('Aspek bawaan')" :description="__('Otomatis dipakai kelas yang belum memilih aspek sendiri.')" />
+            <flux:switch wire:model="form.is_active" :label="__('Aktif')" :description="__('Aspek nonaktif tidak muncul di pilihan pengajar; nilai lama tetap tersimpan.')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

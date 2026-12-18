@@ -14,9 +14,9 @@ enum ReviewStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Menunggu',
-            self::Approved => 'Disetujui',
-            self::Rejected => 'Ditolak',
+            self::Pending => __('Menunggu'),
+            self::Approved => __('Disetujui'),
+            self::Rejected => __('Ditolak'),
         };
     }
 

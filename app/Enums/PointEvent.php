@@ -28,22 +28,22 @@ enum PointEvent: string
     public function label(): string
     {
         return match ($this) {
-            self::DailyAttendanceOnTime => 'Absen harian tepat waktu',
-            self::SessionCode => 'Input kode sesi',
-            self::DormAttendanceOnTime => 'Absen asrama tepat waktu',
-            self::MealReceipt => 'Isi tanda terima konsumsi',
-            self::AssignmentOnTime => 'Tugas tepat waktu',
-            self::AssignmentHighScore => 'Nilai tugas ≥ 85',
-            self::QuizCompleted => 'Mengerjakan quiz',
-            self::QuizPerfect => 'Skor quiz sempurna',
-            self::WeeklyRating => 'Isi rating mingguan',
-            self::ProgramEvaluation => 'Isi evaluasi program',
-            self::Absent => 'Alpa',
-            self::DailyAttendanceLate => 'Terlambat absen harian',
-            self::DormAttendanceLate => 'Terlambat absen asrama',
-            self::LateReturn => 'Terlambat kembali ke asrama',
-            self::Manual => 'Penyesuaian admin',
-            self::Custom => 'Komponen tambahan',
+            self::DailyAttendanceOnTime => __('Absen harian tepat waktu'),
+            self::SessionCode => __('Input kode sesi'),
+            self::DormAttendanceOnTime => __('Absen asrama tepat waktu'),
+            self::MealReceipt => __('Isi tanda terima konsumsi'),
+            self::AssignmentOnTime => __('Tugas tepat waktu'),
+            self::AssignmentHighScore => __('Nilai tugas ≥ 85'),
+            self::QuizCompleted => __('Mengerjakan quiz'),
+            self::QuizPerfect => __('Skor quiz sempurna'),
+            self::WeeklyRating => __('Isi rating mingguan'),
+            self::ProgramEvaluation => __('Isi evaluasi program'),
+            self::Absent => __('Alpa'),
+            self::DailyAttendanceLate => __('Terlambat absen harian'),
+            self::DormAttendanceLate => __('Terlambat absen asrama'),
+            self::LateReturn => __('Terlambat kembali ke asrama'),
+            self::Manual => __('Penyesuaian admin'),
+            self::Custom => __('Komponen tambahan'),
         };
     }
 

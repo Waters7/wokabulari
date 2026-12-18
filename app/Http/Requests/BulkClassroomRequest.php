@@ -40,9 +40,9 @@ class BulkClassroomRequest extends FormRequest
     public static function messagesFor(): array
     {
         return [
-            'user_ids.required' => 'Pilih peserta dulu.',
-            'classroom_id.required_if' => 'Pilih kelas tujuan.',
-            'classroom_ids.required_if' => 'Pilih minimal satu kelas.',
+            'user_ids.required' => __('Pilih peserta dulu.'),
+            'classroom_id.required_if' => __('Pilih kelas tujuan.'),
+            'classroom_ids.required_if' => __('Pilih minimal satu kelas.'),
         ];
     }
 }

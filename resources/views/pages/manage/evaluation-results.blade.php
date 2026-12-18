@@ -19,11 +19,11 @@ new #[Title('Hasil survei')] class extends Component {
     public function indexLabel(?float $index): array
     {
         return match (true) {
-            $index === null => ['Belum ada data', 'zinc'],
-            $index >= 80 => ['Sangat baik', 'green'],
-            $index >= 60 => ['Baik', 'teal'],
-            $index >= 40 => ['Cukup', 'amber'],
-            default => ['Perlu perbaikan', 'red'],
+            $index === null => [__('Belum ada data'), 'zinc'],
+            $index >= 80 => [__('Sangat baik'), 'green'],
+            $index >= 60 => [__('Baik'), 'teal'],
+            $index >= 40 => [__('Cukup'), 'amber'],
+            default => [__('Perlu perbaikan'), 'red'],
         };
     }
 
@@ -40,10 +40,10 @@ new #[Title('Hasil survei')] class extends Component {
 <div>
     @php([$stateLabel, $stateColor] = $evaluation->state())
     <x-page-header :title="$evaluation->title" :back="route('manage.evaluations.index')"
-                   :subtitle="$evaluation->category->label().' · '.$evaluation->batches->pluck('name')->join(', ').' · tenggat '.tanggal_jam($evaluation->closes_at)">
+                   :subtitle="__(':evaluation · :evaluation_2 · tenggat :closes_at', ['evaluation' => $evaluation->category->label(), 'evaluation_2' => $evaluation->batches->pluck('name')->join(', '), 'closes_at' => tanggal_jam($evaluation->closes_at)])">
         @if ($canManage)
             <x-slot:actions>
-                <flux:button icon="pencil-square" :href="route('manage.evaluations.edit', $evaluation)" wire:navigate>Ubah</flux:button>
+                <flux:button icon="pencil-square" :href="route('manage.evaluations.edit', $evaluation)" wire:navigate>{{ __('Ubah') }}</flux:button>
             </x-slot:actions>
         @endif
     </x-page-header>
@@ -51,27 +51,27 @@ new #[Title('Hasil survei')] class extends Component {
     <div class="mb-4 flex flex-wrap gap-1">
         <flux:badge size="sm" :color="$stateColor">{{ $stateLabel }}</flux:badge>
         @if ($evaluation->is_anonymous)
-            <flux:badge size="sm" icon="eye-slash">Anonim — nama responden tidak disimpan</flux:badge>
+            <flux:badge size="sm" icon="eye-slash">{{ __('Anonim — nama responden tidak disimpan') }}</flux:badge>
         @endif
     </div>
 
     <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <x-card class="min-w-0">
-            <p class="text-sm text-hutan/60 dark:text-santan/60">Partisipasi</p>
+            <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Partisipasi') }}</p>
             <p class="font-display text-3xl font-extrabold">{{ $summary['rate'] !== null ? $summary['rate'].'%' : '–' }}</p>
-            <p class="text-sm">{{ $summary['responded'] }} dari {{ $summary['target'] }} responden</p>
+            <p class="text-sm">{{ __(':value dari :value_b responden', ['value' => $summary['responded'], 'value_b' => $summary['target']]) }}</p>
         </x-card>
         <x-card class="min-w-0">
             @php([$label, $color] = $this->indexLabel($summary['index']))
-            <p class="text-sm text-hutan/60 dark:text-santan/60">Indeks kepuasan (0–100)</p>
+            <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Indeks kepuasan (0–100)') }}</p>
             <p class="font-display text-3xl font-extrabold" data-test="satisfaction-index">{{ $summary['index'] ?? '–' }}</p>
             <flux:badge size="sm" :color="$color">{{ $label }}</flux:badge>
         </x-card>
         <x-card class="min-w-0">
-            <p class="mb-1 text-sm text-hutan/60 dark:text-santan/60">Per kelompok</p>
+            <p class="mb-1 text-sm text-hutan/60 dark:text-santan/60">{{ __('Per kelompok') }}</p>
             @foreach ($summary['roles'] as $role => $row)
                 <div class="flex justify-between text-sm">
-                    <span>{{ $role === 'participant' ? 'Peserta' : 'Pengajar' }}</span>
+                    <span>{{ $role === 'participant' ? __('Peserta') : __('Pengajar') }}</span>
                     <span class="font-semibold">{{ $row['responded'] }}/{{ $row['target'] }}</span>
                 </div>
             @endforeach
@@ -79,7 +79,7 @@ new #[Title('Hasil survei')] class extends Component {
     </div>
 
     @if ($summary['aspects'])
-        <x-card title="Per aspek" subtitle="Diurutkan dari skor terendah: prioritas perbaikan di atas." class="mb-4">
+        <x-card :title="__('Per aspek')" :subtitle="__('Diurutkan dari skor terendah: prioritas perbaikan di atas.')" class="mb-4">
             <ul class="space-y-2">
                 @foreach ($summary['aspects'] as $aspect)
                     <li class="text-sm">
@@ -96,21 +96,21 @@ new #[Title('Hasil survei')] class extends Component {
         </x-card>
     @endif
 
-    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Per pertanyaan</h2>
+    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Per pertanyaan') }}</h2>
     <div class="space-y-3">
         @foreach ($summary['questions'] as $i => $row)
             @php($question = $row['question'])
             <x-card wire:key="qr-{{ $question->id }}" class="min-w-0">
                 <div class="mb-2 flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">#{{ $i + 1 }} · {{ $question->aspect ?: 'Umum' }} · {{ $question->audience->label() }}</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">#{{ $i + 1 }} · {{ $question->aspect ?: __('Umum') }} · {{ $question->audience->label() }}</p>
                         <p class="font-semibold">{{ $question->body }}</p>
                     </div>
-                    <span class="shrink-0 text-xs text-hutan/60 dark:text-santan/60">{{ $row['count'] }} jawaban</span>
+                    <span class="shrink-0 text-xs text-hutan/60 dark:text-santan/60">{{ __(':value jawaban', ['value' => $row['count']]) }}</span>
                 </div>
 
                 @if ($question->type === EvaluationQuestionType::Likert)
-                    <p class="mb-2 text-sm">Rata-rata <strong>{{ $row['average'] !== null ? number_format($row['average'], 2, ',', '.') : '–' }}</strong> / 5</p>
+                    <p class="mb-2 text-sm">{{ __('Rata-rata') }} <strong>{{ $row['average'] !== null ? number_format($row['average'], 2, ',', '.') : '–' }}</strong> / 5</p>
                     @php($max = max(1, max($row['distribution'])))
                     <div class="space-y-1">
                         @foreach (array_reverse($row['distribution'], true) as $score => $count)
@@ -141,7 +141,7 @@ new #[Title('Hasil survei')] class extends Component {
                             @endif
                         </blockquote>
                     @empty
-                        <p class="text-sm text-hutan/60 dark:text-santan/60">Belum ada isian.</p>
+                        <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada isian.') }}</p>
                     @endforelse
                 @endif
             </x-card>

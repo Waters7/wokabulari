@@ -107,7 +107,7 @@ new #[Title('Tugas')] class extends Component {
         $this->authorize($assignment ? 'update' : 'create', $assignment ?? Assignment::class);
 
         $validator = Validator::make($this->form + ['attachments' => $this->attachments], AssignmentRequest::rulesFor(), [], [
-            'classroom_id' => 'kelas', 'title' => 'judul', 'instructions' => 'instruksi', 'due_at' => 'tenggat', 'max_score' => 'skor maksimal',
+            'classroom_id' => __('kelas'), 'title' => __('judul'), 'instructions' => __('instruksi'), 'due_at' => __('tenggat'), 'max_score' => __('skor maksimal'),
         ]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => [str_starts_with($k, 'attachments') ? $k : 'form.'.$k => $m])->all());
@@ -129,7 +129,7 @@ new #[Title('Tugas')] class extends Component {
         }
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: $publish ? 'Tugas diterbitkan. Peserta mendapat notifikasi.' : 'Tugas tersimpan.');
+        Flux::toast(variant: 'success', text: $publish ? __('Tugas diterbitkan. Peserta mendapat notifikasi.') : __('Tugas tersimpan.'));
     }
 
     public function publish(int $id, SaveAssignment $save): void
@@ -137,7 +137,7 @@ new #[Title('Tugas')] class extends Component {
         $assignment = Assignment::findOrFail($id);
         $this->authorize('update', $assignment);
         $save->publish($assignment);
-        Flux::toast(variant: 'success', text: 'Tugas diterbitkan.');
+        Flux::toast(variant: 'success', text: __('Tugas diterbitkan.'));
     }
 
     public function close(int $id, SaveAssignment $save): void
@@ -145,7 +145,7 @@ new #[Title('Tugas')] class extends Component {
         $assignment = Assignment::findOrFail($id);
         $this->authorize('update', $assignment);
         $save->close($assignment);
-        Flux::toast(text: 'Tugas ditutup.');
+        Flux::toast(text: __('Tugas ditutup.'));
     }
 
     public function delete(int $id): void
@@ -153,7 +153,7 @@ new #[Title('Tugas')] class extends Component {
         $assignment = Assignment::findOrFail($id);
         $this->authorize('delete', $assignment);
         $assignment->delete();
-        Flux::toast(text: 'Tugas dihapus.');
+        Flux::toast(text: __('Tugas dihapus.'));
     }
 
     public function with(): array
@@ -182,21 +182,21 @@ new #[Title('Tugas')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Tugas" subtitle="Buat tugas harian, terima pengumpulan dari HP, lalu nilai dengan cepat.">
+    <x-page-header :title="__('Tugas')" :subtitle="__('Buat tugas harian, terima pengumpulan dari HP, lalu nilai dengan cepat.')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="create">Tugas baru</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Tugas baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
         <flux:select wire:model.live="classroom">
-            <flux:select.option value="">Semua kelas saya</flux:select.option>
+            <flux:select.option value="">{{ __('Semua kelas saya') }}</flux:select.option>
             @foreach ($classrooms as $c)
                 <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
             @endforeach
         </flux:select>
         <flux:select wire:model.live="status">
-            <flux:select.option value="">Semua status</flux:select.option>
+            <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
             @foreach ($statuses as $s)
                 <flux:select.option :value="$s->value">{{ $s->label() }}</flux:select.option>
             @endforeach
@@ -208,30 +208,30 @@ new #[Title('Tugas')] class extends Component {
             <x-card wire:key="asg-{{ $assignment->id }}">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <a href="{{ route('teach.assignments.show', $assignment) }}" wire:navigate class="min-w-0 flex-1">
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $assignment->classroom->label() }} · tenggat {{ tanggal_jam($assignment->due_at) }}</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __(':label · tenggat :date', ['label' => $assignment->classroom->label(), 'date' => tanggal_jam($assignment->due_at)]) }}</p>
                         <p class="font-display text-lg font-bold hover:text-woka">{{ $assignment->title }}</p>
                         <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                             <x-status-badge :status="$assignment->status" />
                             <x-status-badge :status="$assignment->submission_type" />
-                            <span>{{ $assignment->submitted_count }}/{{ $participantCounts[$assignment->classroom_id] ?? 0 }} mengumpulkan</span>
+                            <span>{{ __(':submitted_count/:value mengumpulkan', ['submitted_count' => $assignment->submitted_count, 'value' => $participantCounts[$assignment->classroom_id] ?? 0]) }}</span>
                             @if ($assignment->ungraded_count)
-                                <flux:badge size="sm" color="amber">{{ $assignment->ungraded_count }} perlu dinilai</flux:badge>
+                                <flux:badge size="sm" color="amber">{{ __(':ungraded_count perlu dinilai', ['ungraded_count' => $assignment->ungraded_count]) }}</flux:badge>
                             @endif
                         </div>
                     </a>
                     <div class="flex shrink-0 items-center gap-1">
                         @if ($assignment->status === AssignmentStatus::Draft)
-                            <flux:button size="sm" variant="primary" icon="paper-airplane" wire:click="publish({{ $assignment->id }})">Terbitkan</flux:button>
+                            <flux:button size="sm" variant="primary" icon="paper-airplane" wire:click="publish({{ $assignment->id }})">{{ __('Terbitkan') }}</flux:button>
                         @endif
                         <flux:dropdown align="end">
-                            <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi" />
+                            <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" :aria-label="__('Aksi')" />
                             <flux:menu>
-                                <flux:menu.item icon="pencil-square" wire:click="edit({{ $assignment->id }})">Ubah</flux:menu.item>
+                                <flux:menu.item icon="pencil-square" wire:click="edit({{ $assignment->id }})">{{ __('Ubah') }}</flux:menu.item>
                                 @if ($assignment->status === AssignmentStatus::Published)
-                                    <flux:menu.item icon="lock-closed" wire:click="close({{ $assignment->id }})">Tutup pengumpulan</flux:menu.item>
+                                    <flux:menu.item icon="lock-closed" wire:click="close({{ $assignment->id }})">{{ __('Tutup pengumpulan') }}</flux:menu.item>
                                 @endif
                                 @if ($assignment->submitted_count === 0)
-                                    <flux:menu.item icon="trash" variant="danger" wire:click="delete({{ $assignment->id }})" wire:confirm="Hapus tugas ini?">Hapus</flux:menu.item>
+                                    <flux:menu.item icon="trash" variant="danger" wire:click="delete({{ $assignment->id }})" wire:confirm="{{ __('Hapus tugas ini?') }}">{{ __('Hapus') }}</flux:menu.item>
                                 @endif
                             </flux:menu>
                         </flux:dropdown>
@@ -239,60 +239,60 @@ new #[Title('Tugas')] class extends Component {
                 </div>
             </x-card>
         @empty
-            <x-empty-state icon="clipboard-document-check" title="Belum ada tugas" />
+            <x-empty-state icon="clipboard-document-check" :title="__('Belum ada tugas')" />
         @endforelse
     </div>
     <div class="mt-4">{{ $assignments->links() }}</div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-2xl">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah tugas' : 'Tugas baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah tugas') : __('Tugas baru') }}</flux:heading>
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model.live="form.classroom_id" label="Kelas">
+                <flux:select wire:model.live="form.classroom_id" :label="__('Kelas')">
                     @foreach ($classrooms as $c)
                         <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model="form.learning_session_id" label="Tautkan ke sesi (opsional)" description="Nilai otomatis masuk komponen penilaian sesi.">
-                    <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
+                <flux:select wire:model="form.learning_session_id" :label="__('Tautkan ke sesi (opsional)')" :description="__('Nilai otomatis masuk komponen penilaian sesi.')">
+                    <flux:select.option value="">{{ __('– Tidak ditautkan –') }}</flux:select.option>
                     @foreach ($sessions as $s)
                         <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>
-            <flux:input wire:model="form.title" label="Judul" />
-            <flux:textarea wire:model="form.instructions" label="Instruksi" rows="4" />
+            <flux:input wire:model="form.title" :label="__('Judul')" />
+            <flux:textarea wire:model="form.instructions" :label="__('Instruksi')" rows="4" />
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model="form.submission_type" label="Jenis pengumpulan">
+                <flux:select wire:model="form.submission_type" :label="__('Jenis pengumpulan')">
                     @foreach ($types as $type)
                         <flux:select.option :value="$type->value">{{ $type->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model="form.aspect" label="Aspek">
+                <flux:select wire:model="form.aspect" :label="__('Aspek')">
                     @foreach ($aspects as $aspect)
                         <flux:select.option :value="$aspect->value">{{ $aspect->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.due_at" type="datetime-local" label="Tenggat (WITA)" />
-                <flux:input wire:model="form.max_score" type="number" min="1" label="Skor maksimal" />
+                <flux:input wire:model="form.due_at" type="datetime-local" :label="__('Tenggat (WITA)')" />
+                <flux:input wire:model="form.max_score" type="number" min="1" :label="__('Skor maksimal')" />
             </div>
             <div class="grid gap-3 rounded-xl bg-santan p-3 sm:grid-cols-2 dark:bg-hutan-950">
-                <flux:switch wire:model.live="form.allow_late" label="Izinkan terlambat" />
+                <flux:switch wire:model.live="form.allow_late" :label="__('Izinkan terlambat')" />
                 @if ($form['allow_late'])
-                    <flux:input wire:model="form.late_penalty_percent" type="number" min="0" max="100" label="Potongan nilai terlambat (%)" />
+                    <flux:input wire:model="form.late_penalty_percent" type="number" min="0" max="100" :label="__('Potongan nilai terlambat (%)')" />
                 @endif
-                <flux:switch wire:model="form.allow_resubmit" label="Izinkan kumpul ulang sebelum dinilai" />
+                <flux:switch wire:model="form.allow_resubmit" :label="__('Izinkan kumpul ulang sebelum dinilai')" />
             </div>
             <div>
-                <flux:input type="file" wire:model="attachments" multiple label="Lampiran (opsional)" />
-                <div wire:loading wire:target="attachments" class="mt-1 text-xs text-woka">Mengunggah…</div>
+                <flux:input type="file" wire:model="attachments" multiple :label="__('Lampiran (opsional)')" />
+                <div wire:loading wire:target="attachments" class="mt-1 text-xs text-woka">{{ __('Mengunggah…') }}</div>
                 <flux:error name="attachments.0" />
             </div>
             <div class="flex flex-wrap justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit">{{ __('Simpan') }}</flux:button>
                 @unless ($editingId)
-                    <flux:button variant="primary" wire:click.prevent="save(true)" icon="paper-airplane">Simpan & terbitkan</flux:button>
+                    <flux:button variant="primary" wire:click.prevent="save(true)" icon="paper-airplane">{{ __('Simpan & terbitkan') }}</flux:button>
                 @endunless
             </div>
         </form>

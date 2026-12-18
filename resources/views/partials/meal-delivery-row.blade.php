@@ -6,18 +6,18 @@
         <p class="font-semibold">{{ $schedule->meal_type->label() }} <span class="font-normal text-hutan/60 dark:text-santan/60">· {{ $schedule->vendor->name }}</span></p>
         @if ($delivery)
             <p class="truncate text-xs text-woka dark:text-woka-light">
-                {{ $delivery->quantityLabel() }} · siap {{ jam($delivery->ready_at) }} · {{ $delivery->location }}
+                {{ __(':quantity_label · siap :time · :location', ['quantity_label' => $delivery->quantityLabel(), 'time' => jam($delivery->ready_at), 'location' => $delivery->location]) }}
             </p>
             <p class="truncate text-xs text-hutan/50 dark:text-santan/50">
-                {{ angka($schedule->receipts_count) }} tanda terima · diinput {{ $delivery->reporter?->name ?? '–' }}
+                {{ __(':count tanda terima · diinput :value', ['count' => angka($schedule->receipts_count), 'value' => $delivery->reporter?->name ?? '–']) }}
             </p>
         @else
-            <p class="truncate text-xs text-hutan/50 dark:text-santan/50">Dijadwalkan · ambil {{ $schedule->windowLabel() }} · {{ angka($schedule->portions_ordered) }} porsi · belum diinput</p>
+            <p class="truncate text-xs text-hutan/50 dark:text-santan/50">{{ __('Dijadwalkan · ambil :window_label · :count porsi · belum diinput', ['window_label' => $schedule->windowLabel(), 'count' => angka($schedule->portions_ordered)]) }}</p>
         @endif
     </div>
     @can($delivery ? 'update' : 'create', $delivery ?? \App\Models\MealDelivery::class)
         <flux:button size="sm" :variant="$delivery ? 'ghost' : 'primary'" :href="route('meals.deliveries.create', ['jadwal' => $schedule->id])" wire:navigate>
-            {{ $delivery ? 'Ubah' : 'Input' }}
+            {{ $delivery ? __('Ubah') : __('Input') }}
         </flux:button>
     @endcan
 </div>

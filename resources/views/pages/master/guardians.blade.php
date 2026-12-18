@@ -44,14 +44,14 @@ new #[Title('Wali peserta')] class extends Component {
             return;
         }
 
-        Flux::toast(variant: 'success', text: 'Hubungan wali diverifikasi.');
+        Flux::toast(variant: 'success', text: __('Hubungan wali diverifikasi.'));
     }
 
     public function reject(int $guardianId, int $participantId, ManageGuardians $guardians): void
     {
         $this->authorize('verify', GuardianInvitation::class);
         $guardians->reject(auth()->user(), User::query()->findOrFail($guardianId), User::query()->findOrFail($participantId));
-        Flux::toast(text: 'Penautan ditolak.');
+        Flux::toast(text: __('Penautan ditolak.'));
     }
 
     public function invite(): void
@@ -67,7 +67,7 @@ new #[Title('Wali peserta')] class extends Component {
     {
         $this->authorize('create', GuardianInvitation::class);
 
-        $validator = Validator::make($this->form, GuardianRegistrationRequest::invitationRules(), ['phone.regex' => 'Nomor HP tidak valid.'], GuardianRegistrationRequest::attributesFor());
+        $validator = Validator::make($this->form, GuardianRegistrationRequest::invitationRules(), ['phone.regex' => __('Nomor HP tidak valid.')], GuardianRegistrationRequest::attributesFor());
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['form.'.$k => $m])->all());
         }
@@ -82,14 +82,14 @@ new #[Title('Wali peserta')] class extends Component {
         }
 
         $this->lastInvitationId = $invitation->id;
-        Flux::toast(variant: 'success', text: 'Undangan dibuat'.($invitation->phone || $invitation->email ? ' dan dikirim.' : '.'));
+        Flux::toast(variant: 'success', text: __('Undangan dibuat:value', ['value' => ($invitation->phone || $invitation->email ? __(' dan dikirim.') : '.')]));
     }
 
     public function revoke(int $id): void
     {
         $this->authorize('create', GuardianInvitation::class);
         GuardianInvitation::query()->whereNull('used_at')->whereKey($id)->update(['expires_at' => now()]);
-        Flux::toast(text: 'Undangan dibatalkan.');
+        Flux::toast(text: __('Undangan dibatalkan.'));
     }
 
     public function with(): array
@@ -116,39 +116,39 @@ new #[Title('Wali peserta')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header title="Wali peserta" subtitle="Verifikasi hubungan wali–peserta dan kirim undangan portal wali.">
+    <x-page-header :title="__('Wali peserta')" :subtitle="__('Verifikasi hubungan wali–peserta dan kirim undangan portal wali.')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="user-plus" wire:click="invite">Undang wali</flux:button>
+            <flux:button variant="primary" icon="user-plus" wire:click="invite">{{ __('Undang wali') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-4">
-        <flux:radio value="pending" :label="'Menunggu ('.$pendingCount.')'" />
-        <flux:radio value="verified" label="Terverifikasi" />
-        <flux:radio value="invitations" label="Undangan" />
+        <flux:radio value="pending" :label="__('Menunggu (:pending_count)', ['pending_count' => $pendingCount])" />
+        <flux:radio value="verified" :label="__('Terverifikasi')" />
+        <flux:radio value="invitations" :label="__('Undangan')" />
     </flux:radio.group>
 
     @if ($tab !== 'invitations')
-        <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Cari nama wali atau peserta" class="mb-3" />
+        <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" :placeholder="__('Cari nama wali atau peserta')" class="mb-3" />
         <x-card :padding="false" class="divide-y divide-woka-100 dark:divide-hutan-800">
             @forelse ($links as $link)
                 <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="l-{{ $link->guardian_id }}-{{ $link->participant_id }}">
                     <div class="min-w-0">
                         <p class="font-semibold">{{ $link->guardian_name }} <span class="text-sm font-normal text-hutan/60 dark:text-santan/60">({{ GuardianRelationship::tryFrom($link->relationship)?->label() }})</span></p>
-                        <p class="text-sm">Wali dari <strong>{{ $link->participant_name }}</strong></p>
+                        <p class="text-sm">{{ __('Wali dari') }} <strong>{{ $link->participant_name }}</strong></p>
                         <p class="text-xs text-hutan/60 dark:text-santan/60">{{ \App\Support\Phone::display($link->guardian_phone) }} · {{ tanggal_jam($link->created_at) }}</p>
                     </div>
                     @if (! $link->verified_at)
                         <div class="flex gap-2">
-                            <flux:button size="sm" variant="primary" icon="check" wire:click="verify({{ $link->guardian_id }}, {{ $link->participant_id }})">Verifikasi</flux:button>
-                            <x-confirm-button action="reject({{ $link->guardian_id }}, {{ $link->participant_id }})" label="Tolak" icon="x-mark" title="Tolak penautan ini?" message="Wali tidak akan bisa melihat data peserta ini." confirmLabel="Ya, tolak" />
+                            <flux:button size="sm" variant="primary" icon="check" wire:click="verify({{ $link->guardian_id }}, {{ $link->participant_id }})">{{ __('Verifikasi') }}</flux:button>
+                            <x-confirm-button action="reject({{ $link->guardian_id }}, {{ $link->participant_id }})" :label="__('Tolak')" icon="x-mark" :title="__('Tolak penautan ini?')" :message="__('Wali tidak akan bisa melihat data peserta ini.')" :confirmLabel="__('Ya, tolak')" />
                         </div>
                     @else
-                        <flux:badge color="green" size="sm">Terverifikasi</flux:badge>
+                        <flux:badge color="green" size="sm">{{ __('Terverifikasi') }}</flux:badge>
                     @endif
                 </div>
             @empty
-                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Tidak ada data.</p>
+                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Tidak ada data.') }}</p>
             @endforelse
         </x-card>
     @else
@@ -158,21 +158,21 @@ new #[Title('Wali peserta')] class extends Component {
                     <div class="min-w-0">
                         <p class="font-semibold">{{ $inv->participant?->name }} · <span class="font-mono">{{ $inv->code }}</span></p>
                         <p class="text-xs text-hutan/60 dark:text-santan/60">
-                            {{ $inv->isFromAdmin() ? 'Dari '.$inv->creator?->name : 'Dibagikan peserta' }}
+                            {{ $inv->isFromAdmin() ? __('Dari :inv', ['inv' => $inv->creator?->name]) : __('Dibagikan peserta') }}
                             @if ($inv->phone) · {{ \App\Support\Phone::display($inv->phone) }} @endif
-                            · berlaku s.d. {{ tanggal($inv->expires_at) }}
+                            {{ __('· berlaku s.d. :date', ['date' => tanggal($inv->expires_at)]) }}
                         </p>
                     </div>
                     @if ($inv->used_at)
-                        <flux:badge size="sm" color="green">Dipakai {{ $inv->usedBy?->name }}</flux:badge>
+                        <flux:badge size="sm" color="green">{{ __('Dipakai :name', ['name' => $inv->usedBy?->name]) }}</flux:badge>
                     @elseif ($inv->isUsable())
-                        <x-confirm-button action="revoke({{ $inv->id }})" label="Batalkan" icon="x-mark" title="Batalkan undangan?" message="Kode tidak bisa dipakai lagi." confirmLabel="Ya, batalkan" />
+                        <x-confirm-button action="revoke({{ $inv->id }})" :label="__('Batalkan')" icon="x-mark" :title="__('Batalkan undangan?')" :message="__('Kode tidak bisa dipakai lagi.')" :confirmLabel="__('Ya, batalkan')" />
                     @else
-                        <flux:badge size="sm">Kedaluwarsa</flux:badge>
+                        <flux:badge size="sm">{{ __('Kedaluwarsa') }}</flux:badge>
                     @endif
                 </div>
             @empty
-                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Belum ada undangan.</p>
+                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada undangan.') }}</p>
             @endforelse
         </x-card>
     @endif
@@ -180,33 +180,33 @@ new #[Title('Wali peserta')] class extends Component {
     <flux:modal wire:model.self="showInvite" class="w-full max-w-md">
         @if ($lastInvitation)
             <div class="space-y-4 text-center" x-data="{ copied: false }">
-                <flux:heading size="lg">Undangan siap</flux:heading>
+                <flux:heading size="lg">{{ __('Undangan siap') }}</flux:heading>
                 <p class="font-mono text-3xl font-bold tracking-[0.3em]">{{ $lastInvitation->code }}</p>
                 <p class="break-all text-sm text-hutan/70 dark:text-santan/70">{{ $lastInvitation->url() }}</p>
                 <flux:button icon="clipboard-document" class="w-full" x-on:click="navigator.clipboard.writeText(@js('Undangan portal wali Wokabulari: '.$lastInvitation->url().' (kode '.$lastInvitation->code.')')); copied = true">
-                    <span x-show="!copied">Salin tautan untuk dibagikan</span><span x-show="copied" x-cloak>Tersalin</span>
+                    <span x-show="!copied">{{ __('Salin tautan untuk dibagikan') }}</span><span x-show="copied" x-cloak>{{ __('Tersalin') }}</span>
                 </flux:button>
-                <flux:modal.close><flux:button variant="ghost" class="w-full">Selesai</flux:button></flux:modal.close>
+                <flux:modal.close><flux:button variant="ghost" class="w-full">{{ __('Selesai') }}</flux:button></flux:modal.close>
             </div>
         @else
             <form wire:submit="sendInvite" class="space-y-4">
-                <flux:heading size="lg">Undang wali</flux:heading>
-                <flux:select wire:model="form.participant_id" label="Peserta" placeholder="Pilih peserta">
+                <flux:heading size="lg">{{ __('Undang wali') }}</flux:heading>
+                <flux:select wire:model="form.participant_id" :label="__('Peserta')" :placeholder="__('Pilih peserta')">
                     @foreach ($participants as $p)
                         <flux:select.option :value="$p->id">{{ $p->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.phone" label="Nomor HP wali (WhatsApp)" inputmode="tel" placeholder="081234567890"
-                            description="Bila nomor saat mendaftar sama, hubungan langsung terverifikasi." />
-                <flux:input wire:model="form.email" type="email" label="Email wali (opsional)" />
-                <flux:radio.group wire:model="form.relationship" label="Hubungan" variant="segmented">
+                <flux:input wire:model="form.phone" :label="__('Nomor HP wali (WhatsApp)')" inputmode="tel" placeholder="081234567890"
+                            :description="__('Bila nomor saat mendaftar sama, hubungan langsung terverifikasi.')" />
+                <flux:input wire:model="form.email" type="email" :label="__('Email wali (opsional)')" />
+                <flux:radio.group wire:model="form.relationship" :label="__('Hubungan')" variant="segmented">
                     @foreach ($relationships as $r)
                         <flux:radio :value="$r->value" :label="$r->label()" />
                     @endforeach
                 </flux:radio.group>
                 <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary">Buat undangan</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">{{ __('Buat undangan') }}</flux:button>
                 </div>
             </form>
         @endif

@@ -73,7 +73,7 @@ new #[Title('Bank materi')] class extends Component {
         $this->resetErrorBag();
         $data = array_merge($this->form, ['file' => $this->file]);
         $rules = SessionMaterialRequest::rulesFor($this->form['kind']) + ['language_id' => ['required', 'exists:languages,id']];
-        $validator = Validator::make($data, $rules, [], ['title' => 'judul', 'file' => 'berkas', 'url' => 'tautan', 'language_id' => 'bahasa']);
+        $validator = Validator::make($data, $rules, [], ['title' => __('judul'), 'file' => __('berkas'), 'url' => __('tautan'), 'language_id' => __('bahasa')]);
 
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => [$k === 'file' ? 'file' : 'form.'.$k => $m])->all());
@@ -81,7 +81,7 @@ new #[Title('Bank materi')] class extends Component {
 
         $store->handle(auth()->user(), $validator->validated(), null, $this->form['kind'] === 'file' ? $this->file : null);
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Materi masuk bank materi.');
+        Flux::toast(variant: 'success', text: __('Materi masuk bank materi.'));
     }
 
     public function openCopy(int $id): void
@@ -111,7 +111,7 @@ new #[Title('Bank materi')] class extends Component {
 
         $store->copy($material, $session, auth()->user());
         $this->showCopy = false;
-        Flux::toast(variant: 'success', text: "Disalin ke sesi {$session->topic}.");
+        Flux::toast(variant: 'success', text: __('Disalin ke sesi :topic.', ['topic' => $session->topic]));
     }
 
     public function with(): array
@@ -133,22 +133,22 @@ new #[Title('Bank materi')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Bank materi" subtitle="Kumpulan materi lintas sesi dan angkatan. Cari, unggah, lalu salin ke sesi.">
+    <x-page-header :title="__('Bank materi')" :subtitle="__('Kumpulan materi lintas sesi dan angkatan. Cari, unggah, lalu salin ke sesi.')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="create">Materi baru</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Materi baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
-        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" placeholder="Judul atau topik…" />
+        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Judul atau topik…')" />
         <flux:select wire:model.live="language">
-            <flux:select.option value="">Semua bahasa</flux:select.option>
+            <flux:select.option value="">{{ __('Semua bahasa') }}</flux:select.option>
             @foreach ($languages as $l)
                 <flux:select.option :value="$l->id">{{ $l->name }}</flux:select.option>
             @endforeach
         </flux:select>
         <flux:select wire:model.live="level">
-            <flux:select.option value="">Semua level</flux:select.option>
+            <flux:select.option value="">{{ __('Semua level') }}</flux:select.option>
             @foreach ($levels as $lv)
                 <flux:select.option :value="$lv">{{ $lv }}</flux:select.option>
             @endforeach
@@ -165,38 +165,38 @@ new #[Title('Bank materi')] class extends Component {
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold">{{ $material->title }}</p>
                         <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $material->language?->name ?? '–' }} {{ $material->level ? '· '.$material->level : '' }} · {{ $material->topic ?? '–' }}</p>
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $material->session ? 'Sesi '.tanggal($material->session->date) : 'Bank' }} · {{ $material->teacher?->name }}</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $material->session ? __('Sesi :date', ['date' => tanggal($material->session->date)]) : __('Bank') }} · {{ $material->teacher?->name }}</p>
                     </div>
                 </div>
                 <div class="mt-3 flex gap-2">
                     @if ($material->isFile())
-                        <flux:button size="sm" icon="eye" :href="$material->fileUrl()" target="_blank">Lihat</flux:button>
+                        <flux:button size="sm" icon="eye" :href="$material->fileUrl()" target="_blank">{{ __('Lihat') }}</flux:button>
                     @elseif ($material->url)
-                        <flux:button size="sm" icon="arrow-top-right-on-square" :href="$material->url" target="_blank">Buka</flux:button>
+                        <flux:button size="sm" icon="arrow-top-right-on-square" :href="$material->url" target="_blank">{{ __('Buka') }}</flux:button>
                     @endif
-                    <flux:button size="sm" variant="primary" icon="document-duplicate" wire:click="openCopy({{ $material->id }})">Salin ke sesi</flux:button>
+                    <flux:button size="sm" variant="primary" icon="document-duplicate" wire:click="openCopy({{ $material->id }})">{{ __('Salin ke sesi') }}</flux:button>
                 </div>
             </x-card>
         @empty
-            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="folder-open" title="Bank materi masih kosong" />
+            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="folder-open" :title="__('Bank materi masih kosong')" />
         @endforelse
     </div>
     <div class="mt-4">{{ $materials->links() }}</div>
 
     <flux:modal wire:model.self="showCopy" class="w-full max-w-md">
         <form wire:submit="copy" class="space-y-4">
-            <flux:heading size="lg">Salin ke sesi</flux:heading>
+            <flux:heading size="lg">{{ __('Salin ke sesi') }}</flux:heading>
             @if ($sessions->isEmpty())
-                <flux:text>Belum ada sesi mendatang di kelas Anda.</flux:text>
+                <flux:text>{{ __('Belum ada sesi mendatang di kelas Anda.') }}</flux:text>
             @else
-                <flux:select wire:model="targetSession" label="Sesi tujuan">
+                <flux:select wire:model="targetSession" :label="__('Sesi tujuan')">
                     @foreach ($sessions as $s)
                         <flux:select.option :value="$s->id">{{ tanggal($s->date, 'D, j M') }} · {{ $s->classroom->name }} · {{ $s->topic }}</flux:select.option>
                     @endforeach
                 </flux:select>
                 <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary">Salin</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">{{ __('Salin') }}</flux:button>
                 </div>
             @endif
         </form>
@@ -204,35 +204,35 @@ new #[Title('Bank materi')] class extends Component {
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-lg">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">Materi baru (bank)</flux:heading>
+            <flux:heading size="lg">{{ __('Materi baru (bank)') }}</flux:heading>
             <flux:radio.group wire:model.live="form.kind" variant="segmented">
-                <flux:radio value="file" icon="arrow-up-tray">Unggah berkas</flux:radio>
-                <flux:radio value="link" icon="link">Tautan</flux:radio>
+                <flux:radio value="file" icon="arrow-up-tray">{{ __('Unggah berkas') }}</flux:radio>
+                <flux:radio value="link" icon="link">{{ __('Tautan') }}</flux:radio>
             </flux:radio.group>
-            <flux:input wire:model="form.title" label="Judul" required />
+            <flux:input wire:model="form.title" :label="__('Judul')" required />
             @if ($form['kind'] === 'file')
                 <div>
-                    <flux:input type="file" wire:model="file" label="Berkas" />
-                    <div wire:loading wire:target="file" class="mt-1 text-xs text-woka">Mengunggah…</div>
+                    <flux:input type="file" wire:model="file" :label="__('Berkas')" />
+                    <div wire:loading wire:target="file" class="mt-1 text-xs text-woka">{{ __('Mengunggah…') }}</div>
                     <flux:error name="file" />
                 </div>
             @else
-                <flux:input wire:model="form.url" label="Tautan" type="url" />
+                <flux:input wire:model="form.url" :label="__('Tautan')" type="url" />
             @endif
             <div class="grid gap-3 sm:grid-cols-3">
-                <flux:select wire:model="form.language_id" label="Bahasa">
+                <flux:select wire:model="form.language_id" :label="__('Bahasa')">
                     @foreach ($languages as $l)
                         <flux:select.option :value="$l->id">{{ $l->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.level" label="Level" placeholder="HSK 1, N5, A1" />
-                <flux:input wire:model="form.topic" label="Topik" />
+                <flux:input wire:model="form.level" :label="__('Level')" :placeholder="__('HSK 1, N5, A1')" />
+                <flux:input wire:model="form.topic" :label="__('Topik')" />
             </div>
-            <flux:textarea wire:model="form.description" label="Keterangan" rows="2" />
-            <flux:switch wire:model="form.is_downloadable" label="Peserta boleh mengunduh" />
+            <flux:textarea wire:model="form.description" :label="__('Keterangan')" rows="2" />
+            <flux:switch wire:model="form.is_downloadable" :label="__('Peserta boleh mengunduh')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

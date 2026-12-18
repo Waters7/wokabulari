@@ -17,8 +17,8 @@ class SubmissionReviewedNotification extends WokabulariNotification
     public function title(): string
     {
         return $this->submission->status === SubmissionStatus::RevisionRequested
-            ? 'Tugas perlu revisi'
-            : 'Tugas sudah dinilai';
+            ? __('Tugas perlu revisi')
+            : __('Tugas sudah dinilai');
     }
 
     public function body(): string
@@ -26,8 +26,8 @@ class SubmissionReviewedNotification extends WokabulariNotification
         $assignment = $this->submission->assignment;
 
         return $this->submission->status === SubmissionStatus::RevisionRequested
-            ? "{$assignment->title}: pengajar meminta perbaikan. Cek catatannya."
-            : "{$assignment->title}: nilai ".angka($this->submission->final_score, 1).' dari '.angka($assignment->max_score).'.';
+            ? __(':assignment: pengajar meminta perbaikan. Cek catatannya.', ['assignment' => $assignment->title])
+            : __(':value:count dari :max_score.', ['value' => "{$assignment->title}: nilai ", 'count' => angka($this->submission->final_score, 1), 'max_score' => angka($assignment->max_score)]);
     }
 
     public function url(): ?string

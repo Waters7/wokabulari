@@ -47,14 +47,14 @@ new #[Title('Absen asrama malam')] class extends Component {
         $ids = $this->rows($roster)->filter(fn ($r) => $r['room']?->id === $roomId && $r['attendance']?->status === DormAttendanceStatus::PendingConfirmation)
             ->map(fn ($r) => $r['attendance']->id)->values()->all();
         $count = $confirm->confirmMany(auth()->user(), $ids);
-        Flux::toast(variant: 'success', text: "{$count} absen dikonfirmasi.");
+        Flux::toast(variant: 'success', text: __(':count absen dikonfirmasi.', ['count' => $count]));
     }
 
     /** Apel manual: tandai hadir tanpa absen mandiri. */
     public function present(int $userId, ConfirmDormAttendance $confirm): void
     {
         $this->authorize('confirm', DormAttendance::class);
-        $confirm->mark(auth()->user(), User::query()->findOrFail($userId), $this->date, DormAttendanceStatus::Confirmed, 'Apel manual');
+        $confirm->mark(auth()->user(), User::query()->findOrFail($userId), $this->date, DormAttendanceStatus::Confirmed, __('Apel manual'));
     }
 
     public function askNotPresent(int $userId): void
@@ -79,7 +79,7 @@ new #[Title('Absen asrama malam')] class extends Component {
         }
 
         $this->showNote = false;
-        Flux::toast(text: 'Ditandai tidak di asrama.');
+        Flux::toast(text: __('Ditandai tidak di asrama.'));
     }
 
     protected function rows(DormRoster $roster)
@@ -122,16 +122,16 @@ new #[Title('Absen asrama malam')] class extends Component {
 }; ?>
 
 <div wire:poll.15s>
-    <x-page-header title="Absen asrama malam" subtitle="Konfirmasi absen mandiri, apel manual, dan tandai yang tidak di asrama.">
+    <x-page-header :title="__('Absen asrama malam')" :subtitle="__('Konfirmasi absen mandiri, apel manual, dan tandai yang tidak di asrama.')">
         <x-slot:actions>
-            <flux:input type="date" wire:model.live="date" size="sm" class="max-w-40" aria-label="Tanggal" />
+            <flux:input type="date" wire:model.live="date" size="sm" class="max-w-40" :aria-label="__('Tanggal')" />
         </x-slot:actions>
     </x-page-header>
 
     @if ($autoConfirm)
         <flux:callout icon="bolt" color="green" class="mb-3" data-test="dorm-auto-confirm"
-                      heading="Konfirmasi otomatis aktif"
-                      text="Absen mandiri yang lolos verifikasi wajah & lokasi langsung terkonfirmasi. Apel manual dan penandaan tetap bisa dilakukan. Matikan di Pengaturan Sistem untuk konfirmasi manual." />
+                      :heading="__('Konfirmasi otomatis aktif')"
+                      :text="__('Absen mandiri yang lolos verifikasi wajah & lokasi langsung terkonfirmasi. Apel manual dan penandaan tetap bisa dilakukan. Matikan di Pengaturan Sistem untuk konfirmasi manual.')" />
     @endif
 
     <div class="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -147,7 +147,7 @@ new #[Title('Absen asrama malam')] class extends Component {
 
     @if ($dormitory)
         <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-            @foreach (['all' => 'Semua', 'pending' => 'Menunggu', 'confirmed' => 'Terkonfirmasi', 'missing' => 'Belum/tidak ada', 'away' => 'Izin/sakit'] as $key => $label)
+            @foreach (['all' => __('Semua'), 'pending' => __('Menunggu'), 'confirmed' => __('Terkonfirmasi'), 'missing' => 'Belum/tidak ada', 'away' => 'Izin/sakit'] as $key => $label)
                 <button type="button" wire:click="$set('filter', '{{ $key }}')"
                         @class(['rounded-2xl p-3 text-start ring-1 transition',
                             'bg-woka-50 ring-woka dark:bg-hutan-800' => $filter === $key,
@@ -159,15 +159,15 @@ new #[Title('Absen asrama malam')] class extends Component {
             @endforeach
         </div>
 
-        <p class="mb-3 text-sm text-hutan/60 dark:text-santan/60">Absen {{ substr($dormitory->check_window_start, 0, 5) }}–{{ substr($dormitory->check_window_end, 0, 5) }} · jam malam {{ substr($dormitory->curfew_time, 0, 5) }} WITA</p>
+        <p class="mb-3 text-sm text-hutan/60 dark:text-santan/60">{{ __('Absen :value–:value_b · jam malam :value_c WITA', ['value' => substr($dormitory->check_window_start, 0, 5), 'value_b' => substr($dormitory->check_window_end, 0, 5), 'value_c' => substr($dormitory->curfew_time, 0, 5)]) }}</p>
 
         <div class="space-y-4">
             @forelse ($groups as $roomNumber => $rows)
                 <section wire:key="room-{{ $roomNumber }}">
                     <div class="mb-2 flex items-center justify-between">
-                        <h2 class="text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Kamar {{ $roomNumber }}</h2>
+                        <h2 class="text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Kamar :room_number', ['room_number' => $roomNumber]) }}</h2>
                         @if ($rows->contains(fn ($r) => $r['attendance']?->status === \App\Enums\DormAttendanceStatus::PendingConfirmation) && $rows->first()['room'])
-                            <flux:button size="xs" icon="check" wire:click="confirmRoom({{ $rows->first()['room']->id }})">Konfirmasi sekamar</flux:button>
+                            <flux:button size="xs" icon="check" wire:click="confirmRoom({{ $rows->first()['room']->id }})">{{ __('Konfirmasi sekamar') }}</flux:button>
                         @endif
                     </div>
                     <x-card :padding="false" class="divide-y divide-woka-100 dark:divide-hutan-800">
@@ -182,15 +182,15 @@ new #[Title('Absen asrama malam')] class extends Component {
                                         @if ($row['status'])
                                             <x-status-badge :status="$row['status']" />
                                         @else
-                                            <flux:badge size="sm" :color="$pastCurfew ? 'red' : 'zinc'">Belum absen</flux:badge>
+                                            <flux:badge size="sm" :color="$pastCurfew ? 'red' : 'zinc'">{{ __('Belum absen') }}</flux:badge>
                                         @endif
                                         @if ($attendance?->checked_in_at && $attendance->attempts > 0)
                                             <span>{{ jam($attendance->checked_in_at) }}</span>
                                             @if ($attendance->is_late)
-                                                <flux:badge size="sm" color="amber">Terlambat</flux:badge>
+                                                <flux:badge size="sm" color="amber">{{ __('Terlambat') }}</flux:badge>
                                             @endif
                                             @if ($attendance->selfie_path)
-                                                <a href="{{ $attendance->selfieUrl() }}" target="_blank" class="font-semibold text-woka underline">selfie</a>
+                                                <a href="{{ $attendance->selfieUrl() }}" target="_blank" class="font-semibold text-woka underline">{{ __('selfie') }}</a>
                                             @endif
                                         @endif
                                         @if ($attendance?->status === \App\Enums\DormAttendanceStatus::Rejected)
@@ -202,18 +202,18 @@ new #[Title('Absen asrama malam')] class extends Component {
                                         @if ($attendance?->confirmer)
                                             <span>· {{ $attendance->confirmer->name }}</span>
                                         @elseif ($attendance?->status === \App\Enums\DormAttendanceStatus::Confirmed && $attendance->confirmed_at)
-                                            <span>· otomatis</span>
+                                            <span>{{ __('· otomatis') }}</span>
                                         @endif
                                     </div>
                                 </div>
                                 <div class="flex shrink-0 gap-1">
                                     @if ($attendance?->status === \App\Enums\DormAttendanceStatus::PendingConfirmation)
-                                        <flux:button size="sm" variant="primary" icon="check" wire:click="confirm({{ $attendance->id }})">Konfirmasi</flux:button>
+                                        <flux:button size="sm" variant="primary" icon="check" wire:click="confirm({{ $attendance->id }})">{{ __('Konfirmasi') }}</flux:button>
                                     @elseif ($row['status'] !== \App\Enums\DormAttendanceStatus::Confirmed)
-                                        <flux:button size="sm" icon="check" wire:click="present({{ $row['user']->id }})">Hadir</flux:button>
+                                        <flux:button size="sm" icon="check" wire:click="present({{ $row['user']->id }})">{{ __('Hadir') }}</flux:button>
                                     @endif
                                     @if ($row['status'] !== \App\Enums\DormAttendanceStatus::NotPresent)
-                                        <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="askNotPresent({{ $row['user']->id }})" aria-label="Tidak di asrama" />
+                                        <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="askNotPresent({{ $row['user']->id }})" :aria-label="__('Tidak di asrama')" />
                                     @endif
                                 </div>
                             </div>
@@ -221,21 +221,21 @@ new #[Title('Absen asrama malam')] class extends Component {
                     </x-card>
                 </section>
             @empty
-                <x-empty-state icon="home-modern" title="Tidak ada data" description="Belum ada penghuni pada filter ini." />
+                <x-empty-state icon="home-modern" :title="__('Tidak ada data')" :description="__('Belum ada penghuni pada filter ini.')" />
             @endforelse
         </div>
     @else
-        <x-empty-state icon="home-modern" title="Belum ada asrama" description="Tambahkan asrama dan kamar di menu Asrama & Kamar." />
+        <x-empty-state icon="home-modern" :title="__('Belum ada asrama')" :description="__('Tambahkan asrama dan kamar di menu Asrama & Kamar.')" />
     @endif
 
     <flux:modal wire:model.self="showNote" class="w-full max-w-sm">
         <form wire:submit="notPresent" class="space-y-4">
-            <flux:heading size="lg">Tidak di asrama</flux:heading>
+            <flux:heading size="lg">{{ __('Tidak di asrama') }}</flux:heading>
             <flux:text>{{ $noteUser?->name }}</flux:text>
-            <flux:textarea wire:model="note" label="Catatan" rows="2" placeholder="Belum kembali, sudah dihubungi via telepon" />
+            <flux:textarea wire:model="note" :label="__('Catatan')" rows="2" :placeholder="__('Belum kembali, sudah dihubungi via telepon')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="danger">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="danger">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

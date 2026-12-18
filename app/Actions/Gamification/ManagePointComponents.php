@@ -64,7 +64,7 @@ class ManagePointComponents
     public function propose(array $data, User $teacher): GamificationRule
     {
         if (! in_array(PointCategory::from($data['category']), PointCategory::forCustom(), true)) {
-            throw new InvalidArgumentException('Kategori ini tidak bisa diajukan.');
+            throw new InvalidArgumentException(__('Kategori ini tidak bisa diajukan.'));
         }
 
         $component = GamificationRule::query()->create($this->attributes($data) + [
@@ -98,7 +98,7 @@ class ManagePointComponents
     public function delete(GamificationRule $component): bool
     {
         if (! $component->is_custom) {
-            throw new InvalidArgumentException('Aturan otomatis tidak bisa dihapus, cukup dinonaktifkan.');
+            throw new InvalidArgumentException(__('Aturan otomatis tidak bisa dihapus, cukup dinonaktifkan.'));
         }
 
         if ($component->awards()->exists()) {
@@ -115,7 +115,7 @@ class ManagePointComponents
     protected function review(GamificationRule $component, User $by, ReviewStatus $status, ?string $note = null, ?int $points = null): GamificationRule
     {
         if ($component->status !== ReviewStatus::Pending) {
-            throw new InvalidArgumentException('Pengajuan ini sudah ditinjau.');
+            throw new InvalidArgumentException(__('Pengajuan ini sudah ditinjau.'));
         }
 
         $component->update([

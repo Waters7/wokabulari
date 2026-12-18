@@ -14,9 +14,9 @@ enum EvaluationAudience: string
     public function label(): string
     {
         return match ($this) {
-            self::All => 'Semua responden',
-            self::Participant => 'Peserta saja',
-            self::Teacher => 'Pengajar saja',
+            self::All => __('Semua responden'),
+            self::Participant => __('Peserta saja'),
+            self::Teacher => __('Pengajar saja'),
         };
     }
 

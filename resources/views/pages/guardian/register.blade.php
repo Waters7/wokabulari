@@ -47,12 +47,12 @@ new #[Layout('layouts::auth')] #[Title('Daftar wali')] class extends Component {
     {
         $key = 'guardian-register:'.request()->ip();
         if (RateLimiter::tooManyAttempts($key, 10)) {
-            throw ValidationException::withMessages(['form.code' => 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.']);
+            throw ValidationException::withMessages(['form.code' => __('Terlalu banyak percobaan. Coba lagi beberapa menit lagi.')]);
         }
         RateLimiter::hit($key, 300);
 
         $validator = Validator::make($this->form, GuardianRegistrationRequest::rulesFor(), [
-            'phone.regex' => 'Nomor HP tidak valid (contoh 081234567890).',
+            'phone.regex' => __('Nomor HP tidak valid (contoh 081234567890).'),
         ], GuardianRegistrationRequest::attributesFor());
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['form.'.$k => $m])->all());
@@ -77,29 +77,29 @@ new #[Layout('layouts::auth')] #[Title('Daftar wali')] class extends Component {
 
 <div class="flex flex-col gap-6">
     <div class="text-center">
-        <h1 class="font-display text-2xl font-extrabold text-hutan dark:text-santan">Daftar akun wali</h1>
-        <p class="mt-1 text-sm text-hutan/70 dark:text-santan/70">Pantau kehadiran, nilai, dan kabar anak di program SMK Go Global.</p>
+        <h1 class="font-display text-2xl font-extrabold text-hutan dark:text-santan">{{ __('Daftar akun wali') }}</h1>
+        <p class="mt-1 text-sm text-hutan/70 dark:text-santan/70">{{ __('Pantau kehadiran, nilai, dan kabar anak di program SMK Go Global.') }}</p>
     </div>
 
     <form wire:submit="register" class="flex flex-col gap-4">
-        <flux:input wire:model.live.debounce.400ms="form.code" label="Kode undangan" placeholder="8 huruf/angka" autocomplete="off"
+        <flux:input wire:model.live.debounce.400ms="form.code" :label="__('Kode undangan')" :placeholder="__('8 huruf/angka')" autocomplete="off"
                     class:input="text-center font-mono text-xl tracking-[0.3em] uppercase" maxlength="12" />
         @if ($childName)
-            <flux:callout icon="check-circle" color="green" :text="'Kode valid untuk peserta: '.$childName.'…'" />
+            <flux:callout icon="check-circle" color="green" :text="__('Kode valid untuk peserta: :child_name…', ['child_name' => $childName])" />
         @endif
-        <flux:input wire:model="form.name" label="Nama lengkap" autocomplete="name" />
-        <flux:input wire:model="form.phone" label="Nomor HP (WhatsApp)" inputmode="tel" placeholder="081234567890" autocomplete="tel"
-                    description="Dipakai untuk masuk dan menerima kabar anak." />
-        <flux:input wire:model="form.email" type="email" label="Email (opsional)" autocomplete="email" />
-        <flux:radio.group wire:model="form.relationship" label="Hubungan dengan peserta" variant="segmented">
+        <flux:input wire:model="form.name" :label="__('Nama lengkap')" autocomplete="name" />
+        <flux:input wire:model="form.phone" :label="__('Nomor HP (WhatsApp)')" inputmode="tel" placeholder="081234567890" autocomplete="tel"
+                    :description="__('Dipakai untuk masuk dan menerima kabar anak.')" />
+        <flux:input wire:model="form.email" type="email" :label="__('Email (opsional)')" autocomplete="email" />
+        <flux:radio.group wire:model="form.relationship" :label="__('Hubungan dengan peserta')" variant="segmented">
             @foreach ($relationships as $relationship)
                 <flux:radio :value="$relationship->value" :label="$relationship->label()" />
             @endforeach
         </flux:radio.group>
-        <flux:input wire:model="form.password" type="password" label="Kata sandi" autocomplete="new-password" viewable description="Minimal 8 karakter." />
-        <flux:input wire:model="form.password_confirmation" type="password" label="Ulangi kata sandi" autocomplete="new-password" viewable />
-        <flux:button type="submit" variant="primary" class="w-full">Daftar</flux:button>
+        <flux:input wire:model="form.password" type="password" :label="__('Kata sandi')" autocomplete="new-password" viewable :description="__('Minimal 8 karakter.')" />
+        <flux:input wire:model="form.password_confirmation" type="password" :label="__('Ulangi kata sandi')" autocomplete="new-password" viewable />
+        <flux:button type="submit" variant="primary" class="w-full">{{ __('Daftar') }}</flux:button>
     </form>
 
-    <p class="text-center text-sm text-hutan/70 dark:text-santan/70">Sudah punya akun? <a href="{{ route('login') }}" wire:navigate class="font-semibold text-woka underline">Masuk</a></p>
+    <p class="text-center text-sm text-hutan/70 dark:text-santan/70">{{ __('Sudah punya akun?') }} <a href="{{ route('login') }}" wire:navigate class="font-semibold text-woka underline">{{ __('Masuk') }}</a></p>
 </div>

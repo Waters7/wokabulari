@@ -71,7 +71,7 @@ class ReportBuilder
         $date = $filter->from;
         $rows = $this->attendance->roster($filter, $date);
         $status = fn (array $row) => $row['record']?->status->label()
-            ?? (! $row['scheduled'] ? 'Bukan hari absen' : ($date->isToday() ? 'Belum absen' : 'Tidak absen'));
+            ?? (! $row['scheduled'] ? __('Bukan hari absen') : ($date->isToday() ? __('Belum absen') : __('Tidak absen')));
 
         $scheduled = $rows->where('scheduled', true);
         $attended = $scheduled->filter(fn ($row) => $row['record']?->isAttended())->count();
@@ -79,16 +79,16 @@ class ReportBuilder
 
         return [
             'summary' => [
-                ['label' => 'Wajib absen', 'value' => (string) $scheduled->count()],
-                ['label' => 'Hadir', 'value' => $count('Hadir')],
-                ['label' => 'Terlambat', 'value' => $count('Terlambat')],
-                ['label' => 'Izin / sakit', 'value' => (string) ((int) $count('Izin') + (int) $count('Sakit'))],
-                ['label' => $date->isToday() ? 'Belum absen' : 'Tidak absen', 'value' => $count($date->isToday() ? 'Belum absen' : 'Tidak absen')],
-                ['label' => 'Kehadiran', 'value' => $this->percent($scheduled->count() ? $attended / $scheduled->count() * 100 : null)],
+                ['label' => __('Wajib absen'), 'value' => (string) $scheduled->count()],
+                ['label' => __('Hadir'), 'value' => $count(__('Hadir'))],
+                ['label' => __('Terlambat'), 'value' => $count(__('Terlambat'))],
+                ['label' => __('Izin / sakit'), 'value' => (string) ((int) $count(__('Izin')) + (int) $count(__('Sakit')))],
+                ['label' => $date->isToday() ? __('Belum absen') : __('Tidak absen'), 'value' => $count($date->isToday() ? __('Belum absen') : __('Tidak absen'))],
+                ['label' => __('Kehadiran'), 'value' => $this->percent($scheduled->count() ? $attended / $scheduled->count() * 100 : null)],
             ],
             'sheets' => [[
-                'title' => 'Absen harian',
-                'headings' => ['No', 'Nama', 'NIS', 'Kelas', 'Status', 'Jam absen', 'Catatan'],
+                'title' => __('Absen harian'),
+                'headings' => ['No', __('Nama'), 'NIS', __('Kelas'), __('Status'), __('Jam absen'), __('Catatan')],
                 'rows' => $rows->values()->map(fn (array $row, int $i) => [
                     $i + 1, $row['user']->name, $row['user']->username, ReportFilter::classLabel($row['user']), $status($row),
                     $row['record']?->checked_in_at ? jam($row['record']->checked_in_at) : null,
@@ -106,25 +106,25 @@ class ReportBuilder
 
         return [
             'summary' => [
-                ['label' => 'Peserta', 'value' => (string) $data['participants']->count()],
-                ['label' => 'Kehadiran rata-rata', 'value' => $this->percent($data['rate'])],
-                ['label' => 'Terlambat', 'value' => (string) $data['totals']['late']],
-                ['label' => 'Izin / sakit', 'value' => (string) ($data['totals']['excused'] + $data['totals']['sick'])],
-                ['label' => 'Tidak absen', 'value' => (string) ($data['totals']['missing'] + $data['totals']['absent'])],
-                ['label' => 'Di bawah target', 'value' => (string) $below],
+                ['label' => __('Peserta'), 'value' => (string) $data['participants']->count()],
+                ['label' => __('Kehadiran rata-rata'), 'value' => $this->percent($data['rate'])],
+                ['label' => __('Terlambat'), 'value' => (string) $data['totals']['late']],
+                ['label' => __('Izin / sakit'), 'value' => (string) ($data['totals']['excused'] + $data['totals']['sick'])],
+                ['label' => __('Tidak absen'), 'value' => (string) ($data['totals']['missing'] + $data['totals']['absent'])],
+                ['label' => __('Di bawah target'), 'value' => (string) $below],
             ],
             'sheets' => [
                 [
-                    'title' => 'Rekap per peserta',
-                    'headings' => ['No', 'Nama', 'NIS', 'Kelas', 'Hari absen', ...array_map(fn ($s) => AttendanceAnalytics::label($s), $statuses), 'Kehadiran (%)'],
+                    'title' => __('Rekap per peserta'),
+                    'headings' => ['No', __('Nama'), 'NIS', __('Kelas'), __('Hari absen'), ...array_map(fn ($s) => AttendanceAnalytics::label($s), $statuses), __('Kehadiran (%)')],
                     'rows' => $data['participants']->values()->map(fn (array $row, int $i) => [
                         $i + 1, $row['user']->name, $row['user']->username, ReportFilter::classLabel($row['user']), $row['expected'],
                         ...array_map(fn ($s) => $row['counts'][$s], $statuses), $row['rate'],
                     ])->all(),
                 ],
                 [
-                    'title' => 'Rekap per hari',
-                    'headings' => ['Tanggal', 'Wajib absen', ...array_map(fn ($s) => AttendanceAnalytics::label($s), $statuses), 'Kehadiran (%)'],
+                    'title' => __('Rekap per hari'),
+                    'headings' => [__('Tanggal'), __('Wajib absen'), ...array_map(fn ($s) => AttendanceAnalytics::label($s), $statuses), __('Kehadiran (%)')],
                     'rows' => $data['days']->filter(fn ($day) => $day['expected'] > 0)->values()->map(fn (array $day) => [
                         tanggal($day['date'], 'D, j M Y'), $day['expected'], ...array_map(fn ($s) => $day['counts'][$s], $statuses), $day['rate'],
                     ])->all(),
@@ -151,7 +151,7 @@ class ReportBuilder
                 $attendance = $row['attendances']->get($user->id);
                 $detail[] = [
                     tanggal($session->date, 'D, j M Y'), $session->classroom->name, $session->topic, $user->name,
-                    $attendance ? $attendance->status->label() : 'Tidak tercatat',
+                    $attendance ? $attendance->status->label() : __('Tidak tercatat'),
                     $attendance?->submitted_at ? jam($attendance->submitted_at) : null,
                 ];
             }
@@ -159,17 +159,17 @@ class ReportBuilder
 
         return [
             'summary' => [
-                ['label' => 'Sesi', 'value' => (string) $sessions->count()],
-                ['label' => 'Kehadiran rata-rata', 'value' => $this->percent($expected ? $attended / $expected * 100 : null)],
-                ['label' => 'Alpa', 'value' => (string) $sessions->sum(fn ($r) => $r['counts']['absent'])],
-                ['label' => 'Tidak tercatat', 'value' => (string) $sessions->sum(fn ($r) => $r['counts']['missing'])],
-                ['label' => 'Dokumentasi belum lengkap', 'value' => (string) $gallery->where('incomplete', true)->count()],
+                ['label' => __('Sesi'), 'value' => (string) $sessions->count()],
+                ['label' => __('Kehadiran rata-rata'), 'value' => $this->percent($expected ? $attended / $expected * 100 : null)],
+                ['label' => __('Alpa'), 'value' => (string) $sessions->sum(fn ($r) => $r['counts']['absent'])],
+                ['label' => __('Tidak tercatat'), 'value' => (string) $sessions->sum(fn ($r) => $r['counts']['missing'])],
+                ['label' => __('Dokumentasi belum lengkap'), 'value' => (string) $gallery->where('incomplete', true)->count()],
             ],
             'gallery' => $gallery->all(),
             'sheets' => [
                 [
-                    'title' => 'Per sesi',
-                    'headings' => ['Tanggal', 'Jam', 'Kelas', 'Topik', 'Pengajar', 'Peserta', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Tidak tercatat', 'Kehadiran (%)', 'Dok. mulai', 'Dok. akhir', 'Tautan sesi'],
+                    'title' => __('Per sesi'),
+                    'headings' => [__('Tanggal'), __('Jam'), __('Kelas'), __('Topik'), __('Pengajar'), __('Peserta'), __('Hadir'), __('Terlambat'), __('Izin'), __('Sakit'), __('Alpa'), __('Tidak tercatat'), __('Kehadiran (%)'), __('Dok. mulai'), __('Dok. akhir'), __('Tautan sesi')],
                     'links' => [15],
                     'rows' => $sessions->values()->map(fn (array $row, int $i) => [
                         tanggal($row['session']->date, 'D, j M Y'), $row['session']->timeRange(), $row['session']->classroom->name,
@@ -180,8 +180,8 @@ class ReportBuilder
                     ])->all(),
                 ],
                 [
-                    'title' => 'Rincian peserta',
-                    'headings' => ['Tanggal', 'Kelas', 'Topik', 'Nama', 'Status', 'Waktu input'],
+                    'title' => __('Rincian peserta'),
+                    'headings' => [__('Tanggal'), __('Kelas'), __('Topik'), __('Nama'), __('Status'), __('Waktu input')],
                     'rows' => $detail,
                 ],
                 $this->documentationSheet($gallery),
@@ -216,12 +216,12 @@ class ReportBuilder
 
                 $cells[] = match (true) {
                     $photo !== null => null,
-                    $part['files']->isNotEmpty() => $part['files']->map(fn (SessionDocumentation $d) => $d->original_name ?? 'Berkas')->implode(', '),
+                    $part['files']->isNotEmpty() => $part['files']->map(fn (SessionDocumentation $d) => $d->original_name ?? __('Berkas'))->implode(', '),
                     default => $part['label'],
                 };
 
                 if ($part['files']->count() > 1) {
-                    $notes[] = $phase->label().': '.$part['files']->count().' berkas (lihat di halaman sesi)';
+                    $notes[] = __(':phase: :count berkas (lihat di halaman sesi)', ['phase' => $phase->label(), 'count' => $part['files']->count()]);
                 }
             }
 
@@ -232,8 +232,8 @@ class ReportBuilder
         }
 
         return [
-            'title' => 'Dokumentasi',
-            'headings' => ['Tanggal', 'Jam', 'Kelas', 'Topik', 'Pengajar', 'Foto mulai sesi', 'Foto akhir sesi', 'Keterangan', 'Tautan sesi'],
+            'title' => __('Dokumentasi'),
+            'headings' => [__('Tanggal'), __('Jam'), __('Kelas'), __('Topik'), __('Pengajar'), __('Foto mulai sesi'), __('Foto akhir sesi'), __('Keterangan'), __('Tautan sesi')],
             'links' => [8],
             'images' => $images,
             'excel_only' => true,
@@ -264,8 +264,8 @@ class ReportBuilder
                 'files' => $files,
                 'missing' => $missing,
                 'label' => match (true) {
-                    $files->isNotEmpty() => 'Ada ('.$files->count().')',
-                    $missing => 'Belum ada',
+                    $files->isNotEmpty() => __('Ada (:count)', ['count' => $files->count()]),
+                    $missing => __('Belum ada'),
                     default => null,
                 },
             ];
@@ -307,25 +307,25 @@ class ReportBuilder
 
         return [
             'summary' => [
-                ['label' => 'Jadwal', 'value' => (string) $data['schedules']->count()],
-                ['label' => 'Tanda terima', 'value' => angka($data['totals']['received'])],
-                ['label' => 'Diwakilkan', 'value' => angka($data['totals']['proxied'])],
-                ['label' => 'Tidak menerima', 'value' => angka(count($missed))],
-                ['label' => 'Tim penerima', 'value' => angka($data['staff']->count())],
-                ['label' => 'Serapan', 'value' => $this->percent($data['totals']['rate'])],
+                ['label' => __('Jadwal'), 'value' => (string) $data['schedules']->count()],
+                ['label' => __('Tanda terima'), 'value' => angka($data['totals']['received'])],
+                ['label' => __('Diwakilkan'), 'value' => angka($data['totals']['proxied'])],
+                ['label' => __('Tidak menerima'), 'value' => angka(count($missed))],
+                ['label' => __('Tim penerima'), 'value' => angka($data['staff']->count())],
+                ['label' => __('Serapan'), 'value' => $this->percent($data['totals']['rate'])],
             ],
             'sheets' => [
                 [
-                    'title' => 'Per jadwal',
-                    'headings' => ['Tanggal', 'Waktu makan', 'Vendor', 'Dipesan', 'Diterima dari vendor', 'Peserta berhak', 'Tanda terima', 'Diwakilkan', 'Serapan (%)'],
+                    'title' => __('Per jadwal'),
+                    'headings' => [__('Tanggal'), __('Waktu makan'), __('Vendor'), __('Dipesan'), __('Diterima dari vendor'), __('Peserta berhak'), __('Tanda terima'), __('Diwakilkan'), __('Serapan (%)')],
                     'rows' => $data['schedules']->map(fn (array $row) => [
                         tanggal($row['schedule']->date, 'D, j M Y'), $row['schedule']->meal_type->label(), $row['schedule']->vendor?->name,
                         $row['schedule']->portions_ordered, $row['schedule']->delivery?->quantityLabel(), $row['eligible'], $row['received'], $row['proxied'], $row['rate'],
                     ])->values()->all(),
                 ],
                 [
-                    'title' => 'Per penerima',
-                    'headings' => ['No', 'Nama', 'Kelas / tim', ...array_map(fn (MealType $t) => $t->label(), $types), 'Total'],
+                    'title' => __('Per penerima'),
+                    'headings' => ['No', __('Nama'), __('Kelas / tim'), ...array_map(fn (MealType $t) => $t->label(), $types), __('Total')],
                     'rows' => $recipients->map(function (User $user, int $i) use ($data, $types) {
                         $counts = $data['participants'][$user->id] ?? [];
                         $group = $data['staff']->contains('id', $user->id) ? $user->role_label : ReportFilter::classLabel($user);
@@ -334,20 +334,20 @@ class ReportBuilder
                     })->all(),
                 ],
                 [
-                    'title' => 'Per vendor',
-                    'headings' => ['Vendor', 'Jadwal', 'Dipesan', 'Diterima (pcs)', 'Diterima (dos)', 'Tanda terima'],
+                    'title' => __('Per vendor'),
+                    'headings' => [__('Vendor'), __('Jadwal'), __('Dipesan'), __('Diterima (pcs)'), __('Diterima (dos)'), __('Tanda terima')],
                     'rows' => $data['vendors']->map(fn (array $row) => [
                         $row['vendor']?->name, $row['schedules'], $row['ordered'], $row['delivered']['pcs'] ?? 0, $row['delivered']['box'] ?? 0, $row['received'],
                     ])->all(),
                 ],
                 [
-                    'title' => 'Rincian tanda terima',
-                    'headings' => ['Tanggal', 'Waktu makan', 'Vendor', 'Nama', 'Jam terima', 'Diwakilkan oleh', 'Catatan'],
+                    'title' => __('Rincian tanda terima'),
+                    'headings' => [__('Tanggal'), __('Waktu makan'), __('Vendor'), __('Nama'), __('Jam terima'), __('Diwakilkan oleh'), __('Catatan')],
                     'rows' => $detail,
                 ],
                 [
-                    'title' => 'Tidak menerima',
-                    'headings' => ['Tanggal', 'Waktu makan', 'Nama', 'Kelas / tim', 'Alasan'],
+                    'title' => __('Tidak menerima'),
+                    'headings' => [__('Tanggal'), __('Waktu makan'), __('Nama'), __('Kelas / tim'), __('Alasan')],
                     'rows' => $missed,
                 ],
             ],
@@ -373,17 +373,17 @@ class ReportBuilder
 
         return [
             'summary' => [
-                ['label' => 'Input', 'value' => (string) $inputs->count()],
-                ['label' => 'Jadwal belum diinput', 'value' => (string) ($schedules->count() - $inputs->count())],
-                ['label' => 'Vendor', 'value' => (string) count($vendors)],
-                ['label' => 'Tanda terima', 'value' => angka($inputs->sum('receipts_count'))],
-                ['label' => 'Input tanpa foto', 'value' => (string) $noPhoto],
+                ['label' => __('Input'), 'value' => (string) $inputs->count()],
+                ['label' => __('Jadwal belum diinput'), 'value' => (string) ($schedules->count() - $inputs->count())],
+                ['label' => __('Vendor'), 'value' => (string) count($vendors)],
+                ['label' => __('Tanda terima'), 'value' => angka($inputs->sum('receipts_count'))],
+                ['label' => __('Input tanpa foto'), 'value' => (string) $noPhoto],
             ],
             'meal_gallery' => $inputs->all(),
             'sheets' => [
                 [
-                    'title' => 'Input konsumsi',
-                    'headings' => ['Tanggal', 'Waktu makan', 'Vendor', 'Jumlah', 'Satuan', 'Menu', 'Jam siap', 'Tempat', 'Diinput oleh', 'Waktu input', 'Tanda terima', 'Selisih'],
+                    'title' => __('Input konsumsi'),
+                    'headings' => [__('Tanggal'), __('Waktu makan'), __('Vendor'), __('Jumlah'), __('Satuan'), __('Menu'), __('Jam siap'), __('Tempat'), __('Diinput oleh'), __('Waktu input'), __('Tanda terima'), __('Selisih')],
                     'rows' => $inputs->map(fn (MealSchedule $s) => [
                         tanggal($s->date, 'D, j M Y'), $s->meal_type->label(), $s->vendor?->name, $s->delivery->quantity, $s->delivery->unit->label(),
                         str_replace("\n", ', ', trim($s->delivery->menu)), jam($s->delivery->ready_at), $s->delivery->location,
@@ -391,8 +391,8 @@ class ReportBuilder
                     ])->all(),
                 ],
                 [
-                    'title' => 'Per vendor',
-                    'headings' => ['Vendor', 'Jumlah input', 'Total pcs', 'Total dos', 'Tanda terima'],
+                    'title' => __('Per vendor'),
+                    'headings' => [__('Vendor'), __('Jumlah input'), __('Total pcs'), __('Total dos'), __('Tanda terima')],
                     'rows' => $vendors,
                 ],
                 $this->mealPhotoSheet($inputs),
@@ -420,7 +420,7 @@ class ReportBuilder
                 if ($delivery->photoPath($kind)) {
                     $images[] = ['row' => $i, 'column' => 5 + $offset, 'thumbnail' => fn () => $delivery->thumbnailPath($kind)];
                 }
-                $cells[] = $delivery->photoPath($kind) ? null : 'Belum ada';
+                $cells[] = $delivery->photoPath($kind) ? null : __('Belum ada');
             }
 
             $rows[] = [
@@ -430,8 +430,8 @@ class ReportBuilder
         }
 
         return [
-            'title' => 'Foto konsumsi',
-            'headings' => ['Tanggal', 'Waktu makan', 'Vendor', 'Jumlah', 'Menu', 'Foto menu', 'Foto total', 'Diinput oleh'],
+            'title' => __('Foto konsumsi'),
+            'headings' => [__('Tanggal'), __('Waktu makan'), __('Vendor'), __('Jumlah'), __('Menu'), __('Foto menu'), __('Foto total'), __('Diinput oleh')],
             'images' => $images,
             'excel_only' => true,
             'rows' => $rows,
@@ -445,8 +445,8 @@ class ReportBuilder
         $scored = $rows->whereNotNull('overall');
 
         $sheets = [[
-            'title' => 'Rekap nilai',
-            'headings' => ['No', 'Nama', 'NIS', 'Kelas', 'Sesi', 'Tugas', 'Quiz', 'Penilaian periodik', 'Rata-rata', 'Predikat'],
+            'title' => __('Rekap nilai'),
+            'headings' => ['No', __('Nama'), 'NIS', __('Kelas'), __('Sesi'), __('Tugas'), __('Quiz'), __('Penilaian periodik'), 'Rata-rata', __('Predikat')],
             'rows' => $rows->values()->map(fn (array $row, int $i) => [
                 $i + 1, $row['user']->name, $row['user']->username, ReportFilter::classLabel($row['user']),
                 $row['session'], $row['assignment'], $row['quiz'], $row['periodic'], $row['overall'], $row['grade'],
@@ -458,8 +458,8 @@ class ReportBuilder
         if (count($weeks) > 1) {
             $weekly = collect($weeks)->map(fn (CarbonImmutable $week) => $this->scores->perParticipant($filter->between($week->max($filter->from), $week->endOfWeek()->min($filter->to)))->keyBy(fn ($row) => $row['user']->id));
             $sheets[] = [
-                'title' => 'Per minggu',
-                'headings' => ['No', 'Nama', 'Kelas', ...array_map(fn (CarbonImmutable $w) => 'Minggu '.tanggal($w->max($filter->from), 'j M'), $weeks), 'Rata-rata bulan'],
+                'title' => __('Per minggu'),
+                'headings' => ['No', __('Nama'), __('Kelas'), ...array_map(fn (CarbonImmutable $w) => __('Minggu :date', ['date' => tanggal($w->max($filter->from), 'j M')]), $weeks), __('Rata-rata bulan')],
                 'rows' => $rows->values()->map(fn (array $row, int $i) => [
                     $i + 1, $row['user']->name, ReportFilter::classLabel($row['user']),
                     ...$weekly->map(fn (Collection $week) => $week->get($row['user']->id)['overall'] ?? null)->all(), $row['overall'],
@@ -469,10 +469,10 @@ class ReportBuilder
 
         return [
             'summary' => [
-                ['label' => 'Peserta dinilai', 'value' => $scored->count().' / '.$rows->count()],
+                ['label' => __('Peserta dinilai'), 'value' => $scored->count().' / '.$rows->count()],
                 ['label' => 'Rata-rata', 'value' => $this->number(GradeService::average($scored->pluck('overall')))],
-                ['label' => 'Tertinggi', 'value' => $this->number($scored->max('overall'))],
-                ['label' => 'Di bawah '.angka($passing), 'value' => (string) $scored->filter(fn ($row) => $row['overall'] < $passing)->count()],
+                ['label' => __('Tertinggi'), 'value' => $this->number($scored->max('overall'))],
+                ['label' => __('Di bawah :count', ['count' => angka($passing)]), 'value' => (string) $scored->filter(fn ($row) => $row['overall'] < $passing)->count()],
             ],
             'sheets' => $sheets,
         ];
@@ -486,24 +486,24 @@ class ReportBuilder
 
         return [
             'summary' => [
-                ['label' => 'Pengajar', 'value' => (string) $summary->count()],
-                ['label' => 'Sesi', 'value' => (string) $summary->sum('sessions')],
-                ['label' => 'Hadir mengajar', 'value' => (string) $summary->sum('present')],
-                ['label' => 'Tidak tercatat', 'value' => (string) $summary->sum('not_recorded')],
-                ['label' => 'Jam mengajar', 'value' => $this->number($summary->sum('hours') ?: null)],
+                ['label' => __('Pengajar'), 'value' => (string) $summary->count()],
+                ['label' => __('Sesi'), 'value' => (string) $summary->sum('sessions')],
+                ['label' => __('Hadir mengajar'), 'value' => (string) $summary->sum('present')],
+                ['label' => __('Tidak tercatat'), 'value' => (string) $summary->sum('not_recorded')],
+                ['label' => __('Jam mengajar'), 'value' => $this->number($summary->sum('hours') ?: null)],
             ],
             'sheets' => [
                 [
-                    'title' => 'Rekap per pengajar',
-                    'headings' => ['No', 'Pengajar', 'NIP', 'Kelas', 'Sesi', 'Hadir', 'Kode tanpa peserta', 'Tidak tercatat', 'Jam mengajar', 'Rata-rata peserta hadir'],
+                    'title' => __('Rekap per pengajar'),
+                    'headings' => ['No', __('Pengajar'), 'NIP', __('Kelas'), __('Sesi'), __('Hadir'), __('Kode tanpa peserta'), __('Tidak tercatat'), __('Jam mengajar'), __('Rata-rata peserta hadir')],
                     'rows' => $summary->values()->map(fn (array $row, int $i) => [
                         $i + 1, $row['teacher']->name, $row['teacher']->username, $row['classes'], $row['sessions'], $row['present'],
                         $row['no_participants'], $row['not_recorded'], $hours($row['hours']), $row['avg_attended'],
                     ])->all(),
                 ],
                 [
-                    'title' => 'Rincian sesi',
-                    'headings' => ['Tanggal', 'Jam', 'Kelas', 'Topik', 'Pengajar', 'Status', 'Kode dibuat', 'Peserta hadir', 'Peserta kelas', 'Jam dihitung'],
+                    'title' => __('Rincian sesi'),
+                    'headings' => [__('Tanggal'), __('Jam'), __('Kelas'), __('Topik'), __('Pengajar'), __('Status'), __('Kode dibuat'), __('Peserta hadir'), __('Peserta kelas'), __('Jam dihitung')],
                     'rows' => $rows->map(fn (array $row) => [
                         tanggal($row['session']->date, 'D, j M Y'), $row['session']->timeRange(), $row['session']->classroom->name, $row['session']->topic,
                         $row['teacher']->name, $row['status']->label(), $row['code_at'] ? jam($row['code_at']) : null,

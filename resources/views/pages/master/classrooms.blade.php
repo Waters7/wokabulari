@@ -66,12 +66,12 @@ new #[Title('Kelas')] class extends Component {
 
     protected function labels(): array
     {
-        return ['batch_id' => 'angkatan', 'language_id' => 'bahasa', 'name' => 'nama kelas', 'teacher_id' => 'pengajar', 'co_teacher_ids' => 'pengajar lain', 'location_id' => 'lokasi'];
+        return ['batch_id' => 'angkatan', 'language_id' => 'bahasa', 'name' => __('nama kelas'), 'teacher_id' => 'pengajar', 'co_teacher_ids' => __('pengajar lain'), 'location_id' => 'lokasi'];
     }
 
     protected function deleteBlockedReason(Model $model): ?string
     {
-        return $model->participants()->exists() ? 'Kelas masih memiliki peserta.' : null;
+        return $model->participants()->exists() ? __('Kelas masih memiliki peserta.') : null;
     }
 
     public function with(): array
@@ -93,23 +93,23 @@ new #[Title('Kelas')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Kelas" subtitle="Kelas per angkatan dan bahasa, beserta pengajar dan lokasinya.">
+    <x-page-header :title="__('Kelas')" :subtitle="__('Kelas per angkatan dan bahasa, beserta pengajar dan lokasinya.')">
         <x-slot:actions>
             @can('participant.manage')
-                <flux:button icon="arrows-right-left" :href="route('master.participants', ['status' => 'no_class'])" wire:navigate>Bagi peserta ke kelas</flux:button>
+                <flux:button icon="arrows-right-left" :href="route('master.participants', ['status' => 'no_class'])" wire:navigate>{{ __('Bagi peserta ke kelas') }}</flux:button>
             @endcan
-            <flux:button variant="primary" icon="plus" wire:click="create">Kelas baru</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Kelas baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 flex flex-col gap-2 sm:flex-row">
         <flux:select wire:model.live="batch" class="sm:max-w-xs">
-            <flux:select.option value="">Semua angkatan</flux:select.option>
+            <flux:select.option value="">{{ __('Semua angkatan') }}</flux:select.option>
             @foreach ($batches as $b)
                 <flux:select.option :value="$b->id">{{ $b->name }}</flux:select.option>
             @endforeach
         </flux:select>
-        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" placeholder="Cari kelas…" class="sm:max-w-xs" />
+        <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Cari kelas…')" class="sm:max-w-xs" />
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -121,50 +121,50 @@ new #[Title('Kelas')] class extends Component {
                         <p class="font-display text-lg font-bold hover:text-woka">{{ $classroom->label() }}</p>
                     </a>
                     <div class="flex shrink-0">
-                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $classroom->id }})" aria-label="Ubah" />
-                        <x-confirm-button action="delete({{ $classroom->id }})" title="Hapus kelas {{ $classroom->name }}?" />
+                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $classroom->id }})" :aria-label="__('Ubah')" />
+                        <x-confirm-button action="delete({{ $classroom->id }})" :title="__('Hapus kelas :name?', ['name' => $classroom->name])" />
                     </div>
                 </div>
                 <dl class="mt-3 space-y-1 text-sm">
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">Pengajar</dt><dd class="truncate font-semibold">{{ $classroom->teacher?->name ?? 'Belum ditentukan' }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Pengajar') }}</dt><dd class="truncate font-semibold">{{ $classroom->teacher?->name ?? __('Belum ditentukan') }}</dd></div>
                     @php($others = $classroom->teachers->where('id', '!=', $classroom->teacher_id))
                     @if ($others->isNotEmpty())
-                        <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">Pengajar lain</dt><dd class="min-w-0 text-end">{{ $others->pluck('name')->join(', ') }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Pengajar lain') }}</dt><dd class="min-w-0 text-end">{{ $others->pluck('name')->join(', ') }}</dd></div>
                     @endif
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">Lokasi</dt><dd class="truncate">{{ $classroom->location?->name ?? '–' }}</dd></div>
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">Peserta</dt><dd class="font-semibold">{{ $classroom->participants_count }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Lokasi') }}</dt><dd class="truncate">{{ $classroom->location?->name ?? '–' }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Peserta') }}</dt><dd class="font-semibold">{{ $classroom->participants_count }}</dd></div>
                 </dl>
             </x-card>
         @empty
-            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="building-library" title="Belum ada kelas" />
+            <x-empty-state class="sm:col-span-2 lg:col-span-3" icon="building-library" :title="__('Belum ada kelas')" />
         @endforelse
     </div>
     <div class="mt-4">{{ $classrooms->links() }}</div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-lg">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah kelas' : 'Kelas baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah kelas') : __('Kelas baru') }}</flux:heading>
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model="form.batch_id" label="Angkatan" required>
+                <flux:select wire:model="form.batch_id" :label="__('Angkatan')" required>
                     @foreach ($batches as $b)
                         <flux:select.option :value="$b->id">{{ $b->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model="form.language_id" label="Bahasa" required>
+                <flux:select wire:model="form.language_id" :label="__('Bahasa')" required>
                     @foreach ($languages as $language)
                         <flux:select.option :value="$language->id">{{ $language->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.name" label="Nama kelas" placeholder="Kelas Inggris A" required />
-                <flux:input wire:model="form.level" label="Level" placeholder="Dasar / HSK 1 / A1" />
-                <flux:select wire:model="form.teacher_id" label="Pengajar utama">
-                    <flux:select.option value="">– Belum ditentukan –</flux:select.option>
+                <flux:input wire:model="form.name" :label="__('Nama kelas')" :placeholder="__('Kelas Inggris A')" required />
+                <flux:input wire:model="form.level" :label="__('Level')" :placeholder="__('Dasar / HSK 1 / A1')" />
+                <flux:select wire:model="form.teacher_id" :label="__('Pengajar utama')">
+                    <flux:select.option value="">{{ __('– Belum ditentukan –') }}</flux:select.option>
                     @foreach ($teachers as $teacher)
                         <flux:select.option :value="$teacher->id">{{ $teacher->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
                 <div class="sm:col-span-2">
-                    <flux:checkbox.group wire:model="form.co_teacher_ids" label="Pengajar lain (tim pengajar)" description="Semua pengajar kelas punya akses yang sama: sesi, penilaian, tugas, quiz. Peserta memberi rating ke tiap pengajar.">
+                    <flux:checkbox.group wire:model="form.co_teacher_ids" :label="__('Pengajar lain (tim pengajar)')" :description="__('Semua pengajar kelas punya akses yang sama: sesi, penilaian, tugas, quiz. Peserta memberi rating ke tiap pengajar.')">
                         <div class="grid gap-2 sm:grid-cols-2">
                             @foreach ($teachers as $teacher)
                                 <flux:checkbox :value="(string) $teacher->id" :label="$teacher->name" />
@@ -173,16 +173,16 @@ new #[Title('Kelas')] class extends Component {
                     </flux:checkbox.group>
                     <flux:error name="form.co_teacher_ids" />
                 </div>
-                <flux:select wire:model="form.location_id" label="Lokasi kelas">
-                    <flux:select.option value="">– Pilih lokasi –</flux:select.option>
+                <flux:select wire:model="form.location_id" :label="__('Lokasi kelas')">
+                    <flux:select.option value="">{{ __('– Pilih lokasi –') }}</flux:select.option>
                     @foreach ($locations as $location)
                         <flux:select.option :value="$location->id">{{ $location->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

@@ -57,10 +57,10 @@ class BiodataRequest extends FormRequest
     public static function attributesFor(): array
     {
         return [
-            'birth_place' => 'tempat lahir', 'birth_date' => 'tanggal lahir', 'gender' => 'jenis kelamin', 'address' => 'alamat',
-            'school_name' => 'asal sekolah', 'school_grade' => 'kelas di sekolah', 'major' => 'jurusan', 'blood_type' => 'golongan darah',
-            'allergies' => 'alergi / pantangan', 'medical_history' => 'riwayat penyakit', 'emergency_contact_name' => 'nama kontak darurat',
-            'emergency_contact_phone' => 'No. HP kontak darurat', 'shirt_size' => 'ukuran baju', 'target_exam' => 'target ujian', 'target_score' => 'target skor',
+            'birth_place' => __('tempat lahir'), 'birth_date' => __('tanggal lahir'), 'gender' => __('jenis kelamin'), 'address' => __('alamat'),
+            'school_name' => __('asal sekolah'), 'school_grade' => __('kelas di sekolah'), 'major' => __('jurusan'), 'blood_type' => __('golongan darah'),
+            'allergies' => __('alergi / pantangan'), 'medical_history' => __('riwayat penyakit'), 'emergency_contact_name' => __('nama kontak darurat'),
+            'emergency_contact_phone' => __('No. HP kontak darurat'), 'shirt_size' => __('ukuran baju'), 'target_exam' => __('target ujian'), 'target_score' => __('target skor'),
         ];
     }
 }

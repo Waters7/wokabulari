@@ -73,8 +73,8 @@ new #[Title('Absen harian peserta')] class extends Component {
 
         $this->showReview = false;
         Flux::toast(variant: 'success', text: $this->reviewApprove
-            ? "Disetujui. Absen {$request->user->name} tercatat Terlambat."
-            : "Pengajuan {$request->user->name} ditolak.");
+            ? __('Disetujui. Absen :request tercatat Terlambat.', ['request' => $request->user->name])
+            : __('Pengajuan :request ditolak.', ['request' => $request->user->name]));
     }
 
     public function mount(): void
@@ -109,7 +109,7 @@ new #[Title('Absen harian peserta')] class extends Component {
         $this->authorize('approve', [DailyAttendance::class, $participant]);
 
         $this->resetErrorBag();
-        $validator = Validator::make(['status' => $this->markStatus, 'note' => $this->markNote], DailyAttendanceRequest::approvalRules(), [], ['note' => 'alasan']);
+        $validator = Validator::make(['status' => $this->markStatus, 'note' => $this->markNote], DailyAttendanceRequest::approvalRules(), [], ['note' => __('alasan')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['mark'.ucfirst($k) => $m])->all());
         }
@@ -117,7 +117,7 @@ new #[Title('Absen harian peserta')] class extends Component {
         $approve->handle(auth()->user(), $participant, $this->date, AttendanceStatus::from($this->markStatus), $this->markNote);
 
         $this->showMark = false;
-        Flux::toast(variant: 'success', text: "Absen {$participant->name} ditandai.");
+        Flux::toast(variant: 'success', text: __('Absen :participant ditandai.', ['participant' => $participant->name]));
     }
 
     public function with(): array
@@ -168,7 +168,7 @@ new #[Title('Absen harian peserta')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Absen harian peserta" subtitle="Pantau absen wajah + lokasi, tinjau yang ditolak, dan tandai manual dengan alasan." />
+    <x-page-header :title="__('Absen harian peserta')" :subtitle="__('Pantau absen wajah + lokasi, tinjau yang ditolak, dan tandai manual dengan alasan.')" />
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
         <flux:input type="date" wire:model.live="date" />
@@ -178,10 +178,10 @@ new #[Title('Absen harian peserta')] class extends Component {
             @endforeach
         </flux:select>
         <flux:select wire:model.live="filter">
-            <flux:select.option value="">Semua peserta</flux:select.option>
-            <flux:select.option value="missing">Belum absen</flux:select.option>
-            <flux:select.option value="rejected">Ditolak</flux:select.option>
-            <flux:select.option value="late">Terlambat</flux:select.option>
+            <flux:select.option value="">{{ __('Semua peserta') }}</flux:select.option>
+            <flux:select.option value="missing">{{ __('Belum absen') }}</flux:select.option>
+            <flux:select.option value="rejected">{{ __('Ditolak') }}</flux:select.option>
+            <flux:select.option value="late">{{ __('Terlambat') }}</flux:select.option>
         </flux:select>
     </div>
 
@@ -189,22 +189,21 @@ new #[Title('Absen harian peserta')] class extends Component {
         <x-card class="mb-4" data-test="late-requests">
             <div class="mb-3 flex items-center gap-2">
                 <flux:icon.clock class="size-5 text-kunyit" />
-                <p class="font-display text-lg font-bold">Pengajuan absen terlambat</p>
-                <flux:badge size="sm" color="amber">{{ $lateRequests->count() }} menunggu</flux:badge>
+                <p class="font-display text-lg font-bold">{{ __('Pengajuan absen terlambat') }}</p>
+                <flux:badge size="sm" color="amber">{{ __(':count menunggu', ['count' => $lateRequests->count()]) }}</flux:badge>
             </div>
             <ul class="space-y-3">
                 @foreach ($lateRequests as $request)
                     <li class="flex gap-3 rounded-xl bg-zinc-50 p-3 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800" wire:key="lr-{{ $request->id }}">
                         @if ($url = $request->selfieUrl())
                             <a href="{{ $url }}" target="_blank" rel="noopener" class="shrink-0">
-                                <img src="{{ $url }}" alt="Swafoto {{ $request->user->name }}" class="size-16 rounded-lg object-cover" loading="lazy">
+                                <img src="{{ $url }}" alt="{{ __('Swafoto :name', ['name' => $request->user->name]) }}" class="size-16 rounded-lg object-cover" loading="lazy">
                             </a>
                         @endif
                         <div class="min-w-0 flex-1 text-sm">
                             <p class="font-semibold">{{ $request->user->name }}</p>
                             <p class="text-xs text-hutan/60 dark:text-santan/60">
-                                Absen {{ tanggal($request->date, 'l, j M') }} · diajukan {{ tanggal($request->created_at, 'j M') }} {{ jam($request->created_at) }}
-                                {{ $request->distance_m !== null ? '· '.angka($request->distance_m).' m dari kelas' : '' }}
+                                {{ __('Absen :date · diajukan :date_b :time :value', ['date' => tanggal($request->date, 'l, j M'), 'date_b' => tanggal($request->created_at, 'j M'), 'time' => jam($request->created_at), 'value' => $request->distance_m !== null ? '· '.angka($request->distance_m).' m dari kelas' : '']) }}
                             </p>
                             <p class="mt-1 break-words">{{ $request->reason }}</p>
                             @foreach ($request->warnings ?? [] as $warning)
@@ -213,8 +212,8 @@ new #[Title('Absen harian peserta')] class extends Component {
                                 </p>
                             @endforeach
                             <div class="mt-2 flex flex-wrap gap-2">
-                                <flux:button size="sm" variant="primary" icon="check" wire:click="openReview({{ $request->id }}, true)">Setujui</flux:button>
-                                <flux:button size="sm" variant="danger" icon="x-mark" wire:click="openReview({{ $request->id }}, false)">Tolak</flux:button>
+                                <flux:button size="sm" variant="primary" icon="check" wire:click="openReview({{ $request->id }}, true)">{{ __('Setujui') }}</flux:button>
+                                <flux:button size="sm" variant="danger" icon="x-mark" wire:click="openReview({{ $request->id }}, false)">{{ __('Tolak') }}</flux:button>
                             </div>
                         </div>
                     </li>
@@ -224,18 +223,18 @@ new #[Title('Absen harian peserta')] class extends Component {
     @endif
 
     <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <x-stat label="Peserta" :value="$summary['total']" icon="user-group" />
-        <x-stat label="Hadir" :value="$summary['present']" icon="check-circle" />
-        <x-stat label="Ditolak" :value="$summary['rejected']" icon="x-circle" tone="rica" />
-        <x-stat label="Belum absen" :value="$summary['missing']" icon="clock" tone="kunyit" />
+        <x-stat :label="__('Peserta')" :value="$summary['total']" icon="user-group" />
+        <x-stat :label="__('Hadir')" :value="$summary['present']" icon="check-circle" />
+        <x-stat :label="__('Ditolak')" :value="$summary['rejected']" icon="x-circle" tone="rica" />
+        <x-stat :label="__('Belum absen')" :value="$summary['missing']" icon="clock" tone="kunyit" />
     </div>
 
     @if ($classrooms->isEmpty())
-        <x-empty-state icon="building-library" title="Tidak ada kelas aktif" />
+        <x-empty-state icon="building-library" :title="__('Tidak ada kelas aktif')" />
     @else
         <div class="table-scroll">
             <table>
-                <thead><tr><th>Peserta</th><th>Jam</th><th>Status</th><th>Jarak</th><th>Wajah</th><th></th></tr></thead>
+                <thead><tr><th>{{ __('Peserta') }}</th><th>{{ __('Jam') }}</th><th>{{ __('Status') }}</th><th>{{ __('Jarak') }}</th><th>{{ __('Wajah') }}</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($rows as $row)
                         @php($record = $row['record'])
@@ -248,25 +247,25 @@ new #[Title('Absen harian peserta')] class extends Component {
                                     @if ($record->status === AttendanceStatus::Rejected)
                                         <span class="block max-w-56 text-xs text-rica">{{ $record->reject_reason }}</span>
                                     @elseif ($record->approval_note)
-                                        <span class="block max-w-56 text-xs text-hutan/60 dark:text-santan/60">Manual: {{ $record->approval_note }} ({{ $record->approver?->name }})</span>
+                                        <span class="block max-w-56 text-xs text-hutan/60 dark:text-santan/60">{{ __('Manual: :approval_note (:name)', ['approval_note' => $record->approval_note, 'name' => $record->approver?->name]) }}</span>
                                     @endif
                                 @else
-                                    <flux:badge size="sm" color="zinc">Belum absen</flux:badge>
+                                    <flux:badge size="sm" color="zinc">{{ __('Belum absen') }}</flux:badge>
                                 @endif
                             </td>
                             <td>{{ $record?->distance_m !== null ? angka($record->distance_m).' m' : '–' }}</td>
                             <td>{{ $record?->face_distance !== null ? angka($record->face_distance, 2) : '–' }}</td>
                             <td class="whitespace-nowrap text-end">
                                 @if ($record?->selfie_path)
-                                    <flux:button size="sm" variant="ghost" icon="photo" wire:click="openDetail({{ $record->id }})" aria-label="Lihat selfie" />
+                                    <flux:button size="sm" variant="ghost" icon="photo" wire:click="openDetail({{ $record->id }})" :aria-label="__('Lihat selfie')" />
                                 @endif
                                 @if (! $record || ! $record->isAttended())
-                                    <flux:button size="sm" icon="pencil-square" wire:click="openMark({{ $row['user']->id }})">Tandai</flux:button>
+                                    <flux:button size="sm" icon="pencil-square" wire:click="openMark({{ $row['user']->id }})">{{ __('Tandai') }}</flux:button>
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6"><x-empty-state title="Tidak ada data untuk filter ini" /></td></tr>
+                        <tr><td colspan="6"><x-empty-state :title="__('Tidak ada data untuk filter ini')" /></td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -275,37 +274,37 @@ new #[Title('Absen harian peserta')] class extends Component {
 
     <flux:modal wire:model.self="showMark" class="w-full max-w-md">
         <form wire:submit="mark" class="space-y-4">
-            <flux:heading size="lg">Tandai absen manual</flux:heading>
-            <flux:text>Tanggal {{ tanggal_panjang($date) }}. Penandaan manual tercatat di log audit.</flux:text>
-            <flux:select wire:model="markStatus" label="Status">
+            <flux:heading size="lg">{{ __('Tandai absen manual') }}</flux:heading>
+            <flux:text>{{ __('Tanggal :date. Penandaan manual tercatat di log audit.', ['date' => tanggal_panjang($date)]) }}</flux:text>
+            <flux:select wire:model="markStatus" :label="__('Status')">
                 @foreach ($statuses as $status)
                     <flux:select.option :value="$status->value">{{ $status->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:textarea wire:model="markNote" label="Alasan" rows="2" placeholder="Contoh: kamera HP rusak, sudah dicek langsung di kelas" />
+            <flux:textarea wire:model="markNote" :label="__('Alasan')" rows="2" :placeholder="__('Contoh: kamera HP rusak, sudah dicek langsung di kelas')" />
             <flux:error name="markNote" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>
 
     <flux:modal wire:model.self="showReview" class="w-full max-w-md">
         <form wire:submit="review" class="space-y-4">
-            <flux:heading size="lg">{{ $reviewApprove ? 'Setujui absen terlambat' : 'Tolak absen terlambat' }}</flux:heading>
+            <flux:heading size="lg">{{ $reviewApprove ? __('Setujui absen terlambat') : __('Tolak absen terlambat') }}</flux:heading>
             @if ($reviewing)
                 <flux:text>
                     {{ $reviewing->user->name }} · {{ tanggal_panjang($reviewing->date) }}.
-                    {{ $reviewApprove ? 'Absen tanggal itu akan tercatat Terlambat (poin terlambat berlaku).' : 'Absen tanggal itu tidak diubah (tetap Alpa bila belum absen).' }}
+                    {{ $reviewApprove ? __('Absen tanggal itu akan tercatat Terlambat (poin terlambat berlaku).') : __('Absen tanggal itu tidak diubah (tetap Alpa bila belum absen).') }}
                 </flux:text>
             @endif
-            <flux:textarea wire:model="reviewNote" :label="$reviewApprove ? 'Catatan (opsional)' : 'Alasan penolakan'" rows="2"
-                           :placeholder="$reviewApprove ? 'Contoh: sudah dicek, hadir di kelas sejak 10.15' : 'Contoh: alasan tidak dapat diterima'" />
+            <flux:textarea wire:model="reviewNote" :label="$reviewApprove ? __('Catatan (opsional)') : __('Alasan penolakan')" rows="2"
+                           :placeholder="$reviewApprove ? __('Contoh: sudah dicek, hadir di kelas sejak 10.15') : __('Contoh: alasan tidak dapat diterima')" />
             <flux:error name="reviewNote" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" :variant="$reviewApprove ? 'primary' : 'danger'">{{ $reviewApprove ? 'Setujui' : 'Tolak' }}</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" :variant="$reviewApprove ? 'primary' : 'danger'">{{ $reviewApprove ? __('Setujui') : __('Tolak') }}</flux:button>
             </div>
         </form>
     </flux:modal>
@@ -313,13 +312,13 @@ new #[Title('Absen harian peserta')] class extends Component {
     <flux:modal wire:model.self="showDetail" class="w-full max-w-sm">
         @if ($detail)
             <flux:heading size="lg">{{ $detail->user->name }}</flux:heading>
-            <img src="{{ $detail->selfieUrl() }}" alt="Selfie absen" class="mt-3 w-full rounded-xl">
+            <img src="{{ $detail->selfieUrl() }}" alt="{{ __('Selfie absen') }}" class="mt-3 w-full rounded-xl">
             <dl class="mt-3 space-y-1 text-sm">
-                <div class="flex justify-between"><dt>Jam</dt><dd>{{ jam($detail->checked_in_at) }} WITA</dd></div>
-                <div class="flex justify-between"><dt>Akurasi GPS</dt><dd>{{ $detail->accuracy_m !== null ? angka($detail->accuracy_m).' m' : '–' }}</dd></div>
-                <div class="flex justify-between"><dt>Jarak ke kelas</dt><dd>{{ $detail->distance_m !== null ? angka($detail->distance_m).' m' : '–' }}</dd></div>
-                <div class="flex justify-between"><dt>Skor wajah</dt><dd>{{ $detail->face_distance !== null ? angka($detail->face_distance, 3) : '–' }}</dd></div>
-                <div class="flex justify-between"><dt>Percobaan</dt><dd>{{ $detail->attempts }}×</dd></div>
+                <div class="flex justify-between"><dt>{{ __('Jam') }}</dt><dd>{{ __(':time WITA', ['time' => jam($detail->checked_in_at)]) }}</dd></div>
+                <div class="flex justify-between"><dt>{{ __('Akurasi GPS') }}</dt><dd>{{ $detail->accuracy_m !== null ? angka($detail->accuracy_m).' m' : '–' }}</dd></div>
+                <div class="flex justify-between"><dt>{{ __('Jarak ke kelas') }}</dt><dd>{{ $detail->distance_m !== null ? angka($detail->distance_m).' m' : '–' }}</dd></div>
+                <div class="flex justify-between"><dt>{{ __('Skor wajah') }}</dt><dd>{{ $detail->face_distance !== null ? angka($detail->face_distance, 3) : '–' }}</dd></div>
+                <div class="flex justify-between"><dt>{{ __('Percobaan') }}</dt><dd>{{ $detail->attempts }}×</dd></div>
             </dl>
         @endif
     </flux:modal>

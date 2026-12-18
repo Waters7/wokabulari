@@ -40,9 +40,9 @@ class SessionDocumentationRequest extends FormRequest
     public static function messagesFor(): array
     {
         return [
-            'file.required' => 'Ambil foto kelas atau pilih file dokumentasi dulu.',
-            'file.mimes' => 'File harus berupa foto (JPG, PNG, WEBP, HEIC) atau PDF.',
-            'file.max' => 'Ukuran file maksimal 10 MB.',
+            'file.required' => __('Ambil foto kelas atau pilih file dokumentasi dulu.'),
+            'file.mimes' => __('File harus berupa foto (JPG, PNG, WEBP, HEIC) atau PDF.'),
+            'file.max' => __('Ukuran file maksimal 10 MB.'),
         ];
     }
 }

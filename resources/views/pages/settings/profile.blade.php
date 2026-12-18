@@ -67,7 +67,7 @@ new #[Title('Profil')] class extends Component {
         ], LoginEmailRequest::messagesFor());
 
         if ($phone && \App\Models\User::query()->where('phone', $phone)->whereKeyNot($user->id)->exists()) {
-            $this->addError('phone', 'Nomor HP sudah dipakai akun lain.');
+            $this->addError('phone', __('Nomor HP sudah dipakai akun lain.'));
 
             return;
         }
@@ -75,7 +75,7 @@ new #[Title('Profil')] class extends Component {
         $email = $canEditEmail ? ($validated['email'] ?? null) : $user->email;
 
         if (! $phone && blank($email) && blank($user->username)) {
-            $this->addError('phone', 'Isi No. HP atau email supaya tetap bisa login.');
+            $this->addError('phone', __('Isi No. HP atau email supaya tetap bisa login.'));
 
             return;
         }
@@ -120,64 +120,64 @@ new #[Title('Profil')] class extends Component {
             $this->email = $user->email;
         }
 
-        Flux::toast(variant: 'success', text: 'Profil tersimpan.');
+        Flux::toast(variant: 'success', text: __('Profil tersimpan.'));
     }
 }; ?>
 
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-pages::settings.layout heading="Profil" subheading="Perbarui kontak dan foto profil.">
+    <x-pages::settings.layout :heading="__('Profil')" :subheading="__('Perbarui kontak dan foto profil.')">
         <div class="mt-4 flex flex-wrap gap-2">
-            <flux:button size="sm" icon="key" :href="route('security.edit')" wire:navigate>Ganti kata sandi</flux:button>
+            <flux:button size="sm" icon="key" :href="route('security.edit')" wire:navigate>{{ __('Ganti kata sandi') }}</flux:button>
         </div>
         <form wire:submit="save" class="my-6 w-full space-y-5">
             <div class="flex items-center gap-4">
                 <flux:avatar size="xl" :name="auth()->user()->name" :initials="auth()->user()->initials()"
                              :src="$photo ? $photo->temporaryUrl() : auth()->user()->photo_url" />
                 <div>
-                    <flux:input type="file" wire:model="photo" accept="image/*" label="Foto profil" />
+                    <flux:input type="file" wire:model="photo" accept="image/*" :label="__('Foto profil')" />
                     <flux:error name="photo" />
                 </div>
             </div>
 
             @if (auth()->user()->isParticipant())
-                <flux:input label="Nama" :value="$name" disabled description="Nama dikelola admin program sesuai data resmi." />
+                <flux:input :label="__('Nama')" :value="$name" disabled :description="__('Nama dikelola admin program sesuai data resmi.')" />
             @else
-                <flux:input wire:model="name" label="Nama" required autocomplete="name" />
+                <flux:input wire:model="name" :label="__('Nama')" required autocomplete="name" />
             @endif
 
             @if (auth()->user()->username)
-                <flux:input label="NIS/NIP" :value="auth()->user()->username" disabled />
+                <flux:input :label="__('NIS/NIP')" :value="auth()->user()->username" disabled />
             @endif
 
-            <flux:input wire:model="phone" label="Nomor HP (WhatsApp)" type="tel" inputmode="tel" autocomplete="tel"
-                        description="Dipakai untuk login dan notifikasi WhatsApp." />
+            <flux:input wire:model="phone" :label="__('Nomor HP (WhatsApp)')" type="tel" inputmode="tel" autocomplete="tel"
+                        :description="__('Dipakai untuk login dan notifikasi WhatsApp.')" />
 
             @can('updateLoginEmail', auth()->user())
-                <flux:input wire:model="email" label="Email" type="email" autocomplete="email" placeholder="nama@contoh.com"
-                            description="Opsional. Setelah diisi, login bisa memakai email atau No. HP." />
+                <flux:input wire:model="email" :label="__('Email')" type="email" autocomplete="email" placeholder="nama@contoh.com"
+                            :description="__('Opsional. Setelah diisi, login bisa memakai email atau No. HP.')" />
             @else
-                <flux:input label="Email" :value="$email ?: '–'" disabled description="Email akun admin dikelola lewat server." />
+                <flux:input :label="__('Email')" :value="$email ?: '–'" disabled :description="__('Email akun admin dikelola lewat server.')" />
             @endcan
 
             @if (auth()->user()->isParticipant())
                 <fieldset class="space-y-4 rounded-2xl border border-woka-100 p-4 dark:border-hutan-800">
-                    <legend class="px-1 text-sm font-semibold">Orang tua/wali (wajib)</legend>
-                    <flux:input wire:model="guardian_name" label="Nama orang tua/wali" required />
-                    <flux:radio.group wire:model="guardian_relationship" label="Hubungan" variant="segmented">
+                    <legend class="px-1 text-sm font-semibold">{{ __('Orang tua/wali (wajib)') }}</legend>
+                    <flux:input wire:model="guardian_name" :label="__('Nama orang tua/wali')" required />
+                    <flux:radio.group wire:model="guardian_relationship" :label="__('Hubungan')" variant="segmented">
                         @foreach (GuardianRelationship::cases() as $relationship)
                             <flux:radio :value="$relationship->value" :label="$relationship->label()" class="data-checked:bg-woka! data-checked:text-white!" />
                         @endforeach
                     </flux:radio.group>
-                    <flux:input wire:model="guardian_phone" label="No. HP / WhatsApp orang tua/wali" type="tel" inputmode="tel" required />
+                    <flux:input wire:model="guardian_phone" :label="__('No. HP / WhatsApp orang tua/wali')" type="tel" inputmode="tel" required />
                 </fieldset>
 
-                <flux:switch wire:model="leaderboard_anonymous" label="Sembunyikan nama di peringkat"
-                             description="Nama tampil sebagai inisial di leaderboard." />
+                <flux:switch wire:model="leaderboard_anonymous" :label="__('Sembunyikan nama di peringkat')"
+                             :description="__('Nama tampil sebagai inisial di leaderboard.')" />
             @endif
 
-            <flux:button variant="primary" type="submit">Simpan</flux:button>
+            <flux:button variant="primary" type="submit">{{ __('Simpan') }}</flux:button>
         </form>
     </x-pages::settings.layout>
 </section>

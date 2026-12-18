@@ -19,14 +19,14 @@ enum ExitPermitStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Submitted => 'Diajukan',
-            self::GuardianApproved => 'Disetujui wali',
-            self::Approved => 'Disetujui',
-            self::Rejected => 'Ditolak',
-            self::Out => 'Sedang keluar',
-            self::Returned => 'Sudah kembali',
-            self::LateReturn => 'Terlambat kembali',
-            self::Cancelled => 'Dibatalkan',
+            self::Submitted => __('Diajukan'),
+            self::GuardianApproved => __('Disetujui wali'),
+            self::Approved => __('Disetujui'),
+            self::Rejected => __('Ditolak'),
+            self::Out => __('Sedang keluar'),
+            self::Returned => __('Sudah kembali'),
+            self::LateReturn => __('Terlambat kembali'),
+            self::Cancelled => __('Dibatalkan'),
         };
     }
 

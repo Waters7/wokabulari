@@ -47,6 +47,6 @@ class LoginEmailRequest extends FormRequest
      */
     public static function messagesFor(): array
     {
-        return ['email.unique' => 'Email ini sudah dipakai akun lain.'];
+        return ['email.unique' => __('Email ini sudah dipakai akun lain.')];
     }
 }

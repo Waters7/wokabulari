@@ -50,9 +50,9 @@ class TeacherRating extends Model
     public function raterNameFor(User $viewer): string
     {
         if ($this->is_anonymous && ! $viewer->can('rating.view-names')) {
-            return 'Anonim';
+            return __('Anonim');
         }
 
-        return $this->user?->name ?? 'Anonim';
+        return $this->user?->name ?? __('Anonim');
     }
 }

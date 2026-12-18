@@ -26,7 +26,7 @@ class SetParticipantPassword
             $password = config('wokabulari.participant_default_password');
 
             if (blank($password)) {
-                throw new InvalidArgumentException('Kata sandi awal peserta belum diatur (PARTICIPANT_DEFAULT_PASSWORD).');
+                throw new InvalidArgumentException(__('Kata sandi awal peserta belum diatur (PARTICIPANT_DEFAULT_PASSWORD).'));
             }
 
             // Sandi awal diketahui semua peserta, jadi wajib diganti.
@@ -55,7 +55,7 @@ class SetParticipantPassword
                 $log->performedOn($participants->first());
             }
 
-            $log->log($useDefault ? 'Mengatur ulang kata sandi peserta ke sandi awal' : 'Mengatur kata sandi baru untuk peserta');
+            $log->log($useDefault ? __('Mengatur ulang kata sandi peserta ke sandi awal') : __('Mengatur kata sandi baru untuk peserta'));
         }
 
         return $participants->count();

@@ -28,7 +28,7 @@ new #[Title('Profil peserta')] class extends Component {
         $profile?->update(['face_descriptor' => null, 'face_reference_path' => null, 'face_enrolled_at' => null]);
 
         activity('peserta')->causedBy(auth()->user())->performedOn($this->user)->log('Mengatur ulang wajah referensi');
-        Flux::toast(text: 'Wajah referensi dihapus. Peserta perlu mendaftarkan ulang.');
+        Flux::toast(text: __('Wajah referensi dihapus. Peserta perlu mendaftarkan ulang.'));
     }
 
     public function with(): array
@@ -45,12 +45,12 @@ new #[Title('Profil peserta')] class extends Component {
     <x-page-header :title="$user->name" :back="route('master.participants')" :subtitle="$user->profile?->school_name" />
 
     <div class="grid gap-4 lg:grid-cols-3">
-        <x-card title="Data diri">
+        <x-card :title="__('Data diri')">
             <div class="mb-4 flex items-center gap-3">
                 <flux:avatar size="lg" :name="$user->name" :initials="$user->initials()" :src="$user->photo_url" />
                 <div>
                     <p class="font-semibold">{{ $user->name }}</p>
-                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ $user->classrooms->first()?->label() ?? 'Belum punya kelas' }}</p>
+                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ $user->classrooms->first()?->label() ?? __('Belum punya kelas') }}</p>
                 </div>
             </div>
             <dl class="space-y-2 text-sm">
@@ -63,55 +63,55 @@ new #[Title('Profil peserta')] class extends Component {
                     'Alamat' => $user->profile?->address ?: '–',
                     'Kelas · jurusan' => collect([$user->profile?->school_grade, $user->profile?->major])->filter()->join(' · ') ?: '–',
                     'Ukuran baju' => $user->profile?->shirt_size ?? '–',
-                    'Biodata' => ($user->profile?->biodataCompletion() ?? 0).'% lengkap',
+                    'Biodata' => __(':percent% lengkap', ['percent' => $user->profile?->biodataCompletion() ?? 0]),
                     'Asrama' => $user->profile?->lives_in_dorm === false
-                        ? 'Tidak tinggal di asrama'
-                        : ($user->currentRoomAssignment ? $user->currentRoomAssignment->room->dormitory->name.' · Kamar '.$user->currentRoomAssignment->room->number : 'Belum dapat kamar'),
+                        ? __('Tidak tinggal di asrama')
+                        : ($user->currentRoomAssignment ? __(':dormitory · Kamar :number', ['dormitory' => $user->currentRoomAssignment->room->dormitory->name, 'number' => $user->currentRoomAssignment->room->number]) : __('Belum dapat kamar')),
                     'Kontak darurat' => trim(($user->profile?->emergency_contact_name ?? '–').' '.($user->profile?->emergency_contact_phone ? '('.Phone::display($user->profile->emergency_contact_phone).')' : '')),
                     'Orang tua/wali' => $user->profile?->hasGuardianContact()
                         ? trim(($user->profile->guardian_name ?? '–').($user->profile->guardian_relationship ? ' · '.$user->profile->guardian_relationship->label() : '').' ('.Phone::display($user->profile->guardian_phone).')')
-                        : 'Belum diisi',
+                        : __('Belum diisi'),
                     'Target ujian' => trim(($user->profile?->target_exam ?? '–').' '.($user->profile?->target_score ?? '')),
-                    'Login terakhir' => $user->last_login_at ? tanggal_jam($user->last_login_at) : 'Belum pernah',
+                    'Login terakhir' => $user->last_login_at ? tanggal_jam($user->last_login_at) : __('Belum pernah'),
                 ] as $label => $value)
-                    <div class="flex justify-between gap-3"><dt class="text-hutan/60 dark:text-santan/60">{{ $label }}</dt><dd class="text-end font-semibold">{{ $value }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-hutan/60 dark:text-santan/60">{{ __($label) }}</dt><dd class="text-end font-semibold">{{ $value }}</dd></div>
                 @endforeach
             </dl>
         </x-card>
 
         <div class="space-y-4">
-            <x-card title="Wajah referensi">
+            <x-card :title="__('Wajah referensi')">
                 @if ($user->profile?->face_enrolled_at)
-                    <flux:callout icon="face-smile" color="green" heading="Sudah terdaftar" :text="'Didaftarkan '.tanggal_jam($user->profile->face_enrolled_at)" />
+                    <flux:callout icon="face-smile" color="green" :heading="__('Sudah terdaftar')" :text="__('Didaftarkan :face_enrolled_at', ['face_enrolled_at' => tanggal_jam($user->profile->face_enrolled_at)])" />
                     @if ($canManage)
                         <div class="mt-3">
-                            <x-confirm-button action="resetFace" label="Daftarkan ulang" icon="arrow-path" variant="filled" title="Hapus wajah referensi?" message="Peserta harus mendaftarkan wajah lagi sebelum bisa absen." confirmLabel="Hapus" />
+                            <x-confirm-button action="resetFace" :label="__('Daftarkan ulang')" icon="arrow-path" variant="filled" :title="__('Hapus wajah referensi?')" :message="__('Peserta harus mendaftarkan wajah lagi sebelum bisa absen.')" :confirmLabel="__('Hapus')" />
                         </div>
                     @endif
                 @else
-                    <flux:callout icon="exclamation-triangle" color="amber" heading="Belum terdaftar" text="Peserta mendaftarkan wajah sendiri dari menu Profil → Wajah referensi saat login." />
+                    <flux:callout icon="exclamation-triangle" color="amber" :heading="__('Belum terdaftar')" :text="__('Peserta mendaftarkan wajah sendiri dari menu Profil → Wajah referensi saat login.')" />
                 @endif
             </x-card>
 
-            <x-card title="Kesehatan">
+            <x-card :title="__('Kesehatan')">
                 <dl class="space-y-2 text-sm">
-                    <div><dt class="text-hutan/60 dark:text-santan/60">Alergi / pantangan</dt><dd class="font-semibold">{{ $user->profile?->allergies ?: 'Tidak ada' }}</dd></div>
+                    <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Alergi / pantangan') }}</dt><dd class="font-semibold">{{ $user->profile?->allergies ?: __('Tidak ada') }}</dd></div>
                     @if ($canSeeHealth)
-                        <div><dt class="text-hutan/60 dark:text-santan/60">Golongan darah</dt><dd class="font-semibold">{{ $user->profile?->blood_type ?: '–' }}</dd></div>
-                        <div><dt class="text-hutan/60 dark:text-santan/60">Riwayat penyakit</dt><dd class="font-semibold">{{ $user->profile?->medical_history ?: 'Tidak ada' }}</dd></div>
+                        <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Golongan darah') }}</dt><dd class="font-semibold">{{ $user->profile?->blood_type ?: '–' }}</dd></div>
+                        <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Riwayat penyakit') }}</dt><dd class="font-semibold">{{ $user->profile?->medical_history ?: __('Tidak ada') }}</dd></div>
                     @else
-                        <flux:text class="text-xs">Riwayat penyakit hanya untuk petugas kesehatan/asrama.</flux:text>
+                        <flux:text class="text-xs">{{ __('Riwayat penyakit hanya untuk petugas kesehatan/asrama.') }}</flux:text>
                     @endif
                 </dl>
             </x-card>
         </div>
 
         <div class="space-y-4">
-            <x-card title="Akun">
+            <x-card :title="__('Akun')">
                 <dl class="space-y-2 text-sm">
-                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">Status</dt><dd>{!! $user->is_active ? '<span class="font-semibold text-woka">Aktif</span>' : '<span class="font-semibold text-rica">Nonaktif</span>' !!}</dd></div>
-                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">Kata sandi</dt><dd class="font-semibold">{{ $user->must_change_password ? 'Masih sandi awal' : 'Sudah diganti' }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">Persetujuan data</dt><dd class="font-semibold">{{ $user->consented_at ? tanggal($user->consented_at) : 'Belum' }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Status') }}</dt><dd>{!! $user->is_active ? '<span class="font-semibold text-woka">Aktif</span>' : '<span class="font-semibold text-rica">Nonaktif</span>' !!}</dd></div>
+                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Kata sandi') }}</dt><dd class="font-semibold">{{ $user->must_change_password ? __('Masih sandi awal') : __('Sudah diganti') }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Persetujuan data') }}</dt><dd class="font-semibold">{{ $user->consented_at ? tanggal($user->consented_at) : __('Belum') }}</dd></div>
                 </dl>
             </x-card>
         </div>

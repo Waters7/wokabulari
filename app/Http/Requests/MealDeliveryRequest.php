@@ -50,9 +50,9 @@ class MealDeliveryRequest extends FormRequest
     public static function attributesFor(): array
     {
         return [
-            'vendor_id' => 'vendor', 'date' => 'tanggal terima', 'meal_type' => 'waktu makan', 'ready_time' => 'jam siap diambil',
-            'quantity' => 'jumlah', 'unit' => 'satuan', 'menu' => 'menu', 'location' => 'tempat makanan tersedia',
-            'menu_photo' => 'foto menu', 'total_photo' => 'foto total makanan',
+            'vendor_id' => __('vendor'), 'date' => __('tanggal terima'), 'meal_type' => __('waktu makan'), 'ready_time' => __('jam siap diambil'),
+            'quantity' => __('jumlah'), 'unit' => __('satuan'), 'menu' => __('menu'), 'location' => __('tempat makanan tersedia'),
+            'menu_photo' => __('foto menu'), 'total_photo' => __('foto total makanan'),
         ];
     }
 }

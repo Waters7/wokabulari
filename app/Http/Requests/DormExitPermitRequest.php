@@ -41,8 +41,8 @@ class DormExitPermitRequest extends FormRequest
     public static function attributesFor(): array
     {
         return [
-            'type' => 'jenis izin', 'reason' => 'alasan', 'destination' => 'tujuan', 'companion' => 'pendamping',
-            'contact_phone' => 'nomor kontak', 'planned_departure' => 'rencana keluar', 'planned_return' => 'rencana kembali', 'attachment' => 'lampiran',
+            'type' => __('jenis izin'), 'reason' => __('alasan'), 'destination' => __('tujuan'), 'companion' => __('pendamping'),
+            'contact_phone' => __('nomor kontak'), 'planned_departure' => __('rencana keluar'), 'planned_return' => __('rencana kembali'), 'attachment' => __('lampiran'),
         ];
     }
 }

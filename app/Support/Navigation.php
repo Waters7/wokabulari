@@ -70,7 +70,7 @@ class Navigation
             ->values()
             ->all();
 
-        $items[] = ['label' => 'Menu', 'icon' => 'squares-2x2', 'action' => 'menu', 'active' => false, 'url' => null];
+        $items[] = ['label' => __('Menu'), 'icon' => 'squares-2x2', 'action' => 'menu', 'active' => false, 'url' => null];
 
         return $items;
     }
@@ -146,7 +146,7 @@ class Navigation
     protected function resolve(array $item, bool $short = false): array
     {
         return [
-            'label' => $short ? ($item['short'] ?? $item['label']) : $item['label'],
+            'label' => __($short ? ($item['short'] ?? $item['label']) : $item['label']),
             'icon' => $item['icon'],
             'url' => route($item['route']),
             'route' => $item['route'],

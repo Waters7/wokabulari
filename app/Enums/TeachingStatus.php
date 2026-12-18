@@ -15,10 +15,10 @@ enum TeachingStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Present => 'Hadir',
-            self::NoParticipants => 'Kode dibuat, belum ada peserta',
-            self::NotRecorded => 'Tidak tercatat',
-            self::Upcoming => 'Belum dimulai',
+            self::Present => __('Hadir'),
+            self::NoParticipants => __('Kode dibuat, belum ada peserta'),
+            self::NotRecorded => __('Tidak tercatat'),
+            self::Upcoming => __('Belum dimulai'),
         };
     }
 

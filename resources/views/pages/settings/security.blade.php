@@ -33,20 +33,20 @@ new #[Title('Kata sandi')] class extends Component {
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
-        Flux::toast(variant: 'success', text: 'Kata sandi berhasil diubah.');
+        Flux::toast(variant: 'success', text: __('Kata sandi berhasil diubah.'));
     }
 }; ?>
 
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-pages::settings.layout heading="Ubah kata sandi" subheading="Gunakan kata sandi yang panjang dan sulit ditebak.">
+    <x-pages::settings.layout :heading="__('Ubah kata sandi')" :subheading="__('Gunakan kata sandi yang panjang dan sulit ditebak.')">
         <form wire:submit="updatePassword" class="mt-6 space-y-5">
-            <flux:input wire:model="current_password" label="Kata sandi saat ini" type="password" required autocomplete="current-password" viewable />
-            <flux:input wire:model="password" label="Kata sandi baru" type="password" required autocomplete="new-password" viewable />
-            <flux:input wire:model="password_confirmation" label="Ulangi kata sandi baru" type="password" required autocomplete="new-password" viewable />
+            <flux:input wire:model="current_password" :label="__('Kata sandi saat ini')" type="password" required autocomplete="current-password" viewable />
+            <flux:input wire:model="password" :label="__('Kata sandi baru')" type="password" required autocomplete="new-password" viewable />
+            <flux:input wire:model="password_confirmation" :label="__('Ulangi kata sandi baru')" type="password" required autocomplete="new-password" viewable />
 
-            <flux:button variant="primary" type="submit" data-test="update-password-button">Simpan</flux:button>
+            <flux:button variant="primary" type="submit" data-test="update-password-button">{{ __('Simpan') }}</flux:button>
         </form>
     </x-pages::settings.layout>
 </section>

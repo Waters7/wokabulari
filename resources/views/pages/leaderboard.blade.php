@@ -71,7 +71,7 @@ new #[Title('Peringkat')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Peringkat" :subtitle="$from ? tanggal($from, 'j M').' – '.tanggal($to) : 'Sepanjang program'" />
+    <x-page-header :title="__('Peringkat')" :subtitle="$from ? tanggal($from, 'j M').' – '.tanggal($to) : __('Sepanjang program')" />
 
     @if ($best)
         <x-card class="mb-4 bg-kunyit-50! ring-kunyit! dark:bg-hutan-900!">
@@ -80,12 +80,12 @@ new #[Title('Peringkat')] class extends Component {
                     <flux:icon.trophy variant="solid" class="size-7" />
                 </span>
                 <div class="min-w-0 flex-1">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-kunyit-700 dark:text-kunyit">Peserta terbaik minggu ini</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-kunyit-700 dark:text-kunyit">{{ __('Peserta terbaik minggu ini') }}</p>
                     <p class="truncate font-display text-lg font-bold">{{ $best['user']->displayName() }}</p>
-                    <p class="text-sm text-hutan/70 dark:text-santan/70">{{ angka($best['points']) }} poin</p>
+                    <p class="text-sm text-hutan/70 dark:text-santan/70">{{ jumlah(':count poin', $best['points'], ['count' => angka($best['points'])]) }}</p>
                 </div>
                 @if ($canPrint)
-                    <flux:button size="sm" icon="printer" :href="route('leaderboard.charter', ['minggu' => $best['from']->toDateString()])" target="_blank">Piagam</flux:button>
+                    <flux:button size="sm" icon="printer" :href="route('leaderboard.charter', ['minggu' => $best['from']->toDateString()])" target="_blank">{{ __('Piagam') }}</flux:button>
                 @endif
             </div>
         </x-card>
@@ -93,19 +93,19 @@ new #[Title('Peringkat')] class extends Component {
 
     <div class="mb-3 flex flex-col gap-2 sm:flex-row">
         <flux:radio.group wire:model.live="view" variant="segmented" class="sm:flex-1">
-            <flux:radio value="kelas" label="Per kelas" />
-            <flux:radio value="antarkelas" label="Antarkelas" />
+            <flux:radio value="kelas" :label="__('Per kelas')" />
+            <flux:radio value="antarkelas" :label="__('Antarkelas')" />
         </flux:radio.group>
-        <flux:select wire:model.live="period" class="sm:max-w-44" aria-label="Periode">
-            <flux:select.option value="week">Minggu ini</flux:select.option>
-            <flux:select.option value="last">Minggu lalu</flux:select.option>
-            <flux:select.option value="all">Total</flux:select.option>
+        <flux:select wire:model.live="period" class="sm:max-w-44" :aria-label="__('Periode')">
+            <flux:select.option value="week">{{ __('Minggu ini') }}</flux:select.option>
+            <flux:select.option value="last">{{ __('Minggu lalu') }}</flux:select.option>
+            <flux:select.option value="all">{{ __('Total') }}</flux:select.option>
         </flux:select>
     </div>
 
     @if ($view === 'kelas')
         @if ($classrooms->count() > 1)
-            <flux:select wire:model.live="classroomId" class="mb-3" aria-label="Kelas">
+            <flux:select wire:model.live="classroomId" class="mb-3" :aria-label="__('Kelas')">
                 @foreach ($classrooms as $c)
                     <flux:select.option :value="$c->id">{{ $c->name }}</flux:select.option>
                 @endforeach
@@ -121,11 +121,11 @@ new #[Title('Peringkat')] class extends Component {
                         'bg-zinc-200 text-hutan dark:bg-zinc-600 dark:text-santan' => $row['rank'] === 2,
                         'bg-orange-200 text-hutan dark:bg-orange-900 dark:text-santan' => $row['rank'] === 3,
                         'bg-santan text-hutan/70 dark:bg-hutan-900 dark:text-santan/70' => $row['rank'] > 3])>{{ $row['rank'] }}</span>
-                    <p class="min-w-0 flex-1 truncate font-semibold">{{ $row['user']->displayName() }}@if ($me) <span class="text-xs font-normal text-hutan/60 dark:text-santan/60">(kamu)</span>@endif</p>
+                    <p class="min-w-0 flex-1 truncate font-semibold">{{ $row['user']->displayName() }}@if ($me) <span class="text-xs font-normal text-hutan/60 dark:text-santan/60">{{ __('(kamu)') }}</span>@endif</p>
                     <span class="shrink-0 font-display text-lg font-bold">{{ angka($row['points']) }}</span>
                 </div>
             @empty
-                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Belum ada kelas.</p>
+                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada kelas.') }}</p>
             @endforelse
         </x-card>
     @else
@@ -135,15 +135,15 @@ new #[Title('Peringkat')] class extends Component {
                     <span @class(['flex size-9 shrink-0 items-center justify-center rounded-full font-display font-bold', 'bg-kunyit text-hutan' => $row['rank'] === 1, 'bg-santan text-hutan/70 dark:bg-hutan-900 dark:text-santan/70' => $row['rank'] > 1])>{{ $row['rank'] }}</span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate font-semibold">{{ $row['classroom']->name }}</p>
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $row['members'] }} peserta · total {{ angka($row['total']) }}</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __(':value peserta · total :count', ['value' => $row['members'], 'count' => angka($row['total'])]) }}</p>
                     </div>
                     <div class="shrink-0 text-end">
                         <p class="font-display text-lg font-bold">{{ angka($row['average'], 1) }}</p>
-                        <p class="text-[10px] text-hutan/60 dark:text-santan/60">rata-rata</p>
+                        <p class="text-[10px] text-hutan/60 dark:text-santan/60">{{ __('rata-rata') }}</p>
                     </div>
                 </div>
             @empty
-                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Belum ada angkatan aktif.</p>
+                <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada angkatan aktif.') }}</p>
             @endforelse
         </x-card>
     @endif

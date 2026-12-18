@@ -36,7 +36,7 @@ class AttendanceVerifier
             $location = $classroom->location;
 
             if (! $location) {
-                throw new InvalidArgumentException('Lokasi kelas belum diatur. Hubungi admin program.');
+                throw new InvalidArgumentException(__('Lokasi kelas belum diatur. Hubungi admin program.'));
             }
 
             if ($latitude === null || $longitude === null) {

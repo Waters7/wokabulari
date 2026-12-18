@@ -4,6 +4,41 @@ use App\Services\SettingService;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
+if (! function_exists('teks')) {
+    /**
+     * Terjemahan teks antarmuka yang pasti string (kunci = teks Indonesia, lihat lang/en.json).
+     *
+     * @param  array<string, mixed>  $replace
+     */
+    function teks(string $key, array $replace = []): string
+    {
+        $line = __($key, $replace);
+
+        return is_string($line) ? $line : $key;
+    }
+}
+
+if (! function_exists('jumlah')) {
+    /**
+     * Teks berbilang (mis. "1 day" / "2 days") dalam bahasa aktif.
+     * Terjemahan memakai format pilihan Laravel ("{1} :count day|[0,*] :count days");
+     * kunci Indonesia tanpa "|" dipakai apa adanya. Tidak memakai trans_choice()
+     * supaya tidak jatuh ke bahasa cadangan bila kunci tidak ada.
+     *
+     * @param  array<string, mixed>  $replace
+     */
+    function jumlah(string $key, int|float $number, array $replace = []): string
+    {
+        $line = app('translator')->getSelector()->choose(teks($key), $number, app()->getLocale());
+        uksort($replace, fn ($a, $b) => mb_strlen((string) $b) <=> mb_strlen((string) $a));
+        foreach ($replace as $name => $value) {
+            $line = str_replace(':'.$name, (string) $value, $line);
+        }
+
+        return $line;
+    }
+}
+
 if (! function_exists('tanggal')) {
     /**
      * Format tanggal singkat sesuai bahasa antarmuka, contoh: 24 Okt 2026 (en: 24 Oct 2026).
@@ -60,7 +95,10 @@ if (! function_exists('angka')) {
      */
     function angka(int|float|null $value, int $decimals = 0): string
     {
-        return number_format((float) $value, $decimals, ',', '.');
+        // Indonesia: 1.234,5 · Inggris: 1,234.5
+        [$decimal, $thousands] = app()->getLocale() === 'en' ? ['.', ','] : [',', '.'];
+
+        return number_format((float) $value, $decimals, $decimal, $thousands);
     }
 }
 
@@ -70,7 +108,7 @@ if (! function_exists('poin')) {
      */
     function poin(int|float|null $value): string
     {
-        return rtrim(rtrim(angka($value, 2), '0'), ',');
+        return rtrim(rtrim(angka($value, 2), '0'), app()->getLocale() === 'en' ? '.' : ',');
     }
 }
 
@@ -83,7 +121,9 @@ if (! function_exists('durasi')) {
         $hours = intdiv(max(0, $minutes), 60);
         $rest = max(0, $minutes) % 60;
 
-        return $hours > 0 ? trim($hours.' j'.($rest > 0 ? ' '.$rest.' mnt' : '')) : $rest.' mnt';
+        [$h, $m] = app()->getLocale() === 'en' ? ['h', 'min'] : ['j', 'mnt'];
+
+        return $hours > 0 ? trim("{$hours} {$h}".($rest > 0 ? " {$rest} {$m}" : '')) : "{$rest} {$m}";
     }
 }
 

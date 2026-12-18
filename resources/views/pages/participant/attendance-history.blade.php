@@ -46,12 +46,12 @@ new #[Title('Riwayat absen')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Riwayat absen" :back="route('attendance.daily')" />
+    <x-page-header :title="__('Riwayat absen')" :back="route('attendance.daily')" />
 
     <div class="mb-4 flex items-center justify-between">
-        <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" aria-label="Bulan sebelumnya" />
+        <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" :aria-label="__('Bulan sebelumnya')" />
         <p class="font-display text-lg font-bold">{{ tanggal($start, 'F Y') }}</p>
-        <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" aria-label="Bulan berikutnya" />
+        <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" :aria-label="__('Bulan berikutnya')" />
     </div>
 
     <div class="mb-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -63,7 +63,7 @@ new #[Title('Riwayat absen')] class extends Component {
         @endforeach
         <div class="rounded-xl bg-woka p-2 text-center text-white">
             <p class="font-display text-xl font-bold">{{ $percentage !== null ? $percentage.'%' : '–' }}</p>
-            <p class="text-xs">Kehadiran</p>
+            <p class="text-xs">{{ __('Kehadiran') }}</p>
         </div>
     </div>
 
@@ -78,13 +78,13 @@ new #[Title('Riwayat absen')] class extends Component {
                         @if ($record?->reject_reason && $record->status === AttendanceStatus::Rejected)
                             <p class="text-xs text-rica">{{ $record->reject_reason }}</p>
                         @elseif ($record?->checked_in_at)
-                            <p class="text-xs text-hutan/60 dark:text-santan/60">Pukul {{ jam($record->checked_in_at) }}</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Pukul :time', ['time' => jam($record->checked_in_at)]) }}</p>
                         @endif
                     </div>
                     @if ($record)
                         <x-status-badge :status="$record->status" />
                     @elseif (! $day->isWeekend() && ! $day->isToday())
-                        <flux:badge size="sm" color="zinc">Tidak ada data</flux:badge>
+                        <flux:badge size="sm" color="zinc">{{ __('Tidak ada data') }}</flux:badge>
                     @endif
                 </li>
             @endforeach

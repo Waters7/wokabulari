@@ -10,8 +10,8 @@ enum LeaveType: string
     public function label(): string
     {
         return match ($this) {
-            self::Excused => 'Izin',
-            self::Sick => 'Sakit',
+            self::Excused => __('Izin'),
+            self::Sick => __('Sakit'),
         };
     }
 

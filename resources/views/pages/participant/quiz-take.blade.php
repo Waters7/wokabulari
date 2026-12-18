@@ -241,23 +241,23 @@ new #[Title('Mengerjakan quiz')] class extends Component {
                     <div class="min-w-0">
                         <p class="truncate text-sm font-bold">{{ $quiz->title }}</p>
                         <p class="text-xs text-hutan/60 dark:text-santan/60">
-                            Soal <span x-text="current + 1"></span>/{{ count($questions) }} ·
-                            <span x-show="saving">menyimpan…</span>
+                            {{ __('Soal') }} <span x-text="current + 1"></span>/{{ count($questions) }} ·
+                            <span x-show="saving">{{ __('menyimpan…') }}</span>
                             <span x-show="!saving && lastSaved" x-text="'tersimpan ' + lastSaved"></span>
                         </p>
                     </div>
                     <div x-data="countdown('{{ $expiresAt }}', 'quiz-timeout', '{{ now()->toIso8601String() }}')" x-on:quiz-time-sync.window="sync($event.detail.expiresAt, $event.detail.serverNow)" class="rounded-full px-3 py-1 font-mono text-lg font-bold"
-                         :class="remaining <= 60 ? 'bg-rica text-white animate-pulse' : 'bg-hutan text-santan'" x-text="display" aria-label="Sisa waktu"></div>
+                         :class="remaining <= 60 ? 'bg-rica text-white animate-pulse' : 'bg-hutan text-santan'" x-text="display" aria-label="{{ __('Sisa waktu') }}"></div>
                 </div>
                 <p x-show="warning" x-text="warning" x-cloak class="mt-1 text-xs font-semibold text-rica"></p>
             </div>
 
             @foreach ($questions as $index => $q)
-                <section x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif wire:key="tq-{{ $q['id'] }}" aria-label="Soal {{ $index + 1 }}">
+                <section x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif wire:key="tq-{{ $q['id'] }}" aria-label="{{ __('Soal :value', ['value' => $index + 1]) }}">
                     <x-card>
                         <div class="mb-2 flex items-center justify-between text-xs text-hutan/60 dark:text-santan/60">
                             <x-status-badge :status="$q['type']" />
-                            <span>{{ angka($q['points'], 1) }} poin</span>
+                            <span>{{ jumlah(':count poin', (float) $q['points'], ['count' => angka($q['points'], 1)]) }}</span>
                         </div>
 
                         <x-reading-text :text="$q['body']" :reading="$q['reading']" :display="$display" as="div" class="whitespace-pre-line text-lg font-semibold leading-relaxed" />
@@ -287,7 +287,7 @@ new #[Title('Mengerjakan quiz')] class extends Component {
                                         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
                                             <x-reading-text :text="$left['body']" :reading="$left['reading']" :display="$display" class="font-semibold" />
                                             <select wire:model="answers.{{ $q['id'] }}.{{ $left['id'] }}" class="h-12 w-full rounded-xl border border-woka-100 bg-white px-2 dark:border-hutan-800 dark:bg-hutan-900">
-                                                <option value="">– pilih –</option>
+                                                <option value="">{{ __('– pilih –') }}</option>
                                                 @foreach ($q['right'] as $right)
                                                     <option value="{{ $right }}">{{ $right }}</option>
                                                 @endforeach
@@ -296,12 +296,12 @@ new #[Title('Mengerjakan quiz')] class extends Component {
                                     @endforeach
                                 </div>
                             @elseif ($q['type'] === QuestionType::Speaking)
-                                <x-audio-recorder model="audios.{{ $q['id'] }}" label="Rekam jawabanmu" :max-seconds="180" />
-                                <p x-show="$wire.answers[{{ $q['id'] }}] === 'recorded'" class="mt-2 text-sm font-semibold text-woka">✓ Rekaman tersimpan</p>
+                                <x-audio-recorder model="audios.{{ $q['id'] }}" :label="__('Rekam jawabanmu')" :max-seconds="180" />
+                                <p x-show="$wire.answers[{{ $q['id'] }}] === 'recorded'" class="mt-2 text-sm font-semibold text-woka">{{ __('✓ Rekaman tersimpan') }}</p>
                             @elseif ($q['type'] === QuestionType::Essay)
-                                <flux:textarea wire:model="answers.{{ $q['id'] }}" rows="6" placeholder="Tulis jawabanmu…" />
+                                <flux:textarea wire:model="answers.{{ $q['id'] }}" rows="6" :placeholder="__('Tulis jawabanmu…')" />
                             @else
-                                <flux:input wire:model="answers.{{ $q['id'] }}" placeholder="Ketik jawaban singkat…" autocomplete="off" autocapitalize="none" />
+                                <flux:input wire:model="answers.{{ $q['id'] }}" :placeholder="__('Ketik jawaban singkat…')" autocomplete="off" autocapitalize="none" />
                             @endif
                         </div>
                     </x-card>
@@ -310,11 +310,11 @@ new #[Title('Mengerjakan quiz')] class extends Component {
 
             {{-- Navigasi --}}
             <div class="mt-4 flex items-center justify-between gap-2">
-                <flux:button icon="chevron-left" x-on:click="current = Math.max(0, current - 1); save()" x-bind:disabled="current === 0">Sebelumnya</flux:button>
-                <flux:button variant="primary" icon:trailing="chevron-right" x-show="current < total - 1" x-on:click="current++; save()">Berikutnya</flux:button>
+                <flux:button icon="chevron-left" x-on:click="current = Math.max(0, current - 1); save()" x-bind:disabled="current === 0">{{ __('Sebelumnya') }}</flux:button>
+                <flux:button variant="primary" icon:trailing="chevron-right" x-show="current < total - 1" x-on:click="current++; save()">{{ __('Berikutnya') }}</flux:button>
             </div>
 
-            <div class="mt-4 flex flex-wrap gap-1.5" aria-label="Daftar soal">
+            <div class="mt-4 flex flex-wrap gap-1.5" aria-label="{{ __('Daftar soal') }}">
                 @foreach ($questions as $index => $q)
                     <button type="button" x-on:click="current = {{ $index }}"
                             class="size-10 rounded-lg text-sm font-bold ring-1"
@@ -323,8 +323,8 @@ new #[Title('Mengerjakan quiz')] class extends Component {
             </div>
 
             <div class="mt-6">
-                <x-confirm-button action="submit" label="Kumpulkan jawaban" icon="paper-airplane" variant="primary" size="base"
-                                  title="Kumpulkan sekarang?" message="Setelah dikumpulkan, jawaban tidak bisa diubah. Pastikan semua soal sudah dijawab." confirmLabel="Kumpulkan" class="w-full" />
+                <x-confirm-button action="submit" :label="__('Kumpulkan jawaban')" icon="paper-airplane" variant="primary" size="base"
+                                  :title="__('Kumpulkan sekarang?')" :message="__('Setelah dikumpulkan, jawaban tidak bisa diubah. Pastikan semua soal sudah dijawab.')" :confirmLabel="__('Kumpulkan')" class="w-full" />
             </div>
         </div>
     @endif

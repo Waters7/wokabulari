@@ -32,9 +32,9 @@ new #[Title('Materi')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header title="Materi" subtitle="Materi per sesi. Materi yang pernah dibuka tersimpan untuk dibaca saat luring." />
+    <x-page-header :title="__('Materi')" :subtitle="__('Materi per sesi. Materi yang pernah dibuka tersimpan untuk dibaca saat luring.')" />
 
-    <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" placeholder="Cari materi atau topik…" class="mb-4" />
+    <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Cari materi atau topik…')" class="mb-4" />
 
     <div class="space-y-5">
         @forelse ($groups as $materials)
@@ -52,7 +52,7 @@ new #[Title('Materi')] class extends Component {
                                 <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $material->type->label() }} {{ $material->sizeLabel() ? '· '.$material->sizeLabel() : '' }}</p>
                             </div>
                             @unless ($opened->has($material->id))
-                                <flux:badge size="sm" color="amber">Baru</flux:badge>
+                                <flux:badge size="sm" color="amber">{{ __('Baru') }}</flux:badge>
                             @endunless
                             <flux:icon.chevron-right class="size-5 text-hutan/40 dark:text-santan/40" />
                         </x-card>
@@ -60,7 +60,7 @@ new #[Title('Materi')] class extends Component {
                 </div>
             </section>
         @empty
-            <x-empty-state icon="book-open" title="Belum ada materi" description="Materi dari pengajar akan muncul di sini." />
+            <x-empty-state icon="book-open" :title="__('Belum ada materi')" :description="__('Materi dari pengajar akan muncul di sini.')" />
         @endforelse
     </div>
 </div>

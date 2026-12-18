@@ -55,9 +55,9 @@ class ProgramEvaluationRequest extends FormRequest
     public static function messagesFor(): array
     {
         return [
-            'batch_ids.required' => 'Pilih minimal satu angkatan.',
-            'closes_at.after' => 'Tenggat harus di masa depan.',
-            'questions.*.body.required' => 'Pertanyaan wajib diisi.',
+            'batch_ids.required' => __('Pilih minimal satu angkatan.'),
+            'closes_at.after' => __('Tenggat harus di masa depan.'),
+            'questions.*.body.required' => __('Pertanyaan wajib diisi.'),
         ];
     }
 
@@ -66,6 +66,6 @@ class ProgramEvaluationRequest extends FormRequest
      */
     public static function attributesFor(): array
     {
-        return ['title' => 'judul', 'category' => 'jenis', 'opens_at' => 'waktu dibuka', 'closes_at' => 'tenggat'];
+        return ['title' => __('judul'), 'category' => __('jenis'), 'opens_at' => __('waktu dibuka'), 'closes_at' => __('tenggat')];
     }
 }

@@ -12,7 +12,7 @@ class LeaveRequestSubmitted extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Pengajuan '.$this->leave->type->label().' baru';
+        return __('Pengajuan :this baru', ['this' => $this->leave->type->label()]);
     }
 
     public function body(): string

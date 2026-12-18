@@ -47,7 +47,7 @@ class BackupService
             + $this->usage->directorySize(Storage::disk('public')->path(''));
         $free = @disk_free_space($root);
         if ($free !== false && $free < $estimate * 1.1 + 100 * 1024 * 1024) {
-            throw new RuntimeException('Ruang disk tidak cukup untuk membuat cadangan (perlu ± '.StorageUsage::format((int) ($estimate * 1.1)).', sisa '.StorageUsage::format((int) $free).').');
+            throw new RuntimeException(__('Ruang disk tidak cukup untuk membuat cadangan (perlu ± :value, sisa :value_2).', ['value' => StorageUsage::format((int) ($estimate * 1.1)), 'value_2' => StorageUsage::format((int) $free)]));
         }
 
         $name = 'wokabulari-'.now()->format('Ymd-His').'.zip';
@@ -56,7 +56,7 @@ class BackupService
 
         $zip = new ZipArchive;
         if ($zip->open($disk->path($name), ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new RuntimeException('Berkas cadangan tidak bisa dibuat.');
+            throw new RuntimeException(__('Berkas cadangan tidak bisa dibuat.'));
         }
 
         $zip->addFile($sql, 'database.sql');
@@ -145,7 +145,7 @@ class BackupService
     {
         $name = $this->validName($name);
         if (! Storage::disk('backups')->exists($name)) {
-            throw new InvalidArgumentException('Cadangan tidak ditemukan.');
+            throw new InvalidArgumentException(__('Cadangan tidak ditemukan.'));
         }
 
         return Storage::disk('backups')->path($name);
@@ -175,7 +175,7 @@ class BackupService
     protected function validName(string $name): string
     {
         if (! preg_match(self::NAME_PATTERN, $name)) {
-            throw new InvalidArgumentException('Nama berkas cadangan tidak valid.');
+            throw new InvalidArgumentException(__('Nama berkas cadangan tidak valid.'));
         }
 
         return $name;

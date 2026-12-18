@@ -15,12 +15,12 @@ class LevelUpNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Naik level: '.$this->newLevel->name.'!';
+        return __('Naik level: :this!', ['this' => $this->newLevel->name]);
     }
 
     public function body(): string
     {
-        return 'Kamu sudah mencapai level '.$this->newLevel->name.' ('.angka($this->newLevel->min_points).' poin). Torang Go Global!';
+        return __('Kamu sudah mencapai level :this (:min_points poin). Torang Go Global!', ['this' => $this->newLevel->name, 'min_points' => angka($this->newLevel->min_points)]);
     }
 
     public function url(): ?string

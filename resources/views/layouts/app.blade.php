@@ -21,7 +21,7 @@
 
             <flux:sidebar.nav>
                 @foreach ($groups as $group)
-                    <flux:sidebar.group :heading="$group['heading']" class="grid">
+                    <flux:sidebar.group :heading="__($group['heading'])" class="grid">
                         @foreach ($group['items'] as $item)
                             <flux:sidebar.item :icon="$item['icon']" :href="$item['url']" :current="$item['active']" wire:navigate>
                                 {{ $item['label'] }}
@@ -34,12 +34,12 @@
             <flux:spacer />
 
             <x-desktop-user-menu class="hidden lg:block" />
-            <p class="px-2 text-[11px] text-hutan/50 dark:text-santan/50">Wokabulari versi {{ config('wokabulari.version') }}</p>
+            <p class="px-2 text-[11px] text-hutan/50 dark:text-santan/50">{{ __('Wokabulari versi :value', ['value' => config('wokabulari.version')]) }}</p>
         </flux:sidebar>
 
         {{-- Header HP --}}
         <flux:header class="sticky top-0 z-30 border-b border-woka-100 bg-white/95 backdrop-blur lg:hidden dark:border-hutan-800 dark:bg-hutan-900/95">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" aria-label="Buka menu" />
+            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" :aria-label="__('Buka menu')" />
 
             {{-- Teks logo diperkecil di layar 360px agar muat bersama lonceng dan profil --}}
             <x-app-logo href="{{ route('dashboard') }}" class="ms-1 min-w-0 [&>span]:text-lg min-[400px]:[&>span]:text-xl" wire:navigate />

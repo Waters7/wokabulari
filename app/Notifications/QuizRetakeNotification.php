@@ -15,13 +15,12 @@ class QuizRetakeNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Silakan kerjakan ulang: '.$this->quiz->title;
+        return __('Silakan kerjakan ulang: :this', ['this' => $this->quiz->title]);
     }
 
     public function body(): string
     {
-        return 'Pengajar membuka kembali '.strtolower($this->quiz->type->label()).' ini untukmu'
-            .($this->quiz->closes_at ? ' sampai '.tanggal_jam($this->quiz->closes_at) : '').'.';
+        return __('Pengajar membuka kembali :this ini untukmu:value.', ['this' => strtolower($this->quiz->type->label()), 'value' => ($this->quiz->closes_at ? ' sampai '.tanggal_jam($this->quiz->closes_at) : '')]);
     }
 
     public function url(): ?string

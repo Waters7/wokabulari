@@ -16,11 +16,11 @@ enum MealType: string
     public function label(): string
     {
         return match ($this) {
-            self::Breakfast => 'Sarapan',
-            self::MorningSnack => 'Snack pagi',
-            self::Lunch => 'Makan siang',
-            self::AfternoonSnack => 'Snack sore',
-            self::Dinner => 'Makan malam',
+            self::Breakfast => __('Sarapan'),
+            self::MorningSnack => __('Snack pagi'),
+            self::Lunch => __('Makan siang'),
+            self::AfternoonSnack => __('Snack sore'),
+            self::Dinner => __('Makan malam'),
         };
     }
 

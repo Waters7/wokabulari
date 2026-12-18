@@ -12,10 +12,10 @@ enum QuizType: string
     public function label(): string
     {
         return match ($this) {
-            self::Quiz => 'Quiz',
-            self::Pretest => 'Pretest',
-            self::Posttest => 'Posttest',
-            self::Tryout => 'Tryout',
+            self::Quiz => __('Quiz'),
+            self::Pretest => __('Pretest'),
+            self::Posttest => __('Posttest'),
+            self::Tryout => __('Tryout'),
         };
     }
 

@@ -29,7 +29,7 @@ class ManageExitPermits
     public function submit(User $participant, array $data, ?UploadedFile $attachment = null): DormExitPermit
     {
         if (! $participant->isParticipant() || ! $participant->currentDormitory()) {
-            throw new InvalidArgumentException('Izin keluar hanya untuk peserta yang tinggal di asrama.');
+            throw new InvalidArgumentException(__('Izin keluar hanya untuk peserta yang tinggal di asrama.'));
         }
 
         $type = ExitPermitType::from($data['type']);
@@ -37,13 +37,13 @@ class ManageExitPermits
         $return = CarbonImmutable::parse($data['planned_return']);
 
         if ($return->lte($departure)) {
-            throw new InvalidArgumentException('Rencana kembali harus setelah rencana keluar.');
+            throw new InvalidArgumentException(__('Rencana kembali harus setelah rencana keluar.'));
         }
 
         if ($type !== ExitPermitType::Emergency) {
             $minHours = (int) setting('exit.min_hours_before', 3);
             if ($departure->lt(now()->addHours($minHours))) {
-                throw new InvalidArgumentException("Pengajuan paling lambat {$minHours} jam sebelum keluar. Untuk keadaan mendesak pilih jenis Darurat.");
+                throw new InvalidArgumentException(__('Pengajuan paling lambat :min_hours jam sebelum keluar. Untuk keadaan mendesak pilih jenis Darurat.', ['min_hours' => $minHours]));
             }
 
             $weekly = DormExitPermit::query()->where('user_id', $participant->id)
@@ -51,14 +51,14 @@ class ManageExitPermits
                 ->whereNotIn('status', [ExitPermitStatus::Rejected, ExitPermitStatus::Cancelled])->count();
             $max = (int) setting('exit.max_per_week', 2);
             if ($weekly >= $max) {
-                throw new InvalidArgumentException("Batas izin keluar {$max}× per minggu sudah tercapai.");
+                throw new InvalidArgumentException(__('Batas izin keluar :max× per minggu sudah tercapai.', ['max' => $max]));
             }
 
             if ($session = $this->conflictingSession($participant, $departure, $return)) {
-                throw new InvalidArgumentException('Bertabrakan dengan sesi '.$session->topic.' ('.tanggal($session->date, 'D, j M').' '.$session->start_time.'). Pilih waktu lain atau jenis Darurat.');
+                throw new InvalidArgumentException(__('Bertabrakan dengan sesi :topic (:date :start_time). Pilih waktu lain atau jenis Darurat.', ['topic' => $session->topic, 'date' => tanggal($session->date, 'D, j M'), 'start_time' => $session->start_time]));
             }
         } elseif ($departure->lt(now()->subHour())) {
-            throw new InvalidArgumentException('Waktu keluar tidak boleh di masa lalu.');
+            throw new InvalidArgumentException(__('Waktu keluar tidak boleh di masa lalu.'));
         }
 
         // Jenis tertentu butuh persetujuan wali bila wali sudah terhubung & terverifikasi.
@@ -89,15 +89,15 @@ class ManageExitPermits
     public function guardianDecide(DormExitPermit $permit, User $guardian, bool $approve, ?string $note = null): DormExitPermit
     {
         if (! $guardian->isGuardianOf($permit->user)) {
-            throw new InvalidArgumentException('Anda bukan wali terverifikasi peserta ini.');
+            throw new InvalidArgumentException(__('Anda bukan wali terverifikasi peserta ini.'));
         }
 
         if (! $permit->guardian_required || $permit->status !== ExitPermitStatus::Submitted) {
-            throw new InvalidArgumentException('Izin ini tidak sedang menunggu persetujuan wali.');
+            throw new InvalidArgumentException(__('Izin ini tidak sedang menunggu persetujuan wali.'));
         }
 
         if (! $approve && blank($note)) {
-            throw new InvalidArgumentException('Alasan penolakan wajib diisi.');
+            throw new InvalidArgumentException(__('Alasan penolakan wajib diisi.'));
         }
 
         $permit->update([
@@ -122,12 +122,12 @@ class ManageExitPermits
 
         if (! $ready) {
             throw new InvalidArgumentException($permit->guardian_required && $permit->status === ExitPermitStatus::Submitted
-                ? 'Menunggu persetujuan wali terlebih dulu.'
-                : 'Izin ini sudah diputuskan.');
+                ? __('Menunggu persetujuan wali terlebih dulu.')
+                : __('Izin ini sudah diputuskan.'));
         }
 
         if (! $approve && blank($note)) {
-            throw new InvalidArgumentException('Alasan penolakan wajib diisi.');
+            throw new InvalidArgumentException(__('Alasan penolakan wajib diisi.'));
         }
 
         $permit->update([
@@ -154,12 +154,12 @@ class ManageExitPermits
         $permit = DormExitPermit::query()->with('user')->where('qr_token', trim($token))->first();
 
         if (! $permit) {
-            throw new InvalidArgumentException('QR izin tidak dikenal.');
+            throw new InvalidArgumentException(__('QR izin tidak dikenal.'));
         }
 
         if ($permit->status === ExitPermitStatus::Approved) {
             if (now()->lt($permit->planned_departure->subHour())) {
-                throw new InvalidArgumentException('Belum waktunya keluar (rencana '.tanggal_jam($permit->planned_departure).' WITA).');
+                throw new InvalidArgumentException(__('Belum waktunya keluar (rencana :planned_departure WITA).', ['planned_departure' => tanggal_jam($permit->planned_departure)]));
             }
 
             $permit->update(['status' => ExitPermitStatus::Out, 'actual_departure' => now(), 'departure_scanned_by' => $officer->id]);
@@ -183,17 +183,17 @@ class ManageExitPermits
             return ['permit' => $permit, 'direction' => 'in'];
         }
 
-        throw new InvalidArgumentException('Izin ini tidak aktif ('.$permit->status->label().').');
+        throw new InvalidArgumentException(__('Izin ini tidak aktif (:permit).', ['permit' => $permit->status->label()]));
     }
 
     public function cancel(DormExitPermit $permit, User $participant): DormExitPermit
     {
         if ($permit->user_id !== $participant->id) {
-            throw new InvalidArgumentException('Bukan izin milikmu.');
+            throw new InvalidArgumentException(__('Bukan izin milikmu.'));
         }
 
         if (! $permit->status->isPending() && $permit->status !== ExitPermitStatus::Approved) {
-            throw new InvalidArgumentException('Izin yang sudah dipakai keluar tidak bisa dibatalkan.');
+            throw new InvalidArgumentException(__('Izin yang sudah dipakai keluar tidak bisa dibatalkan.'));
         }
 
         $permit->update(['status' => ExitPermitStatus::Cancelled, 'qr_token' => null]);

@@ -18,15 +18,14 @@ class MealReadyNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return $this->delivery->schedule->meal_type->label().' siap diambil';
+        return __(':this siap diambil', ['this' => $this->delivery->schedule->meal_type->label()]);
     }
 
     public function body(): string
     {
         $schedule = $this->delivery->schedule;
 
-        return 'Mulai '.jam($this->delivery->ready_at).' WITA di '.$this->delivery->location
-            .' (s.d. '.jam($schedule->ends_at).'). Menu: '.Str::limit(preg_replace('/\s*\R\s*/', ', ', $this->delivery->menu), 90);
+        return __('Mulai :ready_at WITA di :location (s.d. :ends_at). Menu: :value', ['ready_at' => jam($this->delivery->ready_at), 'location' => $this->delivery->location, 'ends_at' => jam($schedule->ends_at), 'value' => Str::limit(preg_replace('/\s*\R\s*/', ', ', $this->delivery->menu), 90)]);
     }
 
     public function url(): ?string

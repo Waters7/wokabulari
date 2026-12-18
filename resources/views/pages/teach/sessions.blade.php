@@ -142,7 +142,7 @@ new #[Title('Sesi belajar')] class extends Component {
     {
         $this->resetErrorBag();
         $data = $this->editingId ? collect($this->form)->except(['repeat', 'weekdays', 'weeks'])->all() : $this->form;
-        $validator = Validator::make($data, LearningSessionRequest::rulesFor(! $this->editingId), [], ['classroom_id' => 'kelas', 'start_time' => 'jam mulai', 'end_time' => 'jam selesai', 'topic' => 'topik', 'weekdays' => 'hari', 'weeks' => 'jumlah minggu']);
+        $validator = Validator::make($data, LearningSessionRequest::rulesFor(! $this->editingId), [], ['classroom_id' => __('kelas'), 'start_time' => __('jam mulai'), 'end_time' => __('jam selesai'), 'topic' => __('topik'), 'weekdays' => __('hari'), 'weeks' => __('jumlah minggu')]);
 
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['form.'.$k => $m])->all());
@@ -163,11 +163,11 @@ new #[Title('Sesi belajar')] class extends Component {
         } else {
             $team = $this->teachersOf($classroom->id)->pluck('id');
             if ($teacherId && $teacherId !== $current && ! $team->contains($teacherId)) {
-                throw ValidationException::withMessages(['form.teacher_id' => 'Pengajar ini tidak terdaftar di kelas tersebut.']);
+                throw ValidationException::withMessages(['form.teacher_id' => __('Pengajar ini tidak terdaftar di kelas tersebut.')]);
             }
             // Pendamping baru harus anggota tim pengajar kelas; pendamping lama boleh tetap.
             if ($coTeacherIds->contains(fn ($id) => ! $team->contains($id) && ! $currentCo->contains($id))) {
-                throw ValidationException::withMessages(['form.co_teacher_ids' => 'Pengajar pendamping harus terdaftar di tim pengajar kelas tersebut.']);
+                throw ValidationException::withMessages(['form.co_teacher_ids' => __('Pengajar pendamping harus terdaftar di tim pengajar kelas tersebut.')]);
             }
         }
 
@@ -176,7 +176,7 @@ new #[Title('Sesi belajar')] class extends Component {
             $this->authorize('update', $session);
             $session->update([...collect($validator->validated())->only(['classroom_id', 'date', 'start_time', 'end_time', 'topic', 'objectives'])->all(), 'teacher_id' => $teacherId]);
             $schedule->syncCoTeachers($session, $coTeacherIds->all());
-            Flux::toast(variant: 'success', text: 'Sesi diperbarui.');
+            Flux::toast(variant: 'success', text: __('Sesi diperbarui.'));
         } else {
             $this->authorize('create', LearningSession::class);
             try {
@@ -185,7 +185,7 @@ new #[Title('Sesi belajar')] class extends Component {
             } catch (\InvalidArgumentException $e) {
                 throw ValidationException::withMessages(['form.weekdays' => $e->getMessage()]);
             }
-            Flux::toast(variant: 'success', text: $created->count().' sesi dijadwalkan.');
+            Flux::toast(variant: 'success', text: __(':count sesi dijadwalkan.', ['count' => $created->count()]));
             $this->week = Carbon::parse($this->form['date'])->startOfWeek()->toDateString();
         }
 
@@ -198,13 +198,13 @@ new #[Title('Sesi belajar')] class extends Component {
         $this->authorize('update', $session);
 
         if ($session->status !== SessionStatus::Scheduled) {
-            Flux::toast(variant: 'danger', text: 'Hanya sesi terjadwal yang bisa dibatalkan.');
+            Flux::toast(variant: 'danger', text: __('Hanya sesi terjadwal yang bisa dibatalkan.'));
 
             return;
         }
 
         $session->update(['status' => SessionStatus::Cancelled]);
-        Flux::toast(text: 'Sesi dibatalkan.');
+        Flux::toast(text: __('Sesi dibatalkan.'));
     }
 
     public function destroy(int $id, DeleteCancelledSession $delete): void
@@ -220,7 +220,7 @@ new #[Title('Sesi belajar')] class extends Component {
             return;
         }
 
-        Flux::toast(text: 'Sesi yang dibatalkan sudah dihapus dari jadwal.');
+        Flux::toast(text: __('Sesi yang dibatalkan sudah dihapus dari jadwal.'));
     }
 
     public function with(): array
@@ -266,38 +266,38 @@ new #[Title('Sesi belajar')] class extends Component {
                 : collect(),
             'canAssignTeacher' => $this->showForm && $this->canAssign($this->form['classroom_id'] ?? null),
             'formTeachers' => $this->showForm ? $this->teachersOf($this->form['classroom_id'] ?? null) : collect(),
-            'weekdayNames' => [1 => 'Sen', 2 => 'Sel', 3 => 'Rab', 4 => 'Kam', 5 => 'Jum', 6 => 'Sab', 7 => 'Min'],
+            'weekdayNames' => [1 => __('Sen'), 2 => __('Sel'), 3 => __('Rab'), 4 => __('Kam'), 5 => __('Jum'), 6 => __('Sab'), 7 => __('Min')],
         ];
     }
 }; ?>
 
 <div>
-    <x-page-header title="Sesi belajar" subtitle="Jadwal sesi, kode kehadiran, materi, dan penilaian per sesi.">
+    <x-page-header :title="__('Sesi belajar')" :subtitle="__('Jadwal sesi, kode kehadiran, materi, dan penilaian per sesi.')">
         <x-slot:actions>
             @can('create', App\Models\LearningSession::class)
-                <flux:button variant="primary" icon="plus" wire:click="create">Jadwalkan sesi</flux:button>
+                <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Jadwalkan sesi') }}</flux:button>
             @endcan
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-2">
-            <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" aria-label="Minggu sebelumnya" />
+            <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" :aria-label="__('Minggu sebelumnya')" />
             <p class="font-display text-lg font-bold">{{ tanggal($start, 'j M') }} – {{ tanggal($start->copy()->endOfWeek()) }}</p>
-            <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" aria-label="Minggu berikutnya" />
+            <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" :aria-label="__('Minggu berikutnya')" />
         </div>
         <div @class(['gap-2 sm:flex sm:max-w-lg sm:flex-1 sm:justify-end', 'grid grid-cols-2' => $canSeeAll])>
             @if ($canSeeAll)
-                <flux:select wire:model.live="show" aria-label="Saring pengajar" class="sm:max-w-56">
-                    <flux:select.option value="all">Semua pengajar</flux:select.option>
-                    <flux:select.option value="mine">Sesi saya</flux:select.option>
+                <flux:select wire:model.live="show" :aria-label="__('Saring pengajar')" class="sm:max-w-56">
+                    <flux:select.option value="all">{{ __('Semua pengajar') }}</flux:select.option>
+                    <flux:select.option value="mine">{{ __('Sesi saya') }}</flux:select.option>
                     @foreach ($teacherOptions as $t)
                         <flux:select.option :value="(string) $t->id">{{ $t->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
             @endif
-            <flux:select wire:model.live="classroom" aria-label="Saring kelas" class="sm:max-w-xs">
-                <flux:select.option value="">Semua kelas saya</flux:select.option>
+            <flux:select wire:model.live="classroom" :aria-label="__('Saring kelas')" class="sm:max-w-xs">
+                <flux:select.option value="">{{ __('Semua kelas saya') }}</flux:select.option>
                 @foreach ($classrooms as $c)
                     <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                 @endforeach
@@ -306,7 +306,7 @@ new #[Title('Sesi belajar')] class extends Component {
     </div>
 
     @if ($show === 'mine')
-        <p class="mb-3 text-sm text-hutan/70 dark:text-santan/70">Menampilkan sesi yang dijadwalkan untuk Anda.</p>
+        <p class="mb-3 text-sm text-hutan/70 dark:text-santan/70">{{ __('Menampilkan sesi yang dijadwalkan untuk Anda.') }}</p>
     @endif
 
     <div class="space-y-4">
@@ -315,7 +315,7 @@ new #[Title('Sesi belajar')] class extends Component {
             @continue($daySessions->isEmpty() && $day->isWeekend())
             <section wire:key="day-{{ $day->toDateString() }}">
                 <h2 @class(['mb-2 text-sm font-bold uppercase tracking-wide', 'text-woka' => $day->isToday(), 'text-hutan/60 dark:text-santan/60' => ! $day->isToday()])>
-                    {{ tanggal($day, 'l, j M') }} @if ($day->isToday()) · Hari ini @endif
+                    {{ tanggal($day, 'l, j M') }} @if ($day->isToday()) {{ __('· Hari ini') }} @endif
                 </h2>
                 @forelse ($daySessions as $session)
                     <x-card class="mb-2" wire:key="s-{{ $session->id }}">
@@ -325,41 +325,41 @@ new #[Title('Sesi belajar')] class extends Component {
                                 <p class="font-display text-lg font-bold hover:text-woka">{{ $session->topic }}</p>
                                 <p @class(['mt-0.5 flex items-center gap-1.5 text-sm font-medium', 'text-hutan/80 dark:text-santan/80' => $session->teacher, 'text-amber-700 dark:text-amber-400' => ! $session->teacher])>
                                     <flux:icon.user class="size-4 shrink-0" />
-                                    <span class="truncate">{{ $session->teacher?->name ?? 'Pengajar belum ditentukan' }}</span>
+                                    <span class="truncate">{{ $session->teacher?->name ?? __('Pengajar belum ditentukan') }}</span>
                                     @if ($session->teacher_id === auth()->id())
-                                        <span class="shrink-0 rounded-full bg-woka/10 px-2 py-0.5 text-xs font-semibold text-woka dark:bg-woka-light/15 dark:text-woka-light">Anda</span>
+                                        <span class="shrink-0 rounded-full bg-woka/10 px-2 py-0.5 text-xs font-semibold text-woka dark:bg-woka-light/15 dark:text-woka-light">{{ __('Anda') }}</span>
                                     @endif
                                 </p>
                                 @if ($session->coTeachers->isNotEmpty())
                                     <p class="mt-0.5 flex items-start gap-1.5 text-xs text-hutan/70 dark:text-santan/70">
                                         <flux:icon.user-group class="mt-px size-4 shrink-0" />
-                                        <span>Pendamping: {{ $session->coTeachers->pluck('name')->implode(', ') }}@if ($session->coTeachers->contains('id', auth()->id()))
-                                            <span class="ml-1 inline-block rounded-full bg-woka/10 px-2 py-0.5 font-semibold text-woka dark:bg-woka-light/15 dark:text-woka-light">Anda</span>@endif</span>
+                                        <span>{{ __('Pendamping: :value', ['value' => $session->coTeachers->pluck('name')->implode(', ')]) }}@if ($session->coTeachers->contains('id', auth()->id()))
+                                            <span class="ml-1 inline-block rounded-full bg-woka/10 px-2 py-0.5 font-semibold text-woka dark:bg-woka-light/15 dark:text-woka-light">{{ __('Anda') }}</span>@endif</span>
                                     </p>
                                 @endif
                                 <div class="mt-1 flex flex-wrap items-center gap-2">
                                     <x-status-badge :status="$session->status" />
                                     @if (in_array($session->status, [SessionStatus::Ongoing, SessionStatus::Completed], true))
-                                        <span class="text-xs text-hutan/70 dark:text-santan/70">{{ $session->present_count }} hadir</span>
+                                        <span class="text-xs text-hutan/70 dark:text-santan/70">{{ __(':present_count hadir', ['present_count' => $session->present_count]) }}</span>
                                     @endif
                                 </div>
                             </a>
                             <div class="flex shrink-0 items-center gap-1">
-                                <flux:button size="sm" variant="primary" icon:trailing="arrow-right" :href="route('teach.sessions.show', $session)" wire:navigate>Buka</flux:button>
+                                <flux:button size="sm" variant="primary" icon:trailing="arrow-right" :href="route('teach.sessions.show', $session)" wire:navigate>{{ __('Buka') }}</flux:button>
                                 @if ($session->status === SessionStatus::Scheduled)
                                     <flux:dropdown align="end">
-                                        <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi" />
+                                        <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" :aria-label="__('Aksi')" />
                                         <flux:menu>
-                                            <flux:menu.item icon="pencil-square" wire:click="edit({{ $session->id }})">Ubah</flux:menu.item>
-                                            <flux:menu.item icon="x-circle" variant="danger" wire:click="cancel({{ $session->id }})" wire:confirm="Batalkan sesi ini?">Batalkan</flux:menu.item>
+                                            <flux:menu.item icon="pencil-square" wire:click="edit({{ $session->id }})">{{ __('Ubah') }}</flux:menu.item>
+                                            <flux:menu.item icon="x-circle" variant="danger" wire:click="cancel({{ $session->id }})" wire:confirm="{{ __('Batalkan sesi ini?') }}">{{ __('Batalkan') }}</flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
                                 @elseif ($session->status === SessionStatus::Cancelled)
                                     @can('delete', $session)
                                         <flux:dropdown align="end">
-                                            <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" aria-label="Aksi" />
+                                            <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" :aria-label="__('Aksi')" />
                                             <flux:menu>
-                                                <flux:menu.item icon="trash" variant="danger" wire:click="destroy({{ $session->id }})" wire:confirm="Hapus sesi yang dibatalkan ini dari jadwal?">Hapus sesi</flux:menu.item>
+                                                <flux:menu.item icon="trash" variant="danger" wire:click="destroy({{ $session->id }})" wire:confirm="{{ __('Hapus sesi yang dibatalkan ini dari jadwal?') }}">{{ __('Hapus sesi') }}</flux:menu.item>
                                             </flux:menu>
                                         </flux:dropdown>
                                     @endcan
@@ -368,7 +368,7 @@ new #[Title('Sesi belajar')] class extends Component {
                         </div>
                     </x-card>
                 @empty
-                    <p class="rounded-xl border border-dashed border-woka-100 px-4 py-3 text-sm text-hutan/50 dark:text-santan/50 dark:border-hutan-800">Tidak ada sesi.</p>
+                    <p class="rounded-xl border border-dashed border-woka-100 px-4 py-3 text-sm text-hutan/50 dark:text-santan/50 dark:border-hutan-800">{{ __('Tidak ada sesi.') }}</p>
                 @endforelse
             </section>
         @endforeach
@@ -376,21 +376,21 @@ new #[Title('Sesi belajar')] class extends Component {
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-lg">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah sesi' : 'Jadwalkan sesi' }}</flux:heading>
-            <flux:select wire:model.live="form.classroom_id" label="Kelas">
+            <flux:heading size="lg">{{ $editingId ? __('Ubah sesi') : __('Jadwalkan sesi') }}</flux:heading>
+            <flux:select wire:model.live="form.classroom_id" :label="__('Kelas')">
                 @foreach ($classrooms as $c)
                     <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
             @if ($canAssignTeacher)
-                <flux:select wire:model="form.teacher_id" label="Pengajar" description="Sesi hanya tampil di jadwal pengajar ini (dan pengajar utama kelas).">
-                    <flux:select.option value="">— Belum ditentukan —</flux:select.option>
+                <flux:select wire:model="form.teacher_id" :label="__('Pengajar')" :description="__('Sesi hanya tampil di jadwal pengajar ini (dan pengajar utama kelas).')">
+                    <flux:select.option value="">{{ __('— Belum ditentukan —') }}</flux:select.option>
                     @foreach ($formTeachers as $t)
                         <flux:select.option :value="$t->id">{{ $t->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
                 @if ($formTeachers->count() > 1)
-                    <flux:checkbox.group wire:model="form.co_teacher_ids" label="Pengajar pendamping (opsional)" description="Pendamping ikut melihat dan membuka sesi ini: kode presensi, dokumentasi, dan penilaian.">
+                    <flux:checkbox.group wire:model="form.co_teacher_ids" :label="__('Pengajar pendamping (opsional)')" :description="__('Pendamping ikut melihat dan membuka sesi ini: kode presensi, dokumentasi, dan penilaian.')">
                         <div class="max-h-48 space-y-2 overflow-y-auto rounded-xl border border-woka-100 p-3 dark:border-hutan-800">
                             @foreach ($formTeachers as $t)
                                 <flux:checkbox :value="(string) $t->id" :label="$t->name" />
@@ -400,32 +400,32 @@ new #[Title('Sesi belajar')] class extends Component {
                     <flux:error name="form.co_teacher_ids" />
                 @endif
             @endif
-            <flux:input wire:model="form.date" type="date" :label="$form['repeat'] ? 'Mulai tanggal' : 'Tanggal'" />
+            <flux:input wire:model="form.date" type="date" :label="$form['repeat'] ? __('Mulai tanggal') : __('Tanggal')" />
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="form.start_time" type="time" label="Jam mulai" />
-                <flux:input wire:model="form.end_time" type="time" label="Jam selesai" />
+                <flux:input wire:model="form.start_time" type="time" :label="__('Jam mulai')" />
+                <flux:input wire:model="form.end_time" type="time" :label="__('Jam selesai')" />
             </div>
-            <flux:input wire:model="form.topic" label="Topik" placeholder="Contoh: Percakapan di ruang perawatan" />
-            <flux:textarea wire:model="form.objectives" label="Tujuan pembelajaran" rows="2" />
+            <flux:input wire:model="form.topic" :label="__('Topik')" :placeholder="__('Contoh: Percakapan di ruang perawatan')" />
+            <flux:textarea wire:model="form.objectives" :label="__('Tujuan pembelajaran')" rows="2" />
 
             @unless ($editingId)
-                <flux:switch wire:model.live="form.repeat" label="Jadwal berulang" />
+                <flux:switch wire:model.live="form.repeat" :label="__('Jadwal berulang')" />
                 @if ($form['repeat'])
                     <div class="space-y-3 rounded-xl bg-santan p-3 dark:bg-hutan-950">
-                        <flux:checkbox.group wire:model="form.weekdays" label="Hari" variant="pills">
+                        <flux:checkbox.group wire:model="form.weekdays" :label="__('Hari')" variant="pills">
                             @foreach ($weekdayNames as $num => $name)
                                 <flux:checkbox :value="$num" :label="$name" />
                             @endforeach
                         </flux:checkbox.group>
                         <flux:error name="form.weekdays" />
-                        <flux:input wire:model="form.weeks" type="number" min="1" max="26" label="Selama (minggu)" />
+                        <flux:input wire:model="form.weeks" type="number" min="1" max="26" :label="__('Selama (minggu)')" />
                     </div>
                 @endif
             @endunless
 
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

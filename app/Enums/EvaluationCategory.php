@@ -14,9 +14,9 @@ enum EvaluationCategory: string
     public function label(): string
     {
         return match ($this) {
-            self::Facility => 'Sarana & prasarana',
-            self::Program => 'Evaluasi program',
-            self::Other => 'Lainnya',
+            self::Facility => __('Sarana & prasarana'),
+            self::Program => __('Evaluasi program'),
+            self::Other => __('Lainnya'),
         };
     }
 

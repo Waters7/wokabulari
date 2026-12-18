@@ -34,33 +34,33 @@ class RecordDormAttendance
         $now ??= now();
 
         if (! $user->isParticipant()) {
-            throw new InvalidArgumentException('Absen asrama hanya untuk peserta.');
+            throw new InvalidArgumentException(__('Absen asrama hanya untuk peserta.'));
         }
 
         $dormitory = $user->currentDormitory();
         if (! $dormitory) {
-            throw new InvalidArgumentException('Kamu belum ditempatkan di kamar asrama. Hubungi pengelola asrama.');
+            throw new InvalidArgumentException(__('Kamu belum ditempatkan di kamar asrama. Hubungi pengelola asrama.'));
         }
 
         $existing = DormAttendance::query()->where('user_id', $user->id)->whereDate('date', $now->toDateString())->first();
         if ($existing && $existing->status !== DormAttendanceStatus::Rejected) {
-            throw new InvalidArgumentException('Absen asrama malam ini sudah tercatat ('.$existing->status->label().').');
+            throw new InvalidArgumentException(__('Absen asrama malam ini sudah tercatat (:existing).', ['existing' => $existing->status->label()]));
         }
 
         if (DormExitPermit::query()->where('user_id', $user->id)->covering($now)->whereIn('status', ['out', 'late_return'])->exists()) {
-            throw new InvalidArgumentException('Kamu tercatat sedang izin keluar. Minta petugas memindai QR saat kembali.');
+            throw new InvalidArgumentException(__('Kamu tercatat sedang izin keluar. Minta petugas memindai QR saat kembali.'));
         }
 
         [$opens, $closes] = $dormitory->checkWindow($now);
         $lateUntil = $dormitory->lateUntil($now);
         if ($now->lt($opens) || $now->gt($lateUntil)) {
-            throw new InvalidArgumentException('Absen asrama hanya pukul '.jam($opens).'–'.jam($closes).' WITA (terlambat s.d. '.jam($lateUntil).'). Di luar itu, lapor ke pengelola asrama.');
+            throw new InvalidArgumentException(__('Absen asrama hanya pukul :time–:time_2 WITA (terlambat s.d. :time_3). Di luar itu, lapor ke pengelola asrama.', ['time' => jam($opens), 'time_2' => jam($closes), 'time_3' => jam($lateUntil)]));
         }
 
         $profile = $user->profile;
         $faceEnabled = $this->faces->enabled();
         if ($faceEnabled && ! $profile?->hasFaceReference()) {
-            throw new InvalidArgumentException('Daftarkan wajah referensi dulu di menu Profil → Wajah referensi.');
+            throw new InvalidArgumentException(__('Daftarkan wajah referensi dulu di menu Profil → Wajah referensi.'));
         }
 
         $latitude = isset($payload['latitude']) ? (float) $payload['latitude'] : null;
@@ -73,17 +73,17 @@ class RecordDormAttendance
 
         if (config('wokabulari.geofence_enabled')) {
             if (! $location) {
-                throw new InvalidArgumentException('Lokasi asrama belum diatur. Hubungi admin program.');
+                throw new InvalidArgumentException(__('Lokasi asrama belum diatur. Hubungi admin program.'));
             }
 
             if ($latitude === null || $longitude === null) {
-                $rejection = 'Lokasi GPS tidak terkirim.';
+                $rejection = __('Lokasi GPS tidak terkirim.');
             } elseif ($accuracy === null || $accuracy > (float) setting('attendance.max_gps_accuracy_m')) {
-                $rejection = 'Akurasi GPS terlalu rendah ('.angka($accuracy).' m).';
+                $rejection = __('Akurasi GPS terlalu rendah (:count m).', ['count' => angka($accuracy)]);
             } else {
                 $distance = round($location->distanceTo($latitude, $longitude), 2);
                 if ($distance > $location->radius_m) {
-                    $rejection = 'Di luar radius asrama ('.angka($distance).' m dari '.$location->name.').';
+                    $rejection = __('Di luar radius asrama (:count m dari :location).', ['count' => angka($distance), 'location' => $location->name]);
                 }
             }
         } elseif ($latitude !== null && $longitude !== null && $location) {
@@ -94,9 +94,9 @@ class RecordDormAttendance
             try {
                 $match = $this->faces->match($profile, $payload['descriptor'] ?? []);
                 $faceDistance = $match['distance'];
-                $rejection = $match['matched'] ? null : 'Wajah tidak cocok dengan referensi.';
+                $rejection = $match['matched'] ? null : __('Wajah tidak cocok dengan referensi.');
             } catch (InvalidArgumentException) {
-                $rejection = 'Data wajah tidak terbaca. Ulangi pengambilan wajah.';
+                $rejection = __('Data wajah tidak terbaca. Ulangi pengambilan wajah.');
             }
         } elseif (! empty($payload['descriptor']) && $profile?->hasFaceReference()) {
             try {

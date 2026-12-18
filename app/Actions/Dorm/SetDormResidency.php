@@ -31,7 +31,7 @@ class SetDormResidency
 
         activity('asrama')->causedBy($actor)
             ->withProperties(['jumlah' => $participants->count(), 'tinggal_di_asrama' => $resident])
-            ->log($resident ? 'Menandai peserta tinggal di asrama' : 'Menandai peserta tidak tinggal di asrama');
+            ->log($resident ? __('Menandai peserta tinggal di asrama') : __('Menandai peserta tidak tinggal di asrama'));
 
         return $participants->count();
     }

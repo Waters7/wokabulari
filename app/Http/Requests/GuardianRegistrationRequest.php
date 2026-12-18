@@ -56,6 +56,6 @@ class GuardianRegistrationRequest extends FormRequest
      */
     public static function attributesFor(): array
     {
-        return ['code' => 'kode undangan', 'name' => 'nama', 'phone' => 'nomor HP', 'relationship' => 'hubungan', 'password' => 'kata sandi', 'participant_id' => 'peserta'];
+        return ['code' => __('kode undangan'), 'name' => __('nama'), 'phone' => __('nomor HP'), 'relationship' => __('hubungan'), 'password' => __('kata sandi'), 'participant_id' => __('peserta')];
     }
 }

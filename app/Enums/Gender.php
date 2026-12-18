@@ -11,7 +11,7 @@ enum Gender: string
     {
         return match ($this) {
             self::Male => 'Laki-laki',
-            self::Female => 'Perempuan',
+            self::Female => __('Perempuan'),
         };
     }
 
@@ -27,8 +27,8 @@ enum Gender: string
     public function dormLabel(): string
     {
         return match ($this) {
-            self::Male => 'Putra',
-            self::Female => 'Putri',
+            self::Male => __('Putra'),
+            self::Female => __('Putri'),
         };
     }
 

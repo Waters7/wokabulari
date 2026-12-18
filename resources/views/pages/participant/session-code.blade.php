@@ -48,7 +48,7 @@ new #[Title('Input kode sesi')] class extends Component {
         $session = $attendance->session;
         $this->success = ['topic' => $session->topic, 'class' => $session->classroom->label(), 'time' => jam($attendance->submitted_at)];
         $this->code = '';
-        Flux::toast(variant: 'success', text: 'Kehadiran sesi tercatat.');
+        Flux::toast(variant: 'success', text: __('Kehadiran sesi tercatat.'));
     }
 
     public function with(): array
@@ -67,12 +67,12 @@ new #[Title('Input kode sesi')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-md">
-    <x-page-header title="Input kode sesi" subtitle="Ketik 6 karakter dari pengajar atau pindai QR di layar." />
+    <x-page-header :title="__('Input kode sesi')" :subtitle="__('Ketik 6 karakter dari pengajar atau pindai QR di layar.')" />
 
     @unless ($dailyDone)
-        <flux:callout icon="camera" color="amber" class="mb-4" heading="Absen harian dulu" text="Kode sesi hanya bisa dimasukkan setelah absen harian hari ini.">
+        <flux:callout icon="camera" color="amber" class="mb-4" :heading="__('Absen harian dulu')" :text="__('Kode sesi hanya bisa dimasukkan setelah absen harian hari ini.')">
             <x-slot name="actions">
-                <flux:button size="sm" variant="primary" :href="route('attendance.daily')" wire:navigate>Absen sekarang</flux:button>
+                <flux:button size="sm" variant="primary" :href="route('attendance.daily')" wire:navigate>{{ __('Absen sekarang') }}</flux:button>
             </x-slot>
         </flux:callout>
     @endunless
@@ -80,8 +80,8 @@ new #[Title('Input kode sesi')] class extends Component {
     @if ($success)
         <x-card class="mb-4 text-center">
             <div class="mx-auto mb-2 flex size-14 animate-pop-in items-center justify-center rounded-full bg-woka-50 text-woka"><flux:icon.check class="size-8" /></div>
-            <p class="font-display text-lg font-bold">Hadir di sesi {{ $success['topic'] }}</p>
-            <p class="text-sm text-hutan/60 dark:text-santan/60">{{ $success['class'] }} · pukul {{ $success['time'] }}</p>
+            <p class="font-display text-lg font-bold">{{ __('Hadir di sesi :value', ['value' => $success['topic']]) }}</p>
+            <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __(':value · pukul :value_b', ['value' => $success['class'], 'value_b' => $success['time']]) }}</p>
         </x-card>
     @endif
 
@@ -91,7 +91,7 @@ new #[Title('Input kode sesi')] class extends Component {
               @else
                   wire:submit="submit"
               @endif class="space-y-4">
-            <flux:input wire:model="code" label="Kode sesi" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
+            <flux:input wire:model="code" :label="__('Kode sesi')" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
                         class:input="text-center font-mono text-3xl! tracking-[0.4em] uppercase h-16!" placeholder="••••••"
                         x-on:input="$event.target.value = $event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" />
 
@@ -99,21 +99,21 @@ new #[Title('Input kode sesi')] class extends Component {
                 <flux:callout icon="exclamation-triangle" color="red" :text="$error" />
             @endif
 
-            <flux:button type="submit" variant="primary" class="w-full" icon="check">Kirim kode</flux:button>
+            <flux:button type="submit" variant="primary" class="w-full" icon="check">{{ __('Kirim kode') }}</flux:button>
         </form>
 
-        <flux:separator text="atau" class="my-4" />
+        <flux:separator :text="__('atau')" class="my-4" />
 
         <div x-show="scanning" x-cloak class="mb-3 overflow-hidden rounded-xl bg-hutan">
             <div id="qr-reader" x-ref="reader" wire:ignore></div>
         </div>
         <p x-show="error" x-text="error" class="mb-2 text-sm text-rica"></p>
-        <flux:button class="w-full" icon="qr-code" x-show="!scanning" x-on:click="start()">Pindai QR</flux:button>
-        <flux:button class="w-full" variant="ghost" x-show="scanning" x-on:click="stop()">Batal pindai</flux:button>
+        <flux:button class="w-full" icon="qr-code" x-show="!scanning" x-on:click="start()">{{ __('Pindai QR') }}</flux:button>
+        <flux:button class="w-full" variant="ghost" x-show="scanning" x-on:click="stop()">{{ __('Batal pindai') }}</flux:button>
     </x-card>
 
     @if ($todaySessions->isNotEmpty())
-        <h2 class="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Sesi hari ini</h2>
+        <h2 class="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Sesi hari ini') }}</h2>
         <div class="space-y-2">
             @foreach ($todaySessions as $s)
                 <x-card wire:key="ts-{{ $s->id }}" class="flex items-center justify-between gap-3">

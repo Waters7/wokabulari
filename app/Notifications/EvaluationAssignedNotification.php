@@ -18,12 +18,12 @@ class EvaluationAssignedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return ($this->reminder ? 'Pengingat survei: ' : 'Survei baru: ').$this->evaluation->title;
+        return ($this->reminder ? __('Pengingat survei: ') : __('Survei baru: ')).$this->evaluation->title;
     }
 
     public function body(): string
     {
-        return 'Isi sebelum '.tanggal_jam($this->evaluation->closes_at).' WITA. '.($this->evaluation->is_anonymous ? 'Jawaban bersifat anonim.' : '');
+        return __('Isi sebelum :closes_at WITA. :value', ['closes_at' => tanggal_jam($this->evaluation->closes_at), 'value' => ($this->evaluation->is_anonymous ? __('Jawaban bersifat anonim.') : '')]);
     }
 
     public function url(): ?string

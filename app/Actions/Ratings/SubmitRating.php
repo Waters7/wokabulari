@@ -32,11 +32,11 @@ class SubmitRating
             ->whereDateBetween('date', $week->toDateString(), $week->endOfWeek()->toDateString())->exists();
 
         if (! $served) {
-            throw new InvalidArgumentException('Vendor ini tidak melayani konsumsi minggu ini.');
+            throw new InvalidArgumentException(__('Vendor ini tidak melayani konsumsi minggu ini.'));
         }
 
         if (VendorRating::query()->where('vendor_id', $vendor->id)->where('user_id', $participant->id)->whereDate('week_start', $week)->exists()) {
-            throw new InvalidArgumentException('Kamu sudah memberi rating vendor ini minggu ini.');
+            throw new InvalidArgumentException(__('Kamu sudah memberi rating vendor ini minggu ini.'));
         }
 
         $rating = VendorRating::query()->create([
@@ -58,13 +58,13 @@ class SubmitRating
         $classroom = $participant->classrooms()->taughtBy($teacher)->first();
 
         if (! $classroom) {
-            throw new InvalidArgumentException('Pengajar ini tidak mengajar kelasmu.');
+            throw new InvalidArgumentException(__('Pengajar ini tidak mengajar kelasmu.'));
         }
 
         $week = self::weekStart();
 
         if (TeacherRating::query()->where('teacher_id', $teacher->id)->where('user_id', $participant->id)->whereDate('week_start', $week)->exists()) {
-            throw new InvalidArgumentException('Kamu sudah memberi rating pengajar ini minggu ini.');
+            throw new InvalidArgumentException(__('Kamu sudah memberi rating pengajar ini minggu ini.'));
         }
 
         $rating = TeacherRating::query()->create([
@@ -90,14 +90,14 @@ class SubmitRating
         $overall = $value($data['rating'] ?? null);
 
         if ($overall === null || $overall < 1 || $overall > 5) {
-            throw new InvalidArgumentException('Pilih rating 1–5.');
+            throw new InvalidArgumentException(__('Pilih rating 1–5.'));
         }
 
         $scores = ['rating' => $overall];
         foreach ($aspects as $aspect) {
             $score = $value($data[$aspect] ?? null);
             if ($score !== null && ($score < 1 || $score > 5)) {
-                throw new InvalidArgumentException('Nilai aspek harus 1–5.');
+                throw new InvalidArgumentException(__('Nilai aspek harus 1–5.'));
             }
             $scores[$aspect] = $score;
         }

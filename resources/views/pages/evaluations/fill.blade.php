@@ -65,24 +65,24 @@ new #[Title('Isi survei')] class extends Component {
 
 <div class="mx-auto max-w-2xl">
     <x-page-header :title="$evaluation->title" :back="route('evaluations.index')"
-                   :subtitle="$evaluation->category->label().' · tenggat '.tanggal_jam($evaluation->closes_at)" />
+                   :subtitle="__(':evaluation · tenggat :closes_at', ['evaluation' => $evaluation->category->label(), 'closes_at' => tanggal_jam($evaluation->closes_at)])" />
 
     @if ($submitted)
         <x-card class="text-center" data-test="evaluation-thanks">
             <flux:icon.check-badge class="mx-auto size-14 text-woka" />
-            <p class="mt-2 font-display text-xl font-bold">Terima kasih!</p>
-            <p class="text-sm text-hutan/70 dark:text-santan/70">Jawaban sudah tersimpan{{ $evaluation->is_anonymous ? ' tanpa nama' : '' }}. Tim kerja akan memakai masukan ini untuk perbaikan.</p>
-            <flux:button class="mt-4" :href="route('evaluations.index')" wire:navigate>Kembali ke daftar survei</flux:button>
+            <p class="mt-2 font-display text-xl font-bold">{{ __('Terima kasih!') }}</p>
+            <p class="text-sm text-hutan/70 dark:text-santan/70">{{ __('Jawaban sudah tersimpan:value. Tim kerja akan memakai masukan ini untuk perbaikan.', ['value' => $evaluation->is_anonymous ? __(' tanpa nama') : '']) }}</p>
+            <flux:button class="mt-4" :href="route('evaluations.index')" wire:navigate>{{ __('Kembali ke daftar survei') }}</flux:button>
         </x-card>
     @elseif (! $open)
-        <x-empty-state icon="lock-closed" :title="$evaluation->isClosed() ? 'Survei sudah ditutup' : 'Survei belum dibuka'"
-                       :description="$evaluation->isClosed() ? 'Tenggatnya sudah lewat.' : 'Dibuka '.tanggal_jam($evaluation->opens_at).'.'" />
+        <x-empty-state icon="lock-closed" :title="$evaluation->isClosed() ? __('Survei sudah ditutup') : __('Survei belum dibuka')"
+                       :description="$evaluation->isClosed() ? __('Tenggatnya sudah lewat.') : __('Dibuka :opens_at.', ['opens_at' => tanggal_jam($evaluation->opens_at)])" />
     @else
         @if ($evaluation->description)
             <p class="mb-3 text-sm">{{ $evaluation->description }}</p>
         @endif
         @if ($evaluation->is_anonymous)
-            <flux:callout icon="eye-slash" class="mb-4" text="Survei ini anonim: nama tidak disimpan bersama jawaban." />
+            <flux:callout icon="eye-slash" class="mb-4" :text="__('Survei ini anonim: nama tidak disimpan bersama jawaban.')" />
         @endif
 
         <form wire:submit="submit" class="space-y-3">
@@ -93,7 +93,7 @@ new #[Title('Isi survei')] class extends Component {
                     @if ($question->aspect)
                         <p class="text-xs font-semibold uppercase tracking-wide text-woka dark:text-woka-light">{{ $question->aspect }}</p>
                     @endif
-                    <p class="mb-3 font-semibold">{{ $i + 1 }}. {{ $question->body }} @if ($question->is_required)<span class="text-red-600" aria-label="wajib">*</span>@endif</p>
+                    <p class="mb-3 font-semibold">{{ $i + 1 }}. {{ $question->body }} @if ($question->is_required)<span class="text-red-600" aria-label="{{ __('wajib') }}">*</span>@endif</p>
 
                     @if ($question->type === EvaluationQuestionType::Likert)
                         <div class="grid grid-cols-5 gap-1" role="radiogroup" aria-label="{{ $question->body }}">
@@ -114,13 +114,13 @@ new #[Title('Isi survei')] class extends Component {
                             @endforeach
                         </flux:radio.group>
                     @else
-                        <flux:textarea wire:model="answers.{{ $question->id }}" rows="3" placeholder="Tulis masukan…" />
+                        <flux:textarea wire:model="answers.{{ $question->id }}" rows="3" :placeholder="__('Tulis masukan…')" />
                     @endif
                     <flux:error name="answers.{{ $question->id }}" />
                 </x-card>
             @endforeach
 
-            <flux:button type="submit" variant="primary" class="w-full" icon="paper-airplane">Kirim jawaban</flux:button>
+            <flux:button type="submit" variant="primary" class="w-full" icon="paper-airplane">{{ __('Kirim jawaban') }}</flux:button>
         </form>
     @endif
 </div>

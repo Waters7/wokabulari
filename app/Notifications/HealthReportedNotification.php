@@ -21,17 +21,17 @@ class HealthReportedNotification extends WokabulariNotification
     {
         $prefix = $this->report->is_emergency ? 'DARURAT: ' : '';
 
-        return $prefix.$this->report->user->name.' sakit ('.$this->report->severity->label().')';
+        return __(':prefix:this sakit (:this_2)', ['prefix' => $prefix, 'this' => $this->report->user->name, 'this_2' => $this->report->severity->label()]);
     }
 
     public function body(): string
     {
         $report = $this->report;
-        $where = trim(($report->dormitory?->name ?? '').($report->room ? ' · kamar '.$report->room->number : ''), ' ·');
-        $symptoms = implode(', ', $report->symptomLabels()) ?: 'gejala belum diisi';
+        $where = trim(($report->dormitory?->name ?? '').($report->room ? __(' · kamar :number', ['number' => $report->room->number]) : ''), ' ·');
+        $symptoms = implode(', ', $report->symptomLabels()) ?: __('gejala belum diisi');
 
         return $this->audience === 'guardian'
-            ? "Anak Bapak/Ibu melaporkan sakit: {$symptoms}. Petugas asrama dan kesehatan sudah diberi tahu dan akan menangani."
+            ? 'Anak Bapak/Ibu melaporkan sakit: '.$symptoms.'. Petugas asrama dan kesehatan sudah diberi tahu dan akan menangani.'
             : "Gejala: {$symptoms}".($report->temperature ? ", suhu {$report->temperature}°C" : '').($where ? ". {$where}" : '').'.';
     }
 

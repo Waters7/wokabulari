@@ -197,9 +197,9 @@ new #[Title('Dashboard eksekutif')] class extends Component {
         $panel = 'rounded-2xl bg-white p-4 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800';
     @endphp
 
-    <x-page-header title="Dashboard eksekutif" :subtitle="tanggal($filter->from, 'j M Y').' – '.tanggal($filter->to, 'j M Y').' · data diperbarui tiap 5 menit'">
+    <x-page-header :title="__('Dashboard eksekutif')" :subtitle="__(':date – :date_2 · data diperbarui tiap 5 menit', ['date' => tanggal($filter->from, 'j M Y'), 'date_2' => tanggal($filter->to, 'j M Y')])">
         <x-slot:actions>
-            <flux:button icon="document-arrow-down" :href="route('reports.index')" wire:navigate>Pusat laporan</flux:button>
+            <flux:button icon="document-arrow-down" :href="route('reports.index')" wire:navigate>{{ __('Pusat laporan') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -207,13 +207,13 @@ new #[Title('Dashboard eksekutif')] class extends Component {
     <div class="{{ $panel }} mb-4 space-y-3">
         <div class="grid gap-3 lg:grid-cols-2">
             <div class="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-                <flux:select wire:model.live="batchId" label="Angkatan" placeholder="Semua angkatan">
+                <flux:select wire:model.live="batchId" :label="__('Angkatan')" :placeholder="__('Semua angkatan')">
                     @foreach ($batches as $batch)
                         <flux:select.option :value="$batch->id">{{ $batch->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model.live="classroomId" label="Kelas">
-                    <flux:select.option value="">Semua kelas</flux:select.option>
+                <flux:select wire:model.live="classroomId" :label="__('Kelas')">
+                    <flux:select.option value="">{{ __('Semua kelas') }}</flux:select.option>
                     @foreach ($classrooms as $classroom)
                         <flux:select.option :value="$classroom->id">{{ $classroom->name }}</flux:select.option>
                     @endforeach
@@ -221,12 +221,12 @@ new #[Title('Dashboard eksekutif')] class extends Component {
             </div>
             {{-- Input tanggal bawaan browser butuh ±150px: di HP ditumpuk. --}}
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:input wire:model.live="from" type="date" label="Dari" />
-                <flux:input wire:model.live="to" type="date" label="Sampai" />
+                <flux:input wire:model.live="from" type="date" :label="__('Dari')" />
+                <flux:input wire:model.live="to" type="date" :label="__('Sampai')" />
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
-            @foreach ([7 => '7 hari', 14 => '14 hari', 30 => '30 hari', 0 => 'Sejak awal angkatan'] as $days => $label)
+            @foreach ([7 => '7 hari', 14 => '14 hari', 30 => '30 hari', 0 => __('Sejak awal angkatan')] as $days => $label)
                 <flux:button size="xs" variant="ghost" wire:click="preset({{ $days }})">{{ $label }}</flux:button>
             @endforeach
         </div>
@@ -237,7 +237,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
 
     {{-- Tab grafik --}}
     <div class="-mx-4 mb-4 px-4">
-        <div class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Bagian dashboard">
+        <div class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="{{ __('Bagian dashboard') }}">
             @foreach ($this::TABS as $key => [$label, $icon])
                 <button type="button" role="tab" wire:click="setTab('{{ $key }}')" wire:key="tab-{{ $key }}-{{ $tab }}" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" data-test="tab-{{ $key }}"
                         @if ($tab === $key) x-init="$el.parentElement.scrollLeft = $el.offsetLeft - 16" @endif
@@ -246,7 +246,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                             'bg-woka text-white ring-woka' => $tab === $key,
                             'bg-white text-hutan/70 ring-zinc-200 hover:ring-woka-200 dark:bg-hutan-900 dark:text-santan/70 dark:ring-hutan-800' => $tab !== $key,
                         ])>
-                    <flux:icon :name="$icon" class="size-4" /> {{ $label }}
+                    <flux:icon :name="$icon" class="size-4" /> {{ __($label) }}
                     @if ($key === 'peserta' && $attention->isNotEmpty())
                         <span @class(['rounded-full px-1.5 text-xs tabular-nums', 'bg-white/25' => $tab === $key, 'bg-kunyit/30 text-hutan dark:text-santan' => $tab !== $key])>{{ $attention->count() }}</span>
                     @endif
@@ -260,12 +260,12 @@ new #[Title('Dashboard eksekutif')] class extends Component {
             {{-- Angka utama --}}
             <div class="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-6" data-test="exec-kpis">
                 @foreach ([
-                    ['Peserta aktif', angka($data['kpis']['participants']), null, 'peserta'],
-                    ['Kehadiran harian', $pct($data['kpis']['attendance']), 'target '.angka($data['target']).'%', 'kehadiran'],
-                    ['Kehadiran sesi', $pct($data['kpis']['sessions']), $data['kpis']['sessionCount'].' sesi', 'kehadiran'],
-                    ['Rata-rata nilai', $num($data['kpis']['score']), 'batas lulus '.angka($data['passing']), 'nilai'],
-                    ['Serapan konsumsi', $pct($data['kpis']['meals']), angka($data['kpis']['received']).' tanda terima', 'konsumsi'],
-                    ['Porsi tak diambil', angka($data['kpis']['leftover']), 'diterima vendor − tanda terima', 'konsumsi'],
+                    [__('Peserta aktif'), angka($data['kpis']['participants']), null, 'peserta'],
+                    [__('Kehadiran harian'), $pct($data['kpis']['attendance']), __('target :percent%', ['percent' => angka($data['target'])]), 'kehadiran'],
+                    [__('Kehadiran sesi'), $pct($data['kpis']['sessions']), jumlah(':count sesi', $data['kpis']['sessionCount'], ['count' => $data['kpis']['sessionCount']]), 'kehadiran'],
+                    [__('Rata-rata nilai'), $num($data['kpis']['score']), __('batas lulus :score', ['score' => angka($data['passing'])]), 'nilai'],
+                    [__('Serapan konsumsi'), $pct($data['kpis']['meals']), __(':count tanda terima', ['count' => angka($data['kpis']['received'])]), 'konsumsi'],
+                    [__('Porsi tak diambil'), angka($data['kpis']['leftover']), __('diterima vendor − tanda terima'), 'konsumsi'],
                 ] as [$label, $value, $hint, $target])
                     <button type="button" wire:click="setTab('{{ $target }}')" class="rounded-2xl bg-white px-4 py-3 text-left ring-1 ring-zinc-200/70 transition hover:ring-woka-200 dark:bg-hutan-900 dark:ring-hutan-800">
                         <span class="block truncate text-xs text-hutan/60 dark:text-santan/60">{{ $label }}</span>
@@ -278,7 +278,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
             <div class="mt-4 grid gap-3 lg:grid-cols-2">
                 @if ($data['insights'] !== [])
                     <div class="{{ $panel }}">
-                        <p class="mb-2 font-semibold">Catatan untuk keputusan</p>
+                        <p class="mb-2 font-semibold">{{ __('Catatan untuk keputusan') }}</p>
                         <ul class="space-y-2 text-sm" data-test="exec-insights">
                             @foreach ($data['insights'] as $note)
                                 <li class="flex gap-2">
@@ -294,8 +294,8 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                 @if ($attention->isNotEmpty())
                     <div class="rounded-2xl border-s-4 border-kunyit bg-white p-4 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800" data-test="exec-attention">
                         <div class="mb-2 flex items-center justify-between gap-2">
-                            <p class="font-semibold">Perlu perhatian ({{ $attention->count() }})</p>
-                            <flux:button size="xs" variant="ghost" wire:click="showPeople('attention')">Lihat semua</flux:button>
+                            <p class="font-semibold">{{ __('Perlu perhatian (:count)', ['count' => $attention->count()]) }}</p>
+                            <flux:button size="xs" variant="ghost" wire:click="showPeople('attention')">{{ __('Lihat semua') }}</flux:button>
                         </div>
                         <ul class="divide-y divide-zinc-100 text-sm dark:divide-hutan-800">
                             @foreach ($attention->take(6) as $person)
@@ -316,25 +316,25 @@ new #[Title('Dashboard eksekutif')] class extends Component {
         @if ($tab === 'kehadiran')
             <div class="grid gap-3 lg:grid-cols-2">
                 <div class="{{ $panel }}">
-                    <p class="mb-2 font-semibold">Kehadiran harian (%)</p>
+                    <p class="mb-2 font-semibold">{{ __('Kehadiran harian (%)') }}</p>
                     @if ($charts['attendance']['labels'] === [])
-                        <p class="py-10 text-center text-sm text-hutan/50 dark:text-santan/50">Belum ada hari absen pada rentang ini.</p>
+                        <p class="py-10 text-center text-sm text-hutan/50 dark:text-santan/50">{{ __('Belum ada hari absen pada rentang ini.') }}</p>
                     @else
-                        <x-chart class="h-64" label="Grafik kehadiran harian" :config="[
+                        <x-chart class="h-64" :label="__('Grafik kehadiran harian')" :config="[
                             'type' => 'line', 'palette' => 'validated', 'max' => 100, 'unit' => '%',
                             'data' => ['labels' => $charts['attendance']['labels'], 'datasets' => [
                                 ['label' => 'Kehadiran', 'data' => $charts['attendance']['values'], 'fill' => true],
-                                ['label' => 'Target '.angka($data['target']).'%', 'data' => array_fill(0, count($charts['attendance']['labels']), $data['target']), 'reference' => true],
+                                ['label' => __('Target :percent%', ['percent' => angka($data['target'])]), 'data' => array_fill(0, count($charts['attendance']['labels']), $data['target']), 'reference' => true],
                             ]],
                         ]" />
                     @endif
                 </div>
 
                 <div class="{{ $panel }}">
-                    <p class="mb-1 font-semibold">Sebaran status absen harian</p>
-                    <p class="mb-3 text-xs text-hutan/50 dark:text-santan/50">{{ angka($data['statusExpected']) }} kewajiban absen (peserta × hari)</p>
+                    <p class="mb-1 font-semibold">{{ __('Sebaran status absen harian') }}</p>
+                    <p class="mb-3 text-xs text-hutan/50 dark:text-santan/50">{{ __(':count kewajiban absen (peserta × hari)', ['count' => angka($data['statusExpected'])]) }}</p>
                     @php $total = max(1, $data['statusExpected']); @endphp
-                    <div class="mb-3 flex h-4 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Sebaran status absen">
+                    <div class="mb-3 flex h-4 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="{{ __('Sebaran status absen') }}">
                         @foreach ($statusColors as $key => $color)
                             @if ($data['status'][$key] > 0)
                                 <span style="width: {{ $data['status'][$key] / $total * 100 }}%; background: {{ $color }}"></span>
@@ -354,8 +354,8 @@ new #[Title('Dashboard eksekutif')] class extends Component {
 
                 @if (count($charts['classes']) > 0)
                     <div class="{{ $panel }} lg:col-span-2">
-                        <p class="mb-2 font-semibold">Perbandingan antarkelas (skala 0–100)</p>
-                        <x-chart class="h-72" label="Kehadiran dan nilai per kelas" :config="[
+                        <p class="mb-2 font-semibold">{{ __('Perbandingan antarkelas (skala 0–100)') }}</p>
+                        <x-chart class="h-72" :label="__('Kehadiran dan nilai per kelas')" :config="[
                             'type' => 'bar', 'palette' => 'validated', 'max' => 100,
                             'data' => ['labels' => array_column($charts['classes'], 'name'), 'datasets' => [
                                 ['label' => 'Kehadiran harian (%)', 'data' => array_column($charts['classes'], 'attendance')],
@@ -371,18 +371,18 @@ new #[Title('Dashboard eksekutif')] class extends Component {
         @if ($tab === 'nilai')
             <div class="grid gap-3 lg:grid-cols-3">
                 <div class="{{ $panel }} lg:col-span-3">
-                    <p class="mb-2 font-semibold">Tren rata-rata nilai per minggu</p>
-                    <x-chart class="h-64" label="Tren nilai mingguan" :config="[
+                    <p class="mb-2 font-semibold">{{ __('Tren rata-rata nilai per minggu') }}</p>
+                    <x-chart class="h-64" :label="__('Tren nilai mingguan')" :config="[
                         'type' => 'line', 'palette' => 'validated', 'max' => 100,
                         'data' => ['labels' => $charts['weekly']['labels'], 'datasets' => [
                             ['label' => 'Rata-rata nilai', 'data' => $charts['weekly']['values']],
-                            ['label' => 'Batas lulus '.angka($data['passing']), 'data' => array_fill(0, count($charts['weekly']['labels']), $data['passing']), 'reference' => true],
+                            ['label' => __('Batas lulus :score', ['score' => angka($data['passing'])]), 'data' => array_fill(0, count($charts['weekly']['labels']), $data['passing']), 'reference' => true],
                         ]],
                     ]" />
                 </div>
                 <div class="{{ $panel }} lg:col-span-2">
-                    <p class="mb-2 font-semibold">Rata-rata per sumber nilai</p>
-                    <x-chart class="h-56" label="Rata-rata nilai per sumber" :config="[
+                    <p class="mb-2 font-semibold">{{ __('Rata-rata per sumber nilai') }}</p>
+                    <x-chart class="h-56" :label="__('Rata-rata nilai per sumber')" :config="[
                         'type' => 'bar', 'palette' => 'validated', 'max' => 100, 'options' => ['indexAxis' => 'y'],
                         'data' => ['labels' => array_column($charts['sources'], 'label'), 'datasets' => [
                             ['label' => 'Rata-rata', 'data' => array_column($charts['sources'], 'value')],
@@ -390,8 +390,8 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                     ]" />
                 </div>
                 <div class="{{ $panel }}">
-                    <p class="mb-2 font-semibold">Predikat peserta</p>
-                    <x-chart class="h-56" label="Jumlah peserta per predikat" :config="[
+                    <p class="mb-2 font-semibold">{{ __('Predikat peserta') }}</p>
+                    <x-chart class="h-56" :label="__('Jumlah peserta per predikat')" :config="[
                         'type' => 'bar', 'palette' => 'validated',
                         'data' => ['labels' => array_keys($charts['grades']), 'datasets' => [
                             ['label' => 'Peserta', 'data' => array_values($charts['grades'])],
@@ -409,11 +409,11 @@ new #[Title('Dashboard eksekutif')] class extends Component {
         @if ($tab === 'konsumsi')
             <div class="grid gap-3 lg:grid-cols-3">
                 <div class="{{ $panel }} lg:col-span-2">
-                    <p class="mb-2 font-semibold">Porsi per hari: dipesan, diterima dari vendor, dan tanda terima</p>
+                    <p class="mb-2 font-semibold">{{ __('Porsi per hari: dipesan, diterima dari vendor, dan tanda terima') }}</p>
                     @if ($charts['meals']['labels'] === [])
-                        <p class="py-10 text-center text-sm text-hutan/50 dark:text-santan/50">Belum ada jadwal makan pada rentang ini.</p>
+                        <p class="py-10 text-center text-sm text-hutan/50 dark:text-santan/50">{{ __('Belum ada jadwal makan pada rentang ini.') }}</p>
                     @else
-                        <x-chart class="h-64" label="Porsi konsumsi per hari" :config="[
+                        <x-chart class="h-64" :label="__('Porsi konsumsi per hari')" :config="[
                             'type' => 'bar', 'palette' => 'validated',
                             'data' => ['labels' => $charts['meals']['labels'], 'datasets' => [
                                 ['label' => 'Dipesan', 'data' => $charts['meals']['ordered']],
@@ -424,11 +424,11 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                     @endif
                 </div>
                 <div class="{{ $panel }}">
-                    <p class="mb-2 font-semibold">Serapan per jenis (%)</p>
+                    <p class="mb-2 font-semibold">{{ __('Serapan per jenis (%)') }}</p>
                     @if ($charts['mealTypes'] === [])
-                        <p class="py-10 text-center text-sm text-hutan/50 dark:text-santan/50">Belum ada data.</p>
+                        <p class="py-10 text-center text-sm text-hutan/50 dark:text-santan/50">{{ __('Belum ada data.') }}</p>
                     @else
-                        <x-chart class="h-64" label="Serapan konsumsi per jenis" :config="[
+                        <x-chart class="h-64" :label="__('Serapan konsumsi per jenis')" :config="[
                             'type' => 'bar', 'palette' => 'validated', 'max' => 100, 'unit' => '%', 'options' => ['indexAxis' => 'y'],
                             'data' => ['labels' => array_column($charts['mealTypes'], 'label'), 'datasets' => [
                                 ['label' => 'Serapan', 'data' => array_column($charts['mealTypes'], 'rate')],
@@ -439,12 +439,12 @@ new #[Title('Dashboard eksekutif')] class extends Component {
             </div>
 
             @if ($data['vendors'] !== [])
-                <h2 class="{{ $section }}">Per vendor</h2>
+                <h2 class="{{ $section }}">{{ __('Per vendor') }}</h2>
                 <div class="overflow-x-auto rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800">
                     <table class="min-w-full text-sm">
                         <thead>
                             <tr class="border-b border-zinc-100 text-left text-xs uppercase tracking-wide text-hutan/50 dark:border-hutan-800 dark:text-santan/50">
-                                <th class="px-3 py-2">Vendor</th><th class="px-3 py-2 text-right">Jadwal</th><th class="px-3 py-2 text-right">Diterima dari vendor</th><th class="px-3 py-2 text-right">Tanda terima</th>
+                                <th class="px-3 py-2">{{ __('Vendor') }}</th><th class="px-3 py-2 text-right">{{ __('Jadwal') }}</th><th class="px-3 py-2 text-right">{{ __('Diterima dari vendor') }}</th><th class="px-3 py-2 text-right">{{ __('Tanda terima') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-zinc-100 dark:divide-hutan-800">
@@ -470,14 +470,14 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                             <p class="font-display text-lg font-bold">{{ $detail['name'] }}</p>
                             <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $detail['class'] }}</p>
                         </div>
-                        <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="showParticipant(null)" aria-label="Tutup" />
+                        <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="showParticipant(null)" :aria-label="__('Tutup')" />
                     </div>
                     <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                         @foreach ([
-                            ['Kehadiran harian', $pct($detail['attendance'])],
-                            ['Rata-rata nilai', $num($detail['overall']).($detail['grade'] ? ' ('.$detail['grade'].')' : '')],
-                            ['Tanda terima konsumsi', angka($detail['meals'])],
-                            ['Poin periode ini', angka($detail['points'])],
+                            [__('Kehadiran harian'), $pct($detail['attendance'])],
+                            [__('Rata-rata nilai'), $num($detail['overall']).($detail['grade'] ? ' ('.$detail['grade'].')' : '')],
+                            [__('Tanda terima konsumsi'), angka($detail['meals'])],
+                            [__('Poin periode ini'), angka($detail['points'])],
                         ] as [$label, $value])
                             <div class="rounded-xl bg-zinc-50 px-3 py-2 dark:bg-hutan-800">
                                 <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ $label }}</p>
@@ -487,8 +487,8 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                     </div>
                     <div class="grid gap-3 lg:grid-cols-2">
                         <div>
-                            <p class="mb-2 text-sm font-semibold">Kehadiran per minggu (%)</p>
-                            <x-chart class="h-48" label="Kehadiran peserta per minggu" :config="[
+                            <p class="mb-2 text-sm font-semibold">{{ __('Kehadiran per minggu (%)') }}</p>
+                            <x-chart class="h-48" :label="__('Kehadiran peserta per minggu')" :config="[
                                 'type' => 'bar', 'palette' => 'validated', 'max' => 100, 'unit' => '%',
                                 'data' => ['labels' => array_column($detail['weeks'], 'label'), 'datasets' => [
                                     ['label' => 'Kehadiran', 'data' => array_column($detail['weeks'], 'attendance')],
@@ -496,8 +496,8 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                             ]" />
                         </div>
                         <div>
-                            <p class="mb-2 text-sm font-semibold">Nilai per minggu dibanding rata-rata kelas</p>
-                            <x-chart class="h-48" label="Nilai peserta per minggu" :config="[
+                            <p class="mb-2 text-sm font-semibold">{{ __('Nilai per minggu dibanding rata-rata kelas') }}</p>
+                            <x-chart class="h-48" :label="__('Nilai peserta per minggu')" :config="[
                                 'type' => 'line', 'palette' => 'validated', 'max' => 100,
                                 'data' => ['labels' => array_column($detail['weeks'], 'label'), 'datasets' => [
                                     ['label' => 'Peserta', 'data' => array_column($detail['weeks'], 'score')],
@@ -508,44 +508,44 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                     </div>
                     <p class="mt-3 text-xs text-hutan/60 dark:text-santan/60">
                         @foreach ($detail['scores'] as $source){{ $source['label'] }}: {{ $num($source['value']) }}@if (! $loop->last) · @endif @endforeach
-                        · Terlambat {{ $detail['counts']['late'] }} · Izin {{ $detail['counts']['excused'] }} · Sakit {{ $detail['counts']['sick'] }} · Tidak absen {{ $detail['counts']['missing'] + $detail['counts']['absent'] }}
+                        {{ __('· Terlambat :value · Izin :value_b · Sakit :value_c · Tidak absen :value_d', ['value' => $detail['counts']['late'], 'value_b' => $detail['counts']['excused'], 'value_c' => $detail['counts']['sick'], 'value_d' => $detail['counts']['missing'] + $detail['counts']['absent']]) }}
                     </p>
                 </div>
             @endif
 
             {{-- Filter tabel peserta --}}
             <div class="mb-3 grid gap-2 sm:grid-cols-3 [&>*]:min-w-0">
-                <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Cari nama atau kelas" aria-label="Cari peserta" />
-                <flux:select wire:model.live="show" aria-label="Tampilkan">
-                    <flux:select.option value="all">Semua peserta</flux:select.option>
-                    <flux:select.option value="attention">Perlu perhatian</flux:select.option>
-                    <flux:select.option value="low_attendance">Kehadiran &lt; target {{ angka($data['target']) }}%</flux:select.option>
-                    <flux:select.option value="low_score">Nilai &lt; batas lulus {{ angka($data['passing']) }}</flux:select.option>
-                    <flux:select.option value="late">Sering terlambat (≥ 3×)</flux:select.option>
+                <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" :placeholder="__('Cari nama atau kelas')" :aria-label="__('Cari peserta')" />
+                <flux:select wire:model.live="show" :aria-label="__('Tampilkan')">
+                    <flux:select.option value="all">{{ __('Semua peserta') }}</flux:select.option>
+                    <flux:select.option value="attention">{{ __('Perlu perhatian') }}</flux:select.option>
+                    <flux:select.option value="low_attendance">{{ __('Kehadiran < target :count%', ['count' => angka($data['target'])]) }}</flux:select.option>
+                    <flux:select.option value="low_score">{{ __('Nilai < batas lulus :count', ['count' => angka($data['passing'])]) }}</flux:select.option>
+                    <flux:select.option value="late">{{ __('Sering terlambat (≥ 3×)') }}</flux:select.option>
                 </flux:select>
-                <flux:select wire:model.live="grade" aria-label="Predikat">
-                    <flux:select.option value="">Semua predikat</flux:select.option>
+                <flux:select wire:model.live="grade" :aria-label="__('Predikat')">
+                    <flux:select.option value="">{{ __('Semua predikat') }}</flux:select.option>
                     @foreach (['A', 'B', 'C', 'D'] as $letter)
-                        <flux:select.option :value="$letter">Predikat {{ $letter }}</flux:select.option>
+                        <flux:select.option :value="$letter">{{ __('Predikat :letter', ['letter' => $letter]) }}</flux:select.option>
                     @endforeach
-                    <flux:select.option value="none">Belum dinilai</flux:select.option>
+                    <flux:select.option value="none">{{ __('Belum dinilai') }}</flux:select.option>
                 </flux:select>
             </div>
             <div class="mb-2 flex items-center justify-between gap-2 text-xs text-hutan/60 dark:text-santan/60">
-                <span data-test="people-count">{{ $people->count() }} dari {{ count($data['people']) }} peserta</span>
+                <span data-test="people-count">{{ __(':count dari :count_b peserta', ['count' => $people->count(), 'count_b' => count($data['people'])]) }}</span>
                 @if ($search !== '' || $show !== 'all' || $grade !== '' || $sort !== 'risk')
-                    <flux:button size="xs" variant="ghost" icon="x-mark" wire:click="resetPeopleFilters">Reset</flux:button>
+                    <flux:button size="xs" variant="ghost" icon="x-mark" wire:click="resetPeopleFilters">{{ __('Reset') }}</flux:button>
                 @endif
             </div>
 
             @php
                 $sortable = [
-                    'name' => ['Peserta', 'text-left'],
-                    'attendance' => ['Kehadiran', 'text-left'],
-                    'late' => ['Terlambat', 'text-right'],
-                    'absent' => ['Tidak absen', 'text-right'],
-                    'score' => ['Nilai', 'text-right'],
-                    'risk' => ['Status', 'text-left'],
+                    'name' => [__('Peserta'), 'text-left'],
+                    'attendance' => [__('Kehadiran'), 'text-left'],
+                    'late' => [__('Terlambat'), 'text-right'],
+                    'absent' => [__('Tidak absen'), 'text-right'],
+                    'score' => [__('Nilai'), 'text-right'],
+                    'risk' => [__('Status'), 'text-left'],
                 ];
             @endphp
             <div class="overflow-x-auto rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800">
@@ -595,12 +595,12 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                                     @forelse ($person['flags'] as $flag)
                                         <flux:badge size="sm" color="amber" class="mb-0.5 me-0.5 whitespace-nowrap">{{ $flag }}</flux:badge>
                                     @empty
-                                        <span class="text-xs text-woka dark:text-woka-light">Baik</span>
+                                        <span class="text-xs text-woka dark:text-woka-light">{{ __('Baik') }}</span>
                                     @endforelse
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-3 py-6 text-center text-hutan/60 dark:text-santan/60">Tidak ada peserta yang cocok dengan filter.</td></tr>
+                            <tr><td colspan="6" class="px-3 py-6 text-center text-hutan/60 dark:text-santan/60">{{ __('Tidak ada peserta yang cocok dengan filter.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

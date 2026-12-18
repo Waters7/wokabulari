@@ -39,8 +39,8 @@ new class extends Component {
         <x-card>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0">
-                    <p class="font-semibold">Tambah ke sesi ini</p>
-                    <p class="text-sm text-hutan/60 dark:text-santan/60">Kelas dan sesi sudah terisi. Jadwal bisa diubah sebelum diterbitkan.</p>
+                    <p class="font-semibold">{{ __('Tambah ke sesi ini') }}</p>
+                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Kelas dan sesi sudah terisi. Jadwal bisa diubah sebelum diterbitkan.') }}</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                     @foreach ([QuizType::Pretest, QuizType::Posttest, QuizType::Quiz] as $type)
@@ -50,7 +50,7 @@ new class extends Component {
                         </flux:button>
                     @endforeach
                     <flux:button size="sm" icon="arrow-up-tray" :href="route('teach.quizzes.index', ['impor' => 1, 'sesi' => $session->id])" wire:navigate data-test="session-quiz-import">
-                        Import Excel
+                        {{ __('Import Excel') }}
                     </flux:button>
                 </div>
             </div>
@@ -61,17 +61,17 @@ new class extends Component {
         @php($canOpen = auth()->user()->can('manage', $quiz))
         <x-card wire:key="session-quiz-{{ $quiz->id }}" @class(['transition hover:ring-woka-200 hover:shadow-sm' => $canOpen])>
             <{{ $canOpen ? 'a' : 'div' }} @if ($canOpen) href="{{ route('teach.quizzes.show', $quiz) }}" wire:navigate @endif class="block min-w-0">
-                <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $quiz->opens_at ? tanggal_jam($quiz->opens_at) : 'Tanpa jadwal' }}{{ $quiz->closes_at ? ' – '.tanggal_jam($quiz->closes_at) : '' }}</p>
+                <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $quiz->opens_at ? tanggal_jam($quiz->opens_at) : __('Tanpa jadwal') }}{{ $quiz->closes_at ? ' – '.tanggal_jam($quiz->closes_at) : '' }}</p>
                 <p class="font-display text-lg font-bold">{{ $quiz->title }}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                     <x-status-badge :status="$quiz->type" />
                     <x-status-badge :status="$quiz->status" />
-                    <span>{{ $quiz->questions_count }} soal · {{ $quiz->finished_count }} mengerjakan</span>
+                    <span>{{ __(':questions_count soal · :finished_count mengerjakan', ['questions_count' => $quiz->questions_count, 'finished_count' => $quiz->finished_count]) }}</span>
                 </div>
             </{{ $canOpen ? 'a' : 'div' }}>
         </x-card>
     @empty
-        <x-empty-state icon="pencil-square" title="Belum ada quiz atau test di sesi ini"
-                       :description="$canCreate ? 'Buat pretest, posttest, atau quiz dengan tombol di atas, atau import dari templat Excel.' : 'Quiz yang ditautkan ke sesi ini akan tampil di sini.'" />
+        <x-empty-state icon="pencil-square" :title="__('Belum ada quiz atau test di sesi ini')"
+                       :description="$canCreate ? __('Buat pretest, posttest, atau quiz dengan tombol di atas, atau import dari templat Excel.') : __('Quiz yang ditautkan ke sesi ini akan tampil di sini.')" />
     @endforelse
 </div>

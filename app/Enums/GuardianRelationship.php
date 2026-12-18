@@ -14,9 +14,9 @@ enum GuardianRelationship: string
     public function label(): string
     {
         return match ($this) {
-            self::Father => 'Ayah',
-            self::Mother => 'Ibu',
-            self::Guardian => 'Wali',
+            self::Father => __('Ayah'),
+            self::Mother => __('Ibu'),
+            self::Guardian => __('Wali'),
         };
     }
 

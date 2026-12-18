@@ -33,7 +33,7 @@ class SaveAssignment
         $session = filled($data['learning_session_id'] ?? null) ? LearningSession::find($data['learning_session_id']) : null;
 
         if ($session && $session->classroom_id !== $classroom->id) {
-            throw new InvalidArgumentException('Sesi tidak berada di kelas yang sama.');
+            throw new InvalidArgumentException(__('Sesi tidak berada di kelas yang sama.'));
         }
 
         return DB::transaction(function () use ($classroom, $teacher, $data, $assignment, $attachments, $session) {

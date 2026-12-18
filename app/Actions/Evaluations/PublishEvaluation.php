@@ -18,15 +18,15 @@ class PublishEvaluation
     public function publish(ProgramEvaluation $evaluation, User $actor): int
     {
         if ($evaluation->questions()->doesntExist()) {
-            throw new InvalidArgumentException('Tambahkan minimal satu pertanyaan sebelum menerbitkan.');
+            throw new InvalidArgumentException(__('Tambahkan minimal satu pertanyaan sebelum menerbitkan.'));
         }
 
         if ($evaluation->batches()->doesntExist()) {
-            throw new InvalidArgumentException('Pilih minimal satu angkatan.');
+            throw new InvalidArgumentException(__('Pilih minimal satu angkatan.'));
         }
 
         if ($evaluation->isClosed()) {
-            throw new InvalidArgumentException('Tenggat sudah lewat. Perpanjang tenggat dulu.');
+            throw new InvalidArgumentException(__('Tenggat sudah lewat. Perpanjang tenggat dulu.'));
         }
 
         $evaluation->update(['status' => PublishStatus::Published, 'published_at' => now()]);

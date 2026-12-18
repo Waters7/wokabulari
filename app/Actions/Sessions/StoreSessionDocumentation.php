@@ -24,7 +24,7 @@ class StoreSessionDocumentation
     public function handle(LearningSession $session, User $by, SessionPhase $phase, UploadedFile $file, DocumentationSource $source): SessionDocumentation
     {
         if ($session->documentations()->where('phase', $phase)->count() >= self::MAX_PER_PHASE) {
-            throw new InvalidArgumentException('Maksimal '.self::MAX_PER_PHASE.' dokumentasi untuk '.strtolower($phase->label()).'.');
+            throw new InvalidArgumentException(__('Maksimal :value dokumentasi untuk :phase.', ['value' => self::MAX_PER_PHASE, 'phase' => strtolower($phase->label())]));
         }
 
         $folder = "sesi/{$session->id}/dokumentasi";

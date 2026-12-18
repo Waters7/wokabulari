@@ -17,7 +17,7 @@ class EnsurePasswordChanged
 
         if ($user && $user->must_change_password) {
             if ($request->expectsJson()) {
-                abort(403, 'Kata sandi awal wajib diganti terlebih dahulu.');
+                abort(403, __('Kata sandi awal wajib diganti terlebih dahulu.'));
             }
 
             return redirect()->route('password.change');

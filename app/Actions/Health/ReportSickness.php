@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Notifications\EmergencyAlertNotification;
 use App\Notifications\HealthReportedNotification;
 use App\Services\ImageService;
+use App\Support\Locale;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -129,7 +130,7 @@ class ReportSickness
                 'date_from' => today(),
                 'date_to' => today(),
                 'type' => LeaveType::Sick,
-                'reason' => 'Laporan sakit di asrama'.($report->symptoms ? ': '.implode(', ', $report->symptomLabels()) : ''),
+                'reason' => Locale::document(fn () => 'Laporan sakit di asrama'.($report->symptoms ? ': '.implode(', ', $report->symptomLabels()) : '')),
                 'status' => ReviewStatus::Pending,
                 'health_report_id' => $report->id,
             ]);
@@ -162,7 +163,7 @@ class ReportSickness
     protected function authorizeReporter(User $participant, User $reporter): void
     {
         if (! $participant->isParticipant()) {
-            throw new InvalidArgumentException('Laporan sakit hanya untuk peserta.');
+            throw new InvalidArgumentException(__('Laporan sakit hanya untuk peserta.'));
         }
 
         if ($reporter->is($participant) || $reporter->can('health.handle')) {
@@ -175,6 +176,6 @@ class ReportSickness
             return;
         }
 
-        throw new InvalidArgumentException('Kamu hanya bisa melapor untuk diri sendiri atau teman sekamar.');
+        throw new InvalidArgumentException(__('Kamu hanya bisa melapor untuk diri sendiri atau teman sekamar.'));
     }
 }

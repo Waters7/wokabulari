@@ -54,7 +54,7 @@ class FaceMatcher
     public function match(ParticipantProfile $profile, array $descriptor): array
     {
         if (! $profile->hasFaceReference()) {
-            throw new InvalidArgumentException('Wajah referensi belum didaftarkan.');
+            throw new InvalidArgumentException(__('Wajah referensi belum didaftarkan.'));
         }
 
         $distance = $this->distance($profile->face_descriptor, $descriptor);
@@ -71,7 +71,7 @@ class FaceMatcher
     public function average(array $samples): array
     {
         if (count($samples) < 3) {
-            throw new InvalidArgumentException('Minimal 3 sampel wajah dibutuhkan.');
+            throw new InvalidArgumentException(__('Minimal 3 sampel wajah dibutuhkan.'));
         }
 
         foreach ($samples as $sample) {
@@ -82,7 +82,7 @@ class FaceMatcher
         for ($i = 0; $i < count($samples); $i++) {
             for ($j = $i + 1; $j < count($samples); $j++) {
                 if ($this->distance($samples[$i], $samples[$j]) > self::ENROLL_CONSISTENCY) {
-                    throw new InvalidArgumentException('Sampel wajah tidak konsisten. Ulangi di tempat terang dan pastikan hanya satu wajah.');
+                    throw new InvalidArgumentException(__('Sampel wajah tidak konsisten. Ulangi di tempat terang dan pastikan hanya satu wajah.'));
                 }
             }
         }
@@ -103,12 +103,12 @@ class FaceMatcher
     public function assertDescriptor($descriptor): void
     {
         if (! is_array($descriptor) || count($descriptor) !== self::DIMENSIONS) {
-            throw new InvalidArgumentException('Data wajah tidak valid.');
+            throw new InvalidArgumentException(__('Data wajah tidak valid.'));
         }
 
         foreach ($descriptor as $value) {
             if (! is_numeric($value) || ! is_finite((float) $value) || abs((float) $value) > 1) {
-                throw new InvalidArgumentException('Data wajah tidak valid.');
+                throw new InvalidArgumentException(__('Data wajah tidak valid.'));
             }
         }
     }

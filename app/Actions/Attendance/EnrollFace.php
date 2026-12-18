@@ -24,7 +24,7 @@ class EnrollFace
     public function handle(User $user, array $descriptors, ?string $selfieDataUri): void
     {
         if (! $user->isParticipant()) {
-            throw new InvalidArgumentException('Hanya peserta yang mendaftarkan wajah.');
+            throw new InvalidArgumentException(__('Hanya peserta yang mendaftarkan wajah.'));
         }
 
         $average = $this->matcher->average(array_values($descriptors));

@@ -47,13 +47,13 @@ class QuizAnalytics
             return [
                 'question' => $question,
                 'difficulty' => $p,
-                'difficulty_label' => $p > 0.7 ? 'Mudah' : ($p >= 0.3 ? 'Sedang' : 'Sukar'),
+                'difficulty_label' => $p > 0.7 ? teks('Mudah') : ($p >= 0.3 ? teks('Sedang') : teks('Sukar')),
                 'discrimination' => $d,
                 'discrimination_label' => match (true) {
-                    $d >= 0.4 => 'Sangat baik',
-                    $d >= 0.3 => 'Baik',
-                    $d >= 0.2 => 'Cukup',
-                    default => 'Perlu diperbaiki',
+                    $d >= 0.4 => teks('Sangat baik'),
+                    $d >= 0.3 => teks('Baik'),
+                    $d >= 0.2 => teks('Cukup'),
+                    default => teks('Perlu diperbaiki'),
                 },
             ];
         });
@@ -109,9 +109,9 @@ class QuizAnalytics
     {
         return match (true) {
             $gain === null => null,
-            $gain >= 0.7 => 'Tinggi',
-            $gain >= 0.3 => 'Sedang',
-            default => 'Rendah',
+            $gain >= 0.7 => teks('Tinggi'),
+            $gain >= 0.3 => teks('Sedang'),
+            default => teks('Rendah'),
         };
     }
 

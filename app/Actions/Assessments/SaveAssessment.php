@@ -29,7 +29,7 @@ class SaveAssessment
     public function save(Classroom $classroom, User $participant, User $teacher, PeriodType $type, CarbonInterface $date, array $values): Assessment
     {
         if (! $classroom->participants()->whereKey($participant->id)->exists()) {
-            throw new InvalidArgumentException('Peserta bukan anggota kelas ini.');
+            throw new InvalidArgumentException(__('Peserta bukan anggota kelas ini.'));
         }
 
         [$start, $end] = $type->range($date);
@@ -88,15 +88,15 @@ class SaveAssessment
                 || ($aspect->is_active && ($aspect->language_id === null || (int) $aspect->language_id === (int) $classroom->language_id)));
 
             if (! $allowed) {
-                throw new InvalidArgumentException('Aspek penilaian tidak tersedia untuk kelas ini.');
+                throw new InvalidArgumentException(__('Aspek penilaian tidak tersedia untuk kelas ini.'));
             }
 
             $raw = ($raw === '' || $raw === null) ? null : str_replace(',', '.', trim((string) $raw));
             if ($raw !== null && ! is_numeric($raw)) {
-                throw new InvalidArgumentException('Nilai '.$aspect->name.' harus berupa angka.');
+                throw new InvalidArgumentException(__('Nilai :aspect harus berupa angka.', ['aspect' => $aspect->name]));
             }
             if ($raw !== null && ((float) $raw < 0 || (float) $raw > 100)) {
-                throw new InvalidArgumentException('Nilai '.$aspect->name.' harus 0–100.');
+                throw new InvalidArgumentException(__('Nilai :aspect harus 0–100.', ['aspect' => $aspect->name]));
             }
 
             $scores[$aspect->id] = $raw === null ? null : round((float) $raw, 2);

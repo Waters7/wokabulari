@@ -3,7 +3,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}" />
 
 <title>
-    {{ filled($title ?? null) ? $title.' · WOKABULARI' : 'WOKABULARI · Kaya Kosakata, Torang Go Global!' }}
+    {{ filled($title ?? null) ? __($title).' · WOKABULARI' : 'WOKABULARI · Kaya Kosakata, Torang Go Global!' }}
 </title>
 
 <meta name="description" content="Wokabulari — Kelas Bahasa SMK Go Global · Poltekkes Kemenkes Manado" />

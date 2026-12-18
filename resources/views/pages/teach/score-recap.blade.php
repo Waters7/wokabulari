@@ -99,7 +99,7 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
 
         if ($this->tab === 'gabungan') {
             $quizzes = $this->selectedQuizzes($classroom);
-            abort_if($quizzes->isEmpty(), 422, 'Pilih quiz dulu.');
+            abort_if($quizzes->isEmpty(), 422, __('Pilih quiz dulu.'));
             $result = $combiner->combine($classroom, $quizzes);
             $report = [
                 'title' => 'Rekap gabungan quiz',
@@ -162,20 +162,20 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Rekap & rapor nilai" subtitle="Gabungkan nilai beberapa quiz (mis. pretest pilihan ganda + esai) atau lihat rapor semua penilaian tiap peserta.">
+    <x-page-header :title="__('Rekap & rapor nilai')" :subtitle="__('Gabungkan nilai beberapa quiz (mis. pretest pilihan ganda + esai) atau lihat rapor semua penilaian tiap peserta.')">
         <x-slot:actions>
             @if ($current)
-                <flux:button icon="arrow-down-tray" wire:click="export">Unduh Excel</flux:button>
+                <flux:button icon="arrow-down-tray" wire:click="export">{{ __('Unduh Excel') }}</flux:button>
             @endif
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 grid gap-2 sm:grid-cols-2">
-        <flux:radio.group wire:model.live="tab" variant="segmented" aria-label="Jenis rekap">
-            <flux:radio value="gabungan" icon="squares-plus">Gabungan quiz</flux:radio>
-            <flux:radio value="rapor" icon="document-text">Rapor peserta</flux:radio>
+        <flux:radio.group wire:model.live="tab" variant="segmented" :aria-label="__('Jenis rekap')">
+            <flux:radio value="gabungan" icon="squares-plus">{{ __('Gabungan quiz') }}</flux:radio>
+            <flux:radio value="rapor" icon="document-text">{{ __('Rapor peserta') }}</flux:radio>
         </flux:radio.group>
-        <flux:select wire:model.live="classroom" aria-label="Kelas">
+        <flux:select wire:model.live="classroom" :aria-label="__('Kelas')">
             @foreach ($classrooms as $c)
                 <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
             @endforeach
@@ -183,19 +183,19 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
     </div>
 
     @if (! $current)
-        <x-empty-state icon="building-library" title="Belum ada kelas" />
+        <x-empty-state icon="building-library" :title="__('Belum ada kelas')" />
     @elseif ($tab === 'gabungan')
         <x-card class="mb-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs font-bold uppercase tracking-wide text-woka dark:text-woka-light">Quiz yang digabung</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-woka dark:text-woka-light">{{ __('Quiz yang digabung') }}</p>
                 <div class="flex flex-wrap gap-1">
-                    @foreach (['pretest' => 'Semua pretest', 'posttest' => 'Semua posttest', 'semua' => 'Semua quiz'] as $type => $label)
+                    @foreach (['pretest' => __('Semua pretest'), 'posttest' => __('Semua posttest'), 'semua' => __('Semua quiz')] as $type => $label)
                         <flux:button size="xs" variant="ghost" wire:click="selectType('{{ $type }}')">{{ $label }}</flux:button>
                     @endforeach
                 </div>
             </div>
             @if ($allQuizzes->isEmpty())
-                <p class="mt-2 text-sm text-hutan/60 dark:text-santan/60">Belum ada quiz yang terbit di kelas ini.</p>
+                <p class="mt-2 text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada quiz yang terbit di kelas ini.') }}</p>
             @else
                 <div class="mt-2 grid gap-1.5 sm:grid-cols-2">
                     @foreach ($allQuizzes as $quiz)
@@ -205,19 +205,19 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
                                 <span class="block font-semibold">{{ $quiz->title }}</span>
                                 <span class="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-hutan/60 dark:text-santan/60">
                                     <x-status-badge :status="$quiz->type" />
-                                    {{ $quiz->opens_at ? tanggal($quiz->opens_at, 'j M Y') : 'Tanpa jadwal' }}
+                                    {{ $quiz->opens_at ? tanggal($quiz->opens_at, 'j M Y') : __('Tanpa jadwal') }}
                                 </span>
                             </span>
                         </label>
                     @endforeach
                 </div>
             @endif
-            <p class="mt-2 text-xs text-hutan/60 dark:text-santan/60">Nilai akhir = jumlah poin semua quiz terpilih ÷ jumlah poin maksimal × 100. Quiz yang tidak dikerjakan bernilai 0; esai yang belum selesai dinilai memakai nilai sementara.</p>
+            <p class="mt-2 text-xs text-hutan/60 dark:text-santan/60">{{ __('Nilai akhir = jumlah poin semua quiz terpilih ÷ jumlah poin maksimal × 100. Quiz yang tidak dikerjakan bernilai 0; esai yang belum selesai dinilai memakai nilai sementara.') }}</p>
         </x-card>
 
         @if ($result)
             <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-test="combined-summary">
-                @foreach ([['Peserta', $result['rows']->count()], ['Rata-rata', $result['average'] !== null ? angka($result['average'], 1) : '–'], ['Tertinggi', $result['highest'] !== null ? angka($result['highest'], 1) : '–'], ['Lengkap dinilai', $result['complete'].'/'.$result['rows']->count()]] as [$label, $value])
+                @foreach ([[__('Peserta'), $result['rows']->count()], ['Rata-rata', $result['average'] !== null ? angka($result['average'], 1) : '–'], [__('Tertinggi'), $result['highest'] !== null ? angka($result['highest'], 1) : '–'], [__('Lengkap dinilai'), $result['complete'].'/'.$result['rows']->count()]] as [$label, $value])
                     <div class="rounded-2xl bg-white px-3 py-2.5 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800">
                         <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ $label }}</p>
                         <p class="font-display text-xl font-bold">{{ $value }}</p>
@@ -229,11 +229,11 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
                 <table>
                     <thead>
                         <tr>
-                            <th>#</th><th>Peserta</th>
+                            <th>#</th><th>{{ __('Peserta') }}</th>
                             @foreach ($quizzes as $quiz)
-                                <th class="text-right" title="{{ $quiz->title }}">{{ Str::limit($quiz->title, 22) }}<span class="block font-normal normal-case">maks {{ poin($quiz->totalPoints()) }}</span></th>
+                                <th class="text-right" title="{{ $quiz->title }}">{{ Str::limit($quiz->title, 22) }}<span class="block font-normal normal-case">{{ __('maks :count', ['count' => poin($quiz->totalPoints())]) }}</span></th>
                             @endforeach
-                            <th class="text-right">Total</th><th class="text-right">Nilai akhir</th><th>Predikat</th>
+                            <th class="text-right">{{ __('Total') }}</th><th class="text-right">{{ __('Nilai akhir') }}</th><th>{{ __('Predikat') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -249,10 +249,10 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
                                     @endphp
                                     <td class="whitespace-nowrap text-right tabular-nums">
                                         @if ($part['status'] === 'missing')
-                                            <span class="text-xs text-rica">belum</span>
+                                            <span class="text-xs text-rica">{{ __('belum') }}</span>
                                         @else
                                             {{ poin($part['score']) }}
-                                            @if ($part['status'] === 'pending')<span class="block text-[10px] text-kunyit-700 dark:text-kunyit">esai belum dinilai</span>@endif
+                                            @if ($part['status'] === 'pending')<span class="block text-[10px] text-kunyit-700 dark:text-kunyit">{{ __('esai belum dinilai') }}</span>@endif
                                         @endif
                                     </td>
                                 @endforeach
@@ -265,19 +265,19 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
                 </table>
             </div>
         @else
-            <x-empty-state icon="squares-plus" title="Pilih quiz yang akan digabung" description="Centang dua quiz atau lebih, mis. pretest pilihan ganda dan pretest esai." />
+            <x-empty-state icon="squares-plus" :title="__('Pilih quiz yang akan digabung')" :description="__('Centang dua quiz atau lebih, mis. pretest pilihan ganda dan pretest esai.')" />
         @endif
     @else
-        <p class="mb-3 text-sm text-hutan/60 dark:text-santan/60">Periode {{ tanggal($from) }} – {{ tanggal($to) }} · nilai akhir = rata-rata nilai sesi, tugas, quiz, dan penilaian periodik yang sudah ada.</p>
+        <p class="mb-3 text-sm text-hutan/60 dark:text-santan/60">{{ __('Periode :date – :date_b · nilai akhir = rata-rata nilai sesi, tugas, quiz, dan penilaian periodik yang sudah ada.', ['date' => tanggal($from), 'date_b' => tanggal($to)]) }}</p>
         <div class="table-scroll" data-test="report-card-table">
             <table>
                 <thead>
                     <tr>
-                        <th>Peserta</th><th class="text-right">Hadir</th>
+                        <th>{{ __('Peserta') }}</th><th class="text-right">{{ __('Hadir') }}</th>
                         @foreach (ScoreAnalytics::SOURCES as $label)
-                            <th class="text-right">{{ $label }}</th>
+                            <th class="text-right">{{ __($label) }}</th>
                         @endforeach
-                        <th class="text-right">Nilai akhir</th><th>Predikat</th><th class="text-right">Rapor</th>
+                        <th class="text-right">{{ __('Nilai akhir') }}</th><th>{{ __('Predikat') }}</th><th class="text-right">{{ __('Rapor') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -291,12 +291,12 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
                             <td class="text-right font-display text-lg font-bold tabular-nums">{{ $row['overall'] !== null ? angka($row['overall'], 1) : '–' }}</td>
                             <td>@if ($row['grade'])<flux:badge size="sm" :color="\App\Services\GradeService::color($row['grade'])">{{ $row['grade'] }}</flux:badge>@else – @endif</td>
                             <td class="whitespace-nowrap text-right">
-                                <a href="{{ route('teach.report-card', [$current, $row['user']]) }}" wire:navigate class="font-semibold text-woka hover:underline dark:text-woka-light">Lihat</a>
-                                · <a href="{{ route('teach.report-card.pdf', [$current, $row['user']]) }}" class="font-semibold text-woka hover:underline dark:text-woka-light">PDF</a>
+                                <a href="{{ route('teach.report-card', [$current, $row['user']]) }}" wire:navigate class="font-semibold text-woka hover:underline dark:text-woka-light">{{ __('Lihat') }}</a>
+                                · <a href="{{ route('teach.report-card.pdf', [$current, $row['user']]) }}" class="font-semibold text-woka hover:underline dark:text-woka-light">{{ __('PDF') }}</a>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="text-center text-hutan/60 dark:text-santan/60">Belum ada peserta.</td></tr>
+                        <tr><td colspan="9" class="text-center text-hutan/60 dark:text-santan/60">{{ __('Belum ada peserta.') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

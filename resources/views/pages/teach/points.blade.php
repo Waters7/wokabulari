@@ -108,7 +108,7 @@ new #[Title('Poin peserta')] class extends Component {
 
         $this->participantIds = [];
         $this->note = '';
-        Flux::toast(variant: 'success', text: $component->pointsLabel().' poin "'.$component->name.'" diberikan ke '.$count.' peserta.');
+        Flux::toast(variant: 'success', text: __(':points_label poin ":component" diberikan ke :count peserta.', ['points_label' => $component->pointsLabel(), 'component' => $component->name, 'count' => $count]));
     }
 
     public function openPropose(): void
@@ -131,7 +131,7 @@ new #[Title('Poin peserta')] class extends Component {
 
         $manage->propose($validator->validated(), auth()->user());
         $this->showPropose = false;
-        Flux::toast(variant: 'success', text: 'Pengajuan terkirim. Komponen bisa diberikan setelah disetujui admin.');
+        Flux::toast(variant: 'success', text: __('Pengajuan terkirim. Komponen bisa diberikan setelah disetujui admin.'));
     }
 
     public function with(): array
@@ -159,26 +159,26 @@ new #[Title('Poin peserta')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl space-y-6">
-    <x-page-header title="Poin peserta" subtitle="Beri poin tambahan untuk tugas, quiz, atau keaktifan peserta kelas. Komponen baru diajukan dulu ke admin.">
+    <x-page-header :title="__('Poin peserta')" :subtitle="__('Beri poin tambahan untuk tugas, quiz, atau keaktifan peserta kelas. Komponen baru diajukan dulu ke admin.')">
         <x-slot:actions>
             @can('propose', GamificationRule::class)
-                <flux:button icon="light-bulb" wire:click="openPropose">Ajukan komponen</flux:button>
+                <flux:button icon="light-bulb" wire:click="openPropose">{{ __('Ajukan komponen') }}</flux:button>
             @endcan
         </x-slot:actions>
     </x-page-header>
 
     @if ($classrooms->isEmpty())
-        <x-empty-state icon="building-library" title="Belum ada kelas aktif" description="Poin tambahan diberikan ke peserta kelas yang Anda ajar." />
+        <x-empty-state icon="building-library" :title="__('Belum ada kelas aktif')" :description="__('Poin tambahan diberikan ke peserta kelas yang Anda ajar.')" />
     @else
         <x-card>
             <form wire:submit="award" class="space-y-4">
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <flux:select wire:model.live="classroomId" label="Kelas">
+                    <flux:select wire:model.live="classroomId" :label="__('Kelas')">
                         @foreach ($classrooms as $option)
                             <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
                         @endforeach
                     </flux:select>
-                    <flux:select wire:model.live="componentId" label="Komponen" placeholder="Pilih komponen">
+                    <flux:select wire:model.live="componentId" :label="__('Komponen')" :placeholder="__('Pilih komponen')">
                         @foreach ($components as $option)
                             <flux:select.option :value="$option->id">{{ $option->name }} ({{ $option->pointsLabel() }})</flux:select.option>
                         @endforeach
@@ -186,20 +186,20 @@ new #[Title('Poin peserta')] class extends Component {
                 </div>
                 <flux:error name="componentId" />
                 @if ($components->isEmpty())
-                    <flux:text class="text-sm">Belum ada komponen tambahan yang disetujui. Ajukan komponen, lalu tunggu persetujuan admin.</flux:text>
+                    <flux:text class="text-sm">{{ __('Belum ada komponen tambahan yang disetujui. Ajukan komponen, lalu tunggu persetujuan admin.') }}</flux:text>
                 @endif
                 @if ($selected?->description)
                     <flux:text class="text-sm">{{ $selected->description }}</flux:text>
                 @endif
 
                 @if ($assignments->isNotEmpty())
-                    <flux:select wire:model="assignmentId" label="Terkait tugas (opsional)" placeholder="Tanpa tugas tertentu">
+                    <flux:select wire:model="assignmentId" :label="__('Terkait tugas (opsional)')" :placeholder="__('Tanpa tugas tertentu')">
                         @foreach ($assignments as $option)
                             <flux:select.option :value="$option->id">{{ $option->title }}</flux:select.option>
                         @endforeach
                     </flux:select>
                 @elseif ($quizzes->isNotEmpty())
-                    <flux:select wire:model="quizId" label="Terkait quiz (opsional)" placeholder="Tanpa quiz tertentu">
+                    <flux:select wire:model="quizId" :label="__('Terkait quiz (opsional)')" :placeholder="__('Tanpa quiz tertentu')">
                         @foreach ($quizzes as $option)
                             <flux:select.option :value="$option->id">{{ $option->title }}</flux:select.option>
                         @endforeach
@@ -208,8 +208,8 @@ new #[Title('Poin peserta')] class extends Component {
 
                 <div>
                     <div class="mb-2 flex items-center justify-between">
-                        <span class="text-sm font-medium">Peserta <span class="text-hutan/50 dark:text-santan/50">({{ count($participantIds) }} dipilih)</span></span>
-                        <flux:button size="xs" variant="ghost" wire:click="selectAll">Pilih semua</flux:button>
+                        <span class="text-sm font-medium">{{ __('Peserta') }} <span class="text-hutan/50 dark:text-santan/50">{{ __('(:count dipilih)', ['count' => count($participantIds)]) }}</span></span>
+                        <flux:button size="xs" variant="ghost" wire:click="selectAll">{{ __('Pilih semua') }}</flux:button>
                     </div>
                     <div class="max-h-72 divide-y divide-zinc-100 overflow-y-auto rounded-xl ring-1 ring-zinc-200/70 dark:divide-hutan-800 dark:ring-hutan-800">
                         @forelse ($participants as $participant)
@@ -218,21 +218,21 @@ new #[Title('Poin peserta')] class extends Component {
                                 <span class="min-w-0 truncate">{{ $participant->name }}</span>
                             </label>
                         @empty
-                            <p class="px-3 py-4 text-sm text-hutan/60 dark:text-santan/60">Belum ada peserta di kelas ini.</p>
+                            <p class="px-3 py-4 text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada peserta di kelas ini.') }}</p>
                         @endforelse
                     </div>
                     <flux:error name="participantIds" />
                 </div>
 
-                <flux:input wire:model="note" label="Catatan (opsional)" placeholder="Presentasi tentang keluarga" />
-                <flux:button type="submit" variant="primary" icon="sparkles" class="w-full">Beri poin</flux:button>
+                <flux:input wire:model="note" :label="__('Catatan (opsional)')" :placeholder="__('Presentasi tentang keluarga')" />
+                <flux:button type="submit" variant="primary" icon="sparkles" class="w-full">{{ __('Beri poin') }}</flux:button>
             </form>
         </x-card>
     @endif
 
     @if ($proposals->isNotEmpty())
         <section>
-            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">Pengajuan saya</h2>
+            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Pengajuan saya') }}</h2>
             <div class="divide-y divide-zinc-100 rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:divide-hutan-800 dark:bg-hutan-900 dark:ring-hutan-800">
                 @foreach ($proposals as $proposalItem)
                     <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm" wire:key="pr-{{ $proposalItem->id }}">
@@ -252,13 +252,13 @@ new #[Title('Poin peserta')] class extends Component {
 
     @if ($recent->isNotEmpty())
         <section>
-            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">Riwayat pemberian</h2>
+            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Riwayat pemberian') }}</h2>
             <div class="divide-y divide-zinc-100 rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:divide-hutan-800 dark:bg-hutan-900 dark:ring-hutan-800">
                 @foreach ($recent as $item)
                     <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm" wire:key="ra-{{ $item->id }}">
                         <div class="min-w-0">
                             <p class="truncate font-semibold">{{ $item->component->name }}</p>
-                            <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ $item->classroom?->name }} · {{ $item->transactions_count }} peserta · {{ $item->awarder?->name }} · {{ tanggal($item->created_at, 'j M') }}</p>
+                            <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ __(':name · :transactions_count peserta · :name_b · :date', ['name' => $item->classroom?->name, 'transactions_count' => $item->transactions_count, 'name_b' => $item->awarder?->name, 'date' => tanggal($item->created_at, 'j M')]) }}</p>
                         </div>
                         <span @class(['shrink-0 font-bold', 'text-woka' => $item->points > 0, 'text-rica' => $item->points < 0])>{{ $item->points > 0 ? '+' : '' }}{{ $item->points }}</span>
                     </div>
@@ -270,22 +270,22 @@ new #[Title('Poin peserta')] class extends Component {
     <flux:modal wire:model.self="showPropose" class="w-full max-w-md">
         <form wire:submit="propose" class="space-y-4">
             <div>
-                <flux:heading size="lg">Ajukan komponen poin</flux:heading>
-                <flux:text class="mt-1">Mis. "Tugas proyek video" atau "Juara quiz kosakata". Admin meninjau poin sebelum komponen bisa diberikan.</flux:text>
+                <flux:heading size="lg">{{ __('Ajukan komponen poin') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('Mis. "Tugas proyek video" atau "Juara quiz kosakata". Admin meninjau poin sebelum komponen bisa diberikan.') }}</flux:text>
             </div>
-            <flux:input wire:model="proposal.name" label="Nama komponen" placeholder="Juara quiz kosakata" />
+            <flux:input wire:model="proposal.name" :label="__('Nama komponen')" :placeholder="__('Juara quiz kosakata')" />
             <div class="grid grid-cols-2 gap-3">
-                <flux:select wire:model="proposal.category" label="Kategori">
+                <flux:select wire:model="proposal.category" :label="__('Kategori')">
                     @foreach ($categories as $category)
                         <flux:select.option :value="$category->value">{{ $category->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="proposal.points" type="number" min="1" max="100" label="Usulan poin" />
+                <flux:input wire:model="proposal.points" type="number" min="1" max="100" :label="__('Usulan poin')" />
             </div>
-            <flux:textarea wire:model="proposal.description" label="Kapan diberikan" rows="3" placeholder="Untuk 3 peserta dengan skor tertinggi di quiz kosakata mingguan." />
+            <flux:textarea wire:model="proposal.description" :label="__('Kapan diberikan')" rows="3" :placeholder="__('Untuk 3 peserta dengan skor tertinggi di quiz kosakata mingguan.')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Kirim pengajuan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Kirim pengajuan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

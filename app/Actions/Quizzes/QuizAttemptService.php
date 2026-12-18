@@ -36,7 +36,7 @@ class QuizAttemptService
     public function start(Quiz $quiz, User $user, string $sessionId, ?string $ip = null, ?string $device = null): QuizAttempt
     {
         if (! $quiz->classroom->participants()->whereKey($user->id)->exists()) {
-            throw new InvalidArgumentException('Kamu tidak terdaftar di kelas quiz ini.');
+            throw new InvalidArgumentException(__('Kamu tidak terdaftar di kelas quiz ini.'));
         }
 
         $active = $quiz->attempts()->where('user_id', $user->id)->where('status', AttemptStatus::InProgress)->latest('id')->first();
@@ -54,17 +54,17 @@ class QuizAttemptService
         }
 
         if (! $quiz->isOpen()) {
-            throw new InvalidArgumentException($quiz->opens_at?->isFuture() ? 'Quiz dibuka '.tanggal_jam($quiz->opens_at).'.' : 'Quiz sudah ditutup.');
+            throw new InvalidArgumentException($quiz->opens_at?->isFuture() ? __('Quiz dibuka :opens_at.', ['opens_at' => tanggal_jam($quiz->opens_at)]) : __('Quiz sudah ditutup.'));
         }
 
         $used = $quiz->attempts()->where('user_id', $user->id)->count();
         if ($used >= $quiz->max_attempts) {
-            throw new InvalidArgumentException('Kesempatan mengerjakan sudah habis ('.$quiz->max_attempts.'×).');
+            throw new InvalidArgumentException(__('Kesempatan mengerjakan sudah habis (:max_attempts×).', ['max_attempts' => $quiz->max_attempts]));
         }
 
         $questions = $quiz->questions()->with('options')->get();
         if ($questions->isEmpty()) {
-            throw new InvalidArgumentException('Quiz belum memiliki soal.');
+            throw new InvalidArgumentException(__('Quiz belum memiliki soal.'));
         }
 
         $order = $questions->pluck('id');
@@ -131,7 +131,7 @@ class QuizAttemptService
         $this->ensureWritable($attempt, $sessionId);
 
         if ($question->type !== QuestionType::Speaking || ! in_array($question->id, $attempt->question_order ?? [], true)) {
-            throw new InvalidArgumentException('Soal tidak valid.');
+            throw new InvalidArgumentException(__('Soal tidak valid.'));
         }
 
         $answer = QuizAnswer::query()->firstOrNew(['quiz_attempt_id' => $attempt->id, 'question_id' => $question->id]);
@@ -237,15 +237,15 @@ class QuizAttemptService
     protected function ensureWritable(QuizAttempt $attempt, string $sessionId): void
     {
         if (! $attempt->isInProgress()) {
-            throw new InvalidArgumentException('Attempt sudah dikumpulkan.');
+            throw new InvalidArgumentException(__('Attempt sudah dikumpulkan.'));
         }
 
         if ($attempt->expires_at->copy()->addSeconds(self::GRACE_SECONDS)->isPast()) {
-            throw new InvalidArgumentException('Waktu pengerjaan sudah habis.');
+            throw new InvalidArgumentException(__('Waktu pengerjaan sudah habis.'));
         }
 
         if ($attempt->session_id !== $sessionId) {
-            throw new InvalidArgumentException('Quiz sedang dibuka di perangkat atau sesi lain.');
+            throw new InvalidArgumentException(__('Quiz sedang dibuka di perangkat atau sesi lain.'));
         }
     }
 

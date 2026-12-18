@@ -27,7 +27,7 @@ class SaveParticipant
                 $password = config('wokabulari.participant_default_password');
 
                 if (blank($password)) {
-                    throw new InvalidArgumentException('Kata sandi awal peserta belum diatur (PARTICIPANT_DEFAULT_PASSWORD).');
+                    throw new InvalidArgumentException(__('Kata sandi awal peserta belum diatur (PARTICIPANT_DEFAULT_PASSWORD).'));
                 }
 
                 $user = new User(['password' => $password, 'must_change_password' => true]);

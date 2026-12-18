@@ -21,7 +21,7 @@ class ManageSessionCode
     public function start(LearningSession $session, User $by): SessionAttendanceCode
     {
         if (in_array($session->status, [SessionStatus::Completed, SessionStatus::Cancelled], true)) {
-            throw new InvalidArgumentException('Sesi sudah '.strtolower($session->status->label()).'.');
+            throw new InvalidArgumentException(__('Sesi sudah :session.', ['session' => strtolower($session->status->label())]));
         }
 
         if ($session->status === SessionStatus::Scheduled) {
@@ -40,7 +40,7 @@ class ManageSessionCode
     public function generate(LearningSession $session, User $by): SessionAttendanceCode
     {
         if (! $session->isOngoing()) {
-            throw new InvalidArgumentException('Mulai sesi terlebih dahulu.');
+            throw new InvalidArgumentException(__('Mulai sesi terlebih dahulu.'));
         }
 
         return DB::transaction(function () use ($session, $by) {
@@ -68,7 +68,7 @@ class ManageSessionCode
         $code = $session->codes()->where('is_active', true)->latest('id')->first();
 
         if (! $code) {
-            throw new InvalidArgumentException('Tidak ada kode aktif.');
+            throw new InvalidArgumentException(__('Tidak ada kode aktif.'));
         }
 
         $base = $code->expires_at->isFuture() ? $code->expires_at : now();

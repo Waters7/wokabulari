@@ -12,14 +12,14 @@ class QuizPublishedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return $this->quiz->type->label().' baru: '.$this->quiz->title;
+        return __(':this baru: :this_2', ['this' => $this->quiz->type->label(), 'this_2' => $this->quiz->title]);
     }
 
     public function body(): string
     {
-        $window = $this->quiz->opens_at ? 'Dibuka '.tanggal_jam($this->quiz->opens_at) : 'Sudah bisa dikerjakan';
+        $window = $this->quiz->opens_at ? __('Dibuka :opens_at', ['opens_at' => tanggal_jam($this->quiz->opens_at)]) : __('Sudah bisa dikerjakan');
 
-        return $window.' · '.$this->quiz->duration_minutes.' menit.';
+        return __(':window · :duration_minutes menit.', ['window' => $window, 'duration_minutes' => $this->quiz->duration_minutes]);
     }
 
     public function url(): ?string

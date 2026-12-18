@@ -29,27 +29,27 @@ class SubmitAssignment
     public function handle(Assignment $assignment, User $user, ?string $text, array $files = [], array $photos = [], ?UploadedFile $audio = null): AssignmentSubmission
     {
         if ($assignment->status !== AssignmentStatus::Published) {
-            throw new InvalidArgumentException('Tugas ini tidak menerima pengumpulan.');
+            throw new InvalidArgumentException(__('Tugas ini tidak menerima pengumpulan.'));
         }
 
         if (! $assignment->classroom->participants()->whereKey($user->id)->exists()) {
-            throw new InvalidArgumentException('Kamu tidak terdaftar di kelas tugas ini.');
+            throw new InvalidArgumentException(__('Kamu tidak terdaftar di kelas tugas ini.'));
         }
 
         $late = $assignment->due_at->isPast();
         if ($late && ! $assignment->allow_late) {
-            throw new InvalidArgumentException('Tenggat sudah lewat dan tugas ini tidak menerima pengumpulan terlambat.');
+            throw new InvalidArgumentException(__('Tenggat sudah lewat dan tugas ini tidak menerima pengumpulan terlambat.'));
         }
 
         $existing = AssignmentSubmission::query()->where('assignment_id', $assignment->id)->where('user_id', $user->id)->first();
 
         if ($existing && $existing->status !== SubmissionStatus::RevisionRequested) {
             if (! $assignment->allow_resubmit) {
-                throw new InvalidArgumentException('Tugas sudah dikumpulkan dan tidak bisa dikumpul ulang.');
+                throw new InvalidArgumentException(__('Tugas sudah dikumpulkan dan tidak bisa dikumpul ulang.'));
             }
 
             if ($existing->status === SubmissionStatus::Graded) {
-                throw new InvalidArgumentException('Tugas sudah dinilai. Minta revisi ke pengajar bila ingin memperbaiki.');
+                throw new InvalidArgumentException(__('Tugas sudah dinilai. Minta revisi ke pengajar bila ingin memperbaiki.'));
             }
         }
 
@@ -57,11 +57,11 @@ class SubmitAssignment
         $text = filled($text) ? trim($text) : null;
 
         if (! $text && $files === [] && $photos === [] && ! $audio) {
-            throw new InvalidArgumentException('Isi jawaban atau lampirkan berkas terlebih dahulu.');
+            throw new InvalidArgumentException(__('Isi jawaban atau lampirkan berkas terlebih dahulu.'));
         }
 
         if (($text && ! $type->allowsText()) || ($files && ! $type->allowsFiles()) || ($photos && ! $type->allowsPhotos()) || ($audio && ! $type->allowsAudio())) {
-            throw new InvalidArgumentException('Jenis pengumpulan tidak sesuai: '.$type->label().'.');
+            throw new InvalidArgumentException(__('Jenis pengumpulan tidak sesuai: :type.', ['type' => $type->label()]));
         }
 
         $submission = DB::transaction(function () use ($assignment, $user, $existing, $text, $files, $photos, $audio, $late) {

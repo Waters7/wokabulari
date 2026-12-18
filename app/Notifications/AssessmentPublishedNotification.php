@@ -14,12 +14,12 @@ class AssessmentPublishedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Penilaian '.strtolower($this->assessment->period_type->label()).' terbit';
+        return __('Penilaian :this terbit', ['this' => strtolower($this->assessment->period_type->label())]);
     }
 
     public function body(): string
     {
-        return $this->assessment->periodLabel().': rata-rata '.angka($this->assessment->average, 1).' (predikat '.$this->assessment->grade.').';
+        return __(':period_label: rata-rata :count (predikat :grade).', ['period_label' => $this->assessment->periodLabel(), 'count' => angka($this->assessment->average, 1), 'grade' => $this->assessment->grade]);
     }
 
     public function url(): ?string

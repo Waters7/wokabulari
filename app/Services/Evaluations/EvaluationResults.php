@@ -70,7 +70,7 @@ class EvaluationResults
     protected function aspects(Collection $questions, Collection $answers): array
     {
         return $questions->where('type', EvaluationQuestionType::Likert)
-            ->groupBy(fn (EvaluationQuestion $q) => $q->aspect ?: 'Umum')
+            ->groupBy(fn (EvaluationQuestion $q) => $q->aspect ?: __('Umum'))
             ->map(function (Collection $group, string $aspect) use ($answers) {
                 $scores = $group->flatMap(fn (EvaluationQuestion $q) => $answers->get($q->id, collect())->pluck('score'))->filter();
 

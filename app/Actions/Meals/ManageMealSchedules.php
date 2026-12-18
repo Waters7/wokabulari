@@ -25,14 +25,14 @@ class ManageMealSchedules
         $ends = $date->setTimeFromTimeString($data['end_time']);
 
         if ($ends->lte($starts)) {
-            throw new InvalidArgumentException('Jam selesai harus setelah jam mulai.');
+            throw new InvalidArgumentException(__('Jam selesai harus setelah jam mulai.'));
         }
 
         $duplicate = MealSchedule::query()->whereDate('date', $date)->where('meal_type', $data['meal_type'])->where('vendor_id', $data['vendor_id'])
             ->when($schedule, fn ($q) => $q->whereKeyNot($schedule->id))->exists();
 
         if ($duplicate) {
-            throw new InvalidArgumentException('Jadwal untuk vendor dan waktu makan ini sudah ada pada tanggal tersebut.');
+            throw new InvalidArgumentException(__('Jadwal untuk vendor dan waktu makan ini sudah ada pada tanggal tersebut.'));
         }
 
         $attributes = [
@@ -73,7 +73,7 @@ class ManageMealSchedules
         }
 
         if ($trashed->receipts()->exists() || $trashed->delivery()->exists()) {
-            throw new InvalidArgumentException('Ada jadwal '.$type->label().' dari vendor ini pada tanggal tersebut yang pernah dihapus dan sudah berisi tanda terima atau input konsumsi. Hubungi admin untuk memulihkannya.');
+            throw new InvalidArgumentException(__('Ada jadwal :type dari vendor ini pada tanggal tersebut yang pernah dihapus dan sudah berisi tanda terima atau input konsumsi. Hubungi admin untuk memulihkannya.', ['type' => $type->label()]));
         }
 
         $trashed->forceDelete();

@@ -12,7 +12,7 @@ class MaterialPublished extends WokabulariNotification
 
     public function title(): string
     {
-        return 'Materi baru tersedia';
+        return __('Materi baru tersedia');
     }
 
     public function body(): string

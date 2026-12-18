@@ -32,11 +32,11 @@ class HandleHealthReport
         $type = HealthActionType::from($data['action_type']);
 
         if ($type === HealthActionType::Referral && blank($data['referral_place'] ?? null)) {
-            throw new InvalidArgumentException('Tempat rujukan wajib diisi.');
+            throw new InvalidArgumentException(__('Tempat rujukan wajib diisi.'));
         }
 
         if ($type === HealthActionType::Medication && blank($data['medicine'] ?? null)) {
-            throw new InvalidArgumentException('Nama obat wajib diisi.');
+            throw new InvalidArgumentException(__('Nama obat wajib diisi.'));
         }
 
         return DB::transaction(function () use ($report, $officer, $data, $type) {
@@ -70,7 +70,7 @@ class HandleHealthReport
         $leave = $report->sickLeave;
 
         if (! $leave || $leave->status !== ReviewStatus::Pending) {
-            throw new InvalidArgumentException('Tidak ada izin sakit kelas yang menunggu konfirmasi.');
+            throw new InvalidArgumentException(__('Tidak ada izin sakit kelas yang menunggu konfirmasi.'));
         }
 
         $this->reviewLeave->handle($leave, $officer, $approve, $note ?? ($approve ? 'Dikonfirmasi petugas kesehatan/asrama' : null));

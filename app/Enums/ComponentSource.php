@@ -11,9 +11,9 @@ enum ComponentSource: string
     public function label(): string
     {
         return match ($this) {
-            self::Manual => 'Manual',
-            self::Quiz => 'Quiz',
-            self::Assignment => 'Tugas',
+            self::Manual => __('Manual'),
+            self::Quiz => __('Quiz'),
+            self::Assignment => __('Tugas'),
         };
     }
 

@@ -17,13 +17,13 @@ class BackupFinishedNotification extends WokabulariNotification
 
     public function title(): string
     {
-        return $this->success ? 'Cadangan siap diunduh' : 'Cadangan gagal dibuat';
+        return $this->success ? __('Cadangan siap diunduh') : __('Cadangan gagal dibuat');
     }
 
     public function body(): string
     {
         return $this->success
-            ? $this->file.' ('.StorageUsage::format($this->size).'). Unduh dari Pengaturan Sistem dan simpan di luar server.'
+            ? __(':file (:size). Unduh dari Pengaturan Sistem dan simpan di luar server.', ['file' => $this->file, 'size' => StorageUsage::format($this->size)])
             : (string) $this->message;
     }
 

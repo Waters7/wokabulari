@@ -14,9 +14,9 @@ enum ReadingDisplay: string
     public function label(): string
     {
         return match ($this) {
-            self::Ruby => 'Di atas teks',
-            self::Hidden => 'Disembunyikan',
-            self::Tap => 'Muncul saat diketuk',
+            self::Ruby => __('Di atas teks'),
+            self::Hidden => __('Disembunyikan'),
+            self::Tap => __('Muncul saat diketuk'),
         };
     }
 

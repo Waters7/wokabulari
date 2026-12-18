@@ -31,9 +31,9 @@ final class Week
         }
 
         $relative = match ((int) round(self::start($today)->diffInDays($start) / 7)) {
-            0 => 'Minggu ini',
-            1 => 'Minggu depan',
-            -1 => 'Minggu lalu',
+            0 => __('Minggu ini'),
+            1 => __('Minggu depan'),
+            -1 => __('Minggu lalu'),
             default => null,
         };
 

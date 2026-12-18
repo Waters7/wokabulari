@@ -263,7 +263,7 @@ new #[Title('Quiz & ujian')] class extends Component {
         $quiz = $this->editingId ? Quiz::findOrFail($this->editingId) : null;
         $this->authorize($quiz ? 'update' : 'create', $quiz ?? Quiz::class);
 
-        $validator = Validator::make($this->form, QuizRequest::rulesFor(), [], ['classroom_id' => 'kelas', 'title' => 'judul', 'opens_at' => 'waktu buka', 'closes_at' => 'waktu tutup', 'duration_minutes' => 'durasi', 'max_attempts' => 'jumlah percobaan', 'passing_score' => 'nilai lulus']);
+        $validator = Validator::make($this->form, QuizRequest::rulesFor(), [], ['classroom_id' => __('kelas'), 'title' => __('judul'), 'opens_at' => __('waktu buka'), 'closes_at' => __('waktu tutup'), 'duration_minutes' => __('durasi'), 'max_attempts' => __('jumlah percobaan'), 'passing_score' => __('nilai lulus')]);
         if ($validator->fails()) {
             // Kesalahan di kolom yang dilipat: buka "Pengaturan lain" agar terlihat.
             $this->showMore = $this->showMore || $validator->errors()->hasAny(self::ADVANCED);
@@ -291,13 +291,13 @@ new #[Title('Quiz & ujian')] class extends Component {
         }
 
         if ($this->backToQuiz) {
-            session()->flash('status', 'Pengaturan quiz tersimpan.');
+            session()->flash('status', __('Pengaturan quiz tersimpan.'));
             $this->redirectRoute('teach.quizzes.show', ['quiz' => $quiz], navigate: true);
 
             return;
         }
 
-        Flux::toast(variant: 'success', text: 'Pengaturan quiz tersimpan.');
+        Flux::toast(variant: 'success', text: __('Pengaturan quiz tersimpan.'));
     }
 
     public function openImport(): void
@@ -330,7 +330,7 @@ new #[Title('Quiz & ujian')] class extends Component {
         $this->importErrors = [];
 
         $validator = Validator::make($this->importForm + ['file' => $this->importFile], QuizRequest::importRules(), [], [
-            'classroom_id' => 'kelas', 'learning_session_id' => 'sesi', 'opens_at' => 'waktu buka', 'closes_at' => 'waktu tutup', 'file' => 'berkas',
+            'classroom_id' => __('kelas'), 'learning_session_id' => __('sesi'), 'opens_at' => __('waktu buka'), 'closes_at' => __('waktu tutup'), 'file' => __('berkas'),
         ]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())
@@ -342,7 +342,7 @@ new #[Title('Quiz & ujian')] class extends Component {
 
         $sessionId = filled($this->importForm['learning_session_id'] ?? null) ? (int) $this->importForm['learning_session_id'] : null;
         if ($sessionId && ! $this->sessionsFor($classroom->id, $sessionId)->contains('id', $sessionId)) {
-            $this->addError('importForm.learning_session_id', 'Sesi tidak ditemukan di kelas ini.');
+            $this->addError('importForm.learning_session_id', __('Sesi tidak ditemukan di kelas ini.'));
 
             return;
         }
@@ -361,7 +361,7 @@ new #[Title('Quiz & ujian')] class extends Component {
 
         $quiz = $result['quiz'];
         $this->showImport = false;
-        session()->flash('status', collect(['"'.$quiz->title.'" dibuat dari Excel dengan '.$quiz->questions()->count().' soal (draf). Periksa soal, lalu Terbitkan.'])->merge($result['warnings'])->implode(' '));
+        session()->flash('status', collect([__('":quiz" dibuat dari Excel dengan :count soal (draf). Periksa soal, lalu Terbitkan.', ['quiz' => $quiz->title, 'count' => $quiz->questions()->count()])])->merge($result['warnings'])->implode(' '));
         $this->redirectRoute('teach.quizzes.show', ['quiz' => $quiz, 'tab' => 'soal'], navigate: true);
     }
 
@@ -402,7 +402,7 @@ new #[Title('Quiz & ujian')] class extends Component {
 
         $this->showForm = false;
         $this->editingId = null;
-        Flux::toast(variant: 'success', text: 'Quiz "'.$quiz->title.'" dihapus. Soal-soalnya tetap ada di bank soal.');
+        Flux::toast(variant: 'success', text: __('Quiz ":quiz" dihapus. Soal-soalnya tetap ada di bank soal.', ['quiz' => $quiz->title]));
     }
 
     public function with(): array
@@ -448,11 +448,11 @@ new #[Title('Quiz & ujian')] class extends Component {
 }; ?>
 
 <div>
-    <x-page-header title="Quiz & ujian" subtitle="Quiz, pretest, posttest, dan tryout. Kunci jawaban tidak pernah dikirim ke peserta sebelum dikumpulkan.">
+    <x-page-header :title="__('Quiz & ujian')" :subtitle="__('Quiz, pretest, posttest, dan tryout. Kunci jawaban tidak pernah dikirim ke peserta sebelum dikumpulkan.')">
         <x-slot:actions>
-            <flux:button icon="rectangle-stack" :href="route('teach.questions.index')" wire:navigate>Bank soal</flux:button>
-            <flux:button icon="arrow-up-tray" wire:click="openImport" data-test="quiz-import-open">Import Excel</flux:button>
-            <flux:button variant="primary" icon="plus" wire:click="create">Quiz baru</flux:button>
+            <flux:button icon="rectangle-stack" :href="route('teach.questions.index')" wire:navigate>{{ __('Bank soal') }}</flux:button>
+            <flux:button icon="arrow-up-tray" wire:click="openImport" data-test="quiz-import-open">{{ __('Import Excel') }}</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Quiz baru') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -460,21 +460,21 @@ new #[Title('Quiz & ujian')] class extends Component {
         <flux:callout class="mb-4" icon="check-circle" color="green" :text="session('status')" data-test="quiz-status" />
     @endif
 
-    <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-3" aria-label="Tampilkan quiz" data-test="quiz-tabs">
-        <flux:radio value="current" class="px-2!" :label="'Berjalan ('.$counts['current'].')'" />
-        <flux:radio value="draft" class="px-2!" :label="'Draf ('.$counts['draft'].')'" />
-        <flux:radio value="past" class="px-2!" :label="'Sudah lewat ('.$counts['past'].')'" />
+    <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-3" :aria-label="__('Tampilkan quiz')" data-test="quiz-tabs">
+        <flux:radio value="current" class="px-2!" :label="__('Berjalan (:current)', ['current' => $counts['current']])" />
+        <flux:radio value="draft" class="px-2!" :label="__('Draf (:draft)', ['draft' => $counts['draft']])" />
+        <flux:radio value="past" class="px-2!" :label="__('Sudah lewat (:past)', ['past' => $counts['past']])" />
     </flux:radio.group>
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
         <flux:select wire:model.live="classroom">
-            <flux:select.option value="">Semua kelas saya</flux:select.option>
+            <flux:select.option value="">{{ __('Semua kelas saya') }}</flux:select.option>
             @foreach ($classrooms as $c)
                 <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
             @endforeach
         </flux:select>
         <flux:select wire:model.live="type">
-            <flux:select.option value="">Semua jenis</flux:select.option>
+            <flux:select.option value="">{{ __('Semua jenis') }}</flux:select.option>
             @foreach ($types as $t)
                 <flux:select.option :value="$t->value">{{ $t->label() }}</flux:select.option>
             @endforeach
@@ -485,7 +485,7 @@ new #[Title('Quiz & ujian')] class extends Component {
         @if ($week !== '')
             <h2 @class(['mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60', 'mt-5' => ! $loop->first]) data-test="quiz-week">{{ $week }}</h2>
         @else
-            <p class="mb-2 text-sm text-hutan/60 dark:text-santan/60">Draf belum terlihat peserta. Atur jadwalnya, lalu Terbitkan.</p>
+            <p class="mb-2 text-sm text-hutan/60 dark:text-santan/60">{{ __('Draf belum terlihat peserta. Atur jadwalnya, lalu Terbitkan.') }}</p>
         @endif
         <div class="space-y-2">
             @foreach ($items as $quiz)
@@ -493,16 +493,16 @@ new #[Title('Quiz & ujian')] class extends Component {
                 <x-card wire:key="qz-{{ $quiz->id }}" class="transition hover:ring-woka-200 hover:shadow-sm">
                     <div class="flex items-start justify-between gap-2">
                         <a href="{{ route('teach.quizzes.show', $quiz) }}" wire:navigate class="min-w-0 flex-1">
-                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $quiz->classroom->label() }} · {{ $quiz->opens_at ? tanggal_jam($quiz->opens_at) : 'Tanpa jadwal' }}{{ $quiz->closes_at ? ' – '.tanggal_jam($quiz->closes_at) : '' }}</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $quiz->classroom->label() }} · {{ $quiz->opens_at ? tanggal_jam($quiz->opens_at) : __('Tanpa jadwal') }}{{ $quiz->closes_at ? ' – '.tanggal_jam($quiz->closes_at) : '' }}</p>
                             <p class="font-display text-lg font-bold">{{ $quiz->title }}</p>
                             <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                                 <x-status-badge :status="$quiz->type" />
                                 <x-status-badge :status="$quiz->status" />
-                                <span>{{ $quiz->questions_count }} soal · {{ $quiz->duration_minutes }} menit · {{ $quiz->finished_count }} mengerjakan</span>
-                                @if ($quiz->pending_count)<flux:badge size="sm" color="amber">{{ $quiz->pending_count }} perlu dinilai</flux:badge>@endif
+                                <span>{{ __(':questions_count soal · :duration_minutes menit · :finished_count mengerjakan', ['questions_count' => $quiz->questions_count, 'duration_minutes' => $quiz->duration_minutes, 'finished_count' => $quiz->finished_count]) }}</span>
+                                @if ($quiz->pending_count)<flux:badge size="sm" color="amber">{{ __(':pending_count perlu dinilai', ['pending_count' => $quiz->pending_count]) }}</flux:badge>@endif
                             </div>
                         </a>
-                        <flux:button size="sm" variant="ghost" icon="cog-6-tooth" wire:click="edit({{ $quiz->id }})" aria-label="Pengaturan" class="shrink-0" />
+                        <flux:button size="sm" variant="ghost" icon="cog-6-tooth" wire:click="edit({{ $quiz->id }})" :aria-label="__('Pengaturan')" class="shrink-0" />
                     </div>
                 </x-card>
             @endforeach
@@ -511,51 +511,51 @@ new #[Title('Quiz & ujian')] class extends Component {
 
     @if ($quizzes->isEmpty())
         @if ($tab === 'past')
-            <x-empty-state icon="pencil-square" title="Belum ada quiz yang lewat" description="Quiz yang sudah ditutup akan pindah ke sini." />
+            <x-empty-state icon="pencil-square" :title="__('Belum ada quiz yang lewat')" :description="__('Quiz yang sudah ditutup akan pindah ke sini.')" />
         @elseif ($tab === 'draft')
-            <x-empty-state icon="pencil-square" title="Tidak ada draf" description="Quiz baru dan hasil import Excel tersimpan sebagai draf sampai diterbitkan." />
+            <x-empty-state icon="pencil-square" :title="__('Tidak ada draf')" :description="__('Quiz baru dan hasil import Excel tersimpan sebagai draf sampai diterbitkan.')" />
         @else
-            <x-empty-state icon="pencil-square" title="Tidak ada quiz berjalan" :description="match (true) { $counts['draft'] > 0 => 'Ada '.$counts['draft'].' draf yang belum terbit di tombol Draf.', $counts['past'] > 0 => 'Quiz yang sudah ditutup ada di tombol Sudah lewat.', default => 'Buat quiz baru atau import dari Excel.' }" />
+            <x-empty-state icon="pencil-square" :title="__('Tidak ada quiz berjalan')" :description="match (true) { $counts['draft'] > 0 => __('Ada :draft draf yang belum terbit di tombol Draf.', ['draft' => $counts['draft']]), $counts['past'] > 0 => __('Quiz yang sudah ditutup ada di tombol Sudah lewat.'), default => __('Buat quiz baru atau import dari Excel.') }" />
         @endif
     @endif
     <div class="mt-4">{{ $quizzes->links() }}</div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-2xl">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Pengaturan quiz' : 'Quiz baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Pengaturan quiz') : __('Quiz baru') }}</flux:heading>
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model.live="form.classroom_id" label="Kelas" :disabled="$editingAttempts > 0">
+                <flux:select wire:model.live="form.classroom_id" :label="__('Kelas')" :disabled="$editingAttempts > 0">
                     @foreach ($classrooms as $c)
                         <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model.live="form.type" label="Jenis">
+                <flux:select wire:model.live="form.type" :label="__('Jenis')">
                     @foreach ($types as $t)
                         <flux:select.option :value="$t->value">{{ $t->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>
-            <flux:select wire:model.live="form.learning_session_id" label="Sesi" :description="$editingAttempts > 0 ? 'Nilai peserta ikut pindah bila sesi diganti.' : null">
-                <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
+            <flux:select wire:model.live="form.learning_session_id" :label="__('Sesi')" :description="$editingAttempts > 0 ? __('Nilai peserta ikut pindah bila sesi diganti.') : null">
+                <flux:select.option value="">{{ __('– Tidak ditautkan –') }}</flux:select.option>
                 @foreach ($sessions as $s)
                     <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:input wire:model="form.title" label="Judul"
-                        :description="$titleSuggestion !== '' && $form['title'] === $titleSuggestion ? 'Diisi dari jenis dan topik sesi. Boleh diubah.' : null" />
+            <flux:input wire:model="form.title" :label="__('Judul')"
+                        :description="$titleSuggestion !== '' && $form['title'] === $titleSuggestion ? __('Diisi dari jenis dan topik sesi. Boleh diubah.') : null" />
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:input wire:model="form.opens_at" type="datetime-local" label="Dibuka" />
-                <flux:input wire:model="form.closes_at" type="datetime-local" label="Ditutup" />
-                <flux:input wire:model="form.duration_minutes" type="number" min="1" label="Durasi (menit)" />
+                <flux:input wire:model="form.opens_at" type="datetime-local" :label="__('Dibuka')" />
+                <flux:input wire:model="form.closes_at" type="datetime-local" :label="__('Ditutup')" />
+                <flux:input wire:model="form.duration_minutes" type="number" min="1" :label="__('Durasi (menit)')" />
             </div>
 
             @php
                 $visibilityLabel = ResultVisibility::tryFrom((string) $form['result_visibility'])?->label();
                 $moreSummary = collect([
-                    (int) $form['max_attempts'].'× percobaan',
-                    'lulus '.(int) $form['passing_score'].'%',
-                    $visibilityLabel ? 'hasil: '.Str::lower($visibilityLabel) : null,
-                    $form['shuffle_questions'] ? 'soal diacak' : 'soal berurutan',
+                    __(':count× percobaan', ['count' => (int) $form['max_attempts']]),
+                    __('lulus :score%', ['score' => (int) $form['passing_score']]),
+                    $visibilityLabel ? __('hasil: :visibility', ['visibility' => Str::lower($visibilityLabel)]) : null,
+                    $form['shuffle_questions'] ? __('soal diacak') : __('soal berurutan'),
                 ])->filter()->implode(' · ');
             @endphp
             {{-- Buka-tutup langsung di browser; server tetap bisa membukanya bila ada kesalahan di dalamnya. --}}
@@ -563,55 +563,55 @@ new #[Title('Quiz & ujian')] class extends Component {
                 <button type="button" x-on:click="more = ! more" x-bind:aria-expanded="more ? 'true' : 'false'" aria-controls="quiz-more-panel"
                         class="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-start">
                     <span class="min-w-0">
-                        <span class="block text-sm font-semibold">Pengaturan lain</span>
+                        <span class="block text-sm font-semibold">{{ __('Pengaturan lain') }}</span>
                         <span class="block text-xs text-hutan/60 dark:text-santan/60">{{ $moreSummary }}</span>
                     </span>
                     <flux:icon.chevron-down variant="micro" class="shrink-0 transition" x-bind:class="more && 'rotate-180'" />
                 </button>
                 <div id="quiz-more-panel" x-show="more"{{ $showMore ? '' : ' x-cloak' }} class="space-y-3 border-t border-woka-100 p-3 dark:border-hutan-800">
-                        <flux:textarea wire:model="form.instructions" label="Petunjuk" rows="2" />
+                        <flux:textarea wire:model="form.instructions" :label="__('Petunjuk')" rows="2" />
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <flux:select wire:model="form.aspect" label="Aspek">
+                            <flux:select wire:model="form.aspect" :label="__('Aspek')">
                                 @foreach ($aspects as $a)
                                     <flux:select.option :value="$a->value">{{ $a->label() }}</flux:select.option>
                                 @endforeach
                             </flux:select>
-                            <flux:input wire:model="form.max_attempts" type="number" min="1" max="10" label="Jumlah percobaan" />
-                            <flux:input wire:model="form.passing_score" type="number" min="0" max="100" label="Nilai lulus (%)" />
-                            <flux:input wire:model="form.score_scale" type="number" min="10" label="Skala skor" description="100 untuk quiz; tryout HSK 1–2 = 200." />
-                            <flux:select wire:model="form.result_visibility" label="Hasil ditampilkan">
+                            <flux:input wire:model="form.max_attempts" type="number" min="1" max="10" :label="__('Jumlah percobaan')" />
+                            <flux:input wire:model="form.passing_score" type="number" min="0" max="100" :label="__('Nilai lulus (%)')" />
+                            <flux:input wire:model="form.score_scale" type="number" min="10" :label="__('Skala skor')" :description="__('100 untuk quiz; tryout HSK 1–2 = 200.')" />
+                            <flux:select wire:model="form.result_visibility" :label="__('Hasil ditampilkan')">
                                 @foreach ($visibilities as $v)
                                     <flux:select.option :value="$v->value">{{ $v->label() }}</flux:select.option>
                                 @endforeach
                             </flux:select>
-                            <flux:select wire:model="form.reading_display" label="Bacaan (pinyin/romaji)">
+                            <flux:select wire:model="form.reading_display" :label="__('Bacaan (pinyin/romaji)')">
                                 @foreach ($displays as $d)
                                     <flux:select.option :value="$d->value">{{ $d->label() }}</flux:select.option>
                                 @endforeach
                             </flux:select>
                         </div>
                         <div class="flex flex-wrap gap-4">
-                            <flux:switch wire:model="form.shuffle_questions" label="Acak soal" />
-                            <flux:switch wire:model="form.shuffle_options" label="Acak opsi" />
+                            <flux:switch wire:model="form.shuffle_questions" :label="__('Acak soal')" />
+                            <flux:switch wire:model="form.shuffle_options" :label="__('Acak opsi')" />
                         </div>
                 </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2" x-data="{ confirming: false }" wire:key="quiz-actions-{{ $editingId ?? 'baru' }}">
                 @if ($editingId && $editingAttempts === 0)
                     <div class="flex flex-wrap items-center gap-2" data-test="quiz-delete">
-                        <flux:button variant="ghost" icon="trash" class="text-rica!" x-show="! confirming" x-on:click="confirming = true">Hapus quiz</flux:button>
-                        <span x-show="confirming" x-cloak class="text-sm font-semibold text-rica">Hapus quiz ini? Soal tetap ada di bank soal.</span>
-                        <flux:button variant="danger" size="sm" x-show="confirming" x-cloak wire:click="delete({{ $editingId }})">Ya, hapus</flux:button>
-                        <flux:button variant="ghost" size="sm" x-show="confirming" x-cloak x-on:click="confirming = false">Batal</flux:button>
+                        <flux:button variant="ghost" icon="trash" class="text-rica!" x-show="! confirming" x-on:click="confirming = true">{{ __('Hapus quiz') }}</flux:button>
+                        <span x-show="confirming" x-cloak class="text-sm font-semibold text-rica">{{ __('Hapus quiz ini? Soal tetap ada di bank soal.') }}</span>
+                        <flux:button variant="danger" size="sm" x-show="confirming" x-cloak wire:click="delete({{ $editingId }})">{{ __('Ya, hapus') }}</flux:button>
+                        <flux:button variant="ghost" size="sm" x-show="confirming" x-cloak x-on:click="confirming = false">{{ __('Batal') }}</flux:button>
                     </div>
                 @elseif ($editingId)
-                    <p class="text-xs text-hutan/60 dark:text-santan/60">Sudah dikerjakan {{ $editingAttempts }} peserta, tidak bisa dihapus. Tutup quiz bila tidak dipakai.</p>
+                    <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __('Sudah dikerjakan :editing_attempts peserta, tidak bisa dihapus. Tutup quiz bila tidak dipakai.', ['editing_attempts' => $editingAttempts]) }}</p>
                 @else
                     <span></span>
                 @endif
                 <div class="flex gap-2" x-show="! confirming">
-                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="primary">{{ $editingId ? 'Simpan' : 'Lanjut pilih soal' }}</flux:button>
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">{{ $editingId ? __('Simpan') : __('Lanjut pilih soal') }}</flux:button>
                 </div>
             </div>
         </form>
@@ -621,48 +621,48 @@ new #[Title('Quiz & ujian')] class extends Component {
     <flux:modal wire:model.self="showImport" class="w-full max-w-lg">
         <form wire:submit="importQuiz" class="space-y-4" data-test="quiz-import-form">
             <div>
-                <flux:heading size="lg">Import quiz dari Excel</flux:heading>
-                <flux:text class="mt-1">Judul, jenis, pengaturan, dan soal diambil dari berkas. Quiz dibuat sebagai draf, soalnya masuk ke bank soal baru dengan nama yang sama.</flux:text>
+                <flux:heading size="lg">{{ __('Import quiz dari Excel') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('Judul, jenis, pengaturan, dan soal diambil dari berkas. Quiz dibuat sebagai draf, soalnya masuk ke bank soal baru dengan nama yang sama.') }}</flux:text>
             </div>
             <ol class="list-decimal space-y-1 pl-6 text-sm text-hutan/80 dark:text-santan/80">
-                <li>Unduh templat, lalu isi lembar <strong>Pengaturan</strong> dan <strong>Soal</strong>. Contoh tiap tipe soal ada di lembar <strong>Contoh</strong>.</li>
-                <li>Pilih kelas, sesi, dan jadwal di bawah, lalu unggah berkasnya.</li>
-                <li>Untuk post test dengan soal sama, pakai tombol <strong>Duplikat</strong> di halaman pretest.</li>
+                <li>{{ __('Unduh templat, lalu isi lembar') }} <strong>{{ __('Pengaturan') }}</strong> {{ __('dan') }} <strong>{{ __('Soal') }}</strong>{{ __('. Contoh tiap tipe soal ada di lembar') }} <strong>{{ __('Contoh') }}</strong>.</li>
+                <li>{{ __('Pilih kelas, sesi, dan jadwal di bawah, lalu unggah berkasnya.') }}</li>
+                <li>{{ __('Untuk post test dengan soal sama, pakai tombol') }} <strong>{{ __('Duplikat') }}</strong> {{ __('di halaman pretest.') }}</li>
             </ol>
-            <flux:button size="sm" icon="arrow-down-tray" :href="route('teach.quizzes.template')" data-test="quiz-template-download">Unduh templat Excel</flux:button>
+            <flux:button size="sm" icon="arrow-down-tray" :href="route('teach.quizzes.template')" data-test="quiz-template-download">{{ __('Unduh templat Excel') }}</flux:button>
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model.live="importForm.classroom_id" label="Kelas">
+                <flux:select wire:model.live="importForm.classroom_id" :label="__('Kelas')">
                     @foreach ($classrooms as $c)
                         <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:select wire:model="importForm.learning_session_id" label="Tautkan ke sesi (opsional)">
-                    <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
+                <flux:select wire:model="importForm.learning_session_id" :label="__('Tautkan ke sesi (opsional)')">
+                    <flux:select.option value="">{{ __('– Tidak ditautkan –') }}</flux:select.option>
                     @foreach ($importSessions as $s)
                         <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="importForm.opens_at" type="datetime-local" label="Dibuka" />
-                <flux:input wire:model="importForm.closes_at" type="datetime-local" label="Ditutup" />
+                <flux:input wire:model="importForm.opens_at" type="datetime-local" :label="__('Dibuka')" />
+                <flux:input wire:model="importForm.closes_at" type="datetime-local" :label="__('Ditutup')" />
             </div>
-            <flux:input type="file" wire:model="importFile" accept=".xlsx,.xls" label="Berkas Excel (.xlsx)" />
+            <flux:input type="file" wire:model="importFile" accept=".xlsx,.xls" :label="__('Berkas Excel (.xlsx)')" />
             @if ($importErrors)
-                <flux:callout icon="exclamation-triangle" color="red" heading="Belum ada yang disimpan. Perbaiki berkas lalu unggah ulang:" data-test="quiz-import-errors">
+                <flux:callout icon="exclamation-triangle" color="red" :heading="__('Belum ada yang disimpan. Perbaiki berkas lalu unggah ulang:')" data-test="quiz-import-errors">
                     <flux:callout.text>
                         <ul class="list-disc space-y-0.5 pl-4">
                             @foreach (array_slice($importErrors, 0, 20) as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
                             @if (count($importErrors) > 20)
-                                <li>… dan {{ count($importErrors) - 20 }} kesalahan lain.</li>
+                                <li>{{ __('… dan :count kesalahan lain.', ['count' => count($importErrors) - 20]) }}</li>
                             @endif
                         </ul>
                     </flux:callout.text>
                 </flux:callout>
             @endif
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary" icon="arrow-up-tray" wire:loading.attr="disabled" wire:target="importFile,importQuiz">Import</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary" icon="arrow-up-tray" wire:loading.attr="disabled" wire:target="importFile,importQuiz">{{ __('Import') }}</flux:button>
             </div>
         </form>
     </flux:modal>

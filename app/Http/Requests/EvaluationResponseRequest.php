@@ -50,6 +50,6 @@ class EvaluationResponseRequest extends FormRequest
      */
     public static function attributesFor(Collection $questions): array
     {
-        return $questions->mapWithKeys(fn (EvaluationQuestion $q) => ["answers.{$q->id}" => 'jawaban "'.str($q->body)->limit(40).'"'])->all();
+        return $questions->mapWithKeys(fn (EvaluationQuestion $q) => ["answers.{$q->id}" => __('jawaban ":value"', ['value' => str($q->body)->limit(40)])])->all();
     }
 }

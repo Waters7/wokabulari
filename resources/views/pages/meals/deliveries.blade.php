@@ -41,9 +41,9 @@ new #[Title('Input konsumsi')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl space-y-6">
-    <x-page-header title="Input konsumsi" subtitle="Catat makanan yang datang: vendor, jumlah, menu, jam siap, tempat, dan foto. Peserta diberi tahu pada jam siap.">
+    <x-page-header :title="__('Input konsumsi')" :subtitle="__('Catat makanan yang datang: vendor, jumlah, menu, jam siap, tempat, dan foto. Peserta diberi tahu pada jam siap.')">
         <x-slot:actions>
-            <flux:button icon="calendar-days" :href="route('meals.schedules')" wire:navigate>Jadwal</flux:button>
+            <flux:button icon="calendar-days" :href="route('meals.schedules')" wire:navigate>{{ __('Jadwal') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -52,14 +52,14 @@ new #[Title('Input konsumsi')] class extends Component {
     @endif
 
     <div class="flex items-center gap-2">
-        <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" aria-label="Hari sebelumnya" />
+        <flux:button size="sm" variant="ghost" icon="chevron-left" wire:click="shift(-1)" :aria-label="__('Hari sebelumnya')" />
         <p class="min-w-0 flex-1 text-center font-display text-lg font-bold">{{ tanggal($day, 'l, j M Y') }}</p>
-        <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" aria-label="Hari berikutnya" />
+        <flux:button size="sm" variant="ghost" icon="chevron-right" wire:click="shift(1)" :aria-label="__('Hari berikutnya')" />
     </div>
 
     @php($row = 'flex items-center gap-3 px-4 py-3')
     <section>
-        <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">Makan utama</h2>
+        <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Makan utama') }}</h2>
         <div class="divide-y divide-zinc-100 rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:divide-hutan-800 dark:bg-hutan-900 dark:ring-hutan-800">
             @foreach ($mainTypes as $type)
                 @forelse ($schedules[$type->value] ?? [] as $schedule)
@@ -69,9 +69,9 @@ new #[Title('Input konsumsi')] class extends Component {
                         <flux:icon :name="$type->icon()" class="size-5 shrink-0 text-hutan/40" />
                         <div class="min-w-0 flex-1">
                             <p class="font-semibold">{{ $type->label() }}</p>
-                            <p class="text-xs text-hutan/50 dark:text-santan/50">Belum diinput</p>
+                            <p class="text-xs text-hutan/50 dark:text-santan/50">{{ __('Belum diinput') }}</p>
                         </div>
-                        <flux:button size="sm" variant="primary" :href="route('meals.deliveries.create', ['tanggal' => $day->toDateString(), 'jenis' => $type->value])" wire:navigate>Input</flux:button>
+                        <flux:button size="sm" variant="primary" :href="route('meals.deliveries.create', ['tanggal' => $day->toDateString(), 'jenis' => $type->value])" wire:navigate>{{ __('Input') }}</flux:button>
                     </div>
                 @endforelse
             @endforeach
@@ -79,8 +79,8 @@ new #[Title('Input konsumsi')] class extends Component {
     </section>
 
     <section>
-        <h2 class="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">Snack</h2>
-        <p class="mb-2 text-xs text-hutan/50 dark:text-santan/50">Tambahkan hanya bila snack tersedia hari ini.</p>
+        <h2 class="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Snack') }}</h2>
+        <p class="mb-2 text-xs text-hutan/50 dark:text-santan/50">{{ __('Tambahkan hanya bila snack tersedia hari ini.') }}</p>
         @if ($snacks->isNotEmpty())
             <div class="mb-2 divide-y divide-zinc-100 rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:divide-hutan-800 dark:bg-hutan-900 dark:ring-hutan-800">
                 @foreach ($snacks as $schedule)

@@ -38,7 +38,7 @@ class PointService
     {
         $rule = $this->rule($event);
 
-        return $rule && $rule->is_active && $rule->points < 0 ? '−'.abs($rule->points).' poin' : null;
+        return $rule && $rule->is_active && $rule->points < 0 ? teks('−:points poin', ['points' => abs($rule->points)]) : null;
     }
 
     public function flushRules(): void

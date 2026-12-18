@@ -11,9 +11,9 @@ enum StaffUnit: string
     public function label(): string
     {
         return match ($this) {
-            self::Consumption => 'Konsumsi',
-            self::Dormitory => 'Pengelola Asrama',
-            self::Health => 'Kesehatan',
+            self::Consumption => __('Konsumsi'),
+            self::Dormitory => __('Pengelola Asrama'),
+            self::Health => __('Kesehatan'),
         };
     }
 

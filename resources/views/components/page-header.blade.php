@@ -4,7 +4,7 @@
     <div class="min-w-0">
         @if ($back)
             <a href="{{ $back }}" wire:navigate class="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-woka hover:underline dark:text-woka-light">
-                <flux:icon.arrow-left class="size-4" /> Kembali
+                <flux:icon.arrow-left class="size-4" /> {{ __('Kembali') }}
             </a>
         @endif
         <h1 class="font-display text-2xl font-extrabold leading-tight text-hutan sm:text-3xl dark:text-santan">{{ $title }}</h1>

@@ -24,18 +24,18 @@ class GuardianLinkNotification extends WokabulariNotification
     public function title(): string
     {
         return match ($this->event) {
-            'pending' => 'Verifikasi wali: '.$this->participant->name,
-            'verified' => 'Akun wali terhubung dengan '.$this->participant->name,
-            default => 'Penautan wali ditolak',
+            'pending' => __('Verifikasi wali: :this', ['this' => $this->participant->name]),
+            'verified' => __('Akun wali terhubung dengan :this', ['this' => $this->participant->name]),
+            default => __('Penautan wali ditolak'),
         };
     }
 
     public function body(): string
     {
         return match ($this->event) {
-            'pending' => ($this->guardian?->name ?? 'Seorang wali').' ('.($this->guardian?->phone ?? '-').') minta ditautkan. Mohon periksa dan verifikasi.',
+            'pending' => __(':value (:value_2) minta ditautkan. Mohon periksa dan verifikasi.', ['value' => ($this->guardian?->name ?? __('Seorang wali')), 'value_2' => ($this->guardian?->phone ?? '-')]),
             'verified' => 'Bapak/Ibu sekarang bisa melihat kehadiran, nilai, dan kabar '.$this->participant->name.'.',
-            default => 'Penautan dengan '.$this->participant->name.' tidak disetujui panitia. Hubungi admin program bila ada pertanyaan.',
+            default => __('Penautan dengan :this tidak disetujui panitia. Hubungi admin program bila ada pertanyaan.', ['this' => $this->participant->name]),
         };
     }
 

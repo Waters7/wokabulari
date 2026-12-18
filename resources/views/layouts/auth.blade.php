@@ -10,9 +10,9 @@
 
         <main class="flex min-h-svh flex-col items-center px-5 pb-8 pt-12 sm:pt-20">
             <div class="flex w-full max-w-sm flex-1 flex-col">
-                <a href="{{ route('home') }}" class="mb-10 block self-start" aria-label="Wokabulari — beranda">
-                    <img src="{{ asset('images/brand/logo-horizontal.svg') }}" alt="Wokabulari" class="h-auto w-40 dark:hidden">
-                    <img src="{{ asset('images/brand/logo-horizontal-dark.svg') }}" alt="Wokabulari" class="hidden h-auto w-40 dark:block">
+                <a href="{{ route('home') }}" class="mb-10 block self-start" aria-label="{{ __('Wokabulari — beranda') }}">
+                    <img src="{{ asset('images/brand/logo-horizontal.svg') }}" alt="{{ __('Wokabulari') }}" class="h-auto w-40 dark:hidden">
+                    <img src="{{ asset('images/brand/logo-horizontal-dark.svg') }}" alt="{{ __('Wokabulari') }}" class="hidden h-auto w-40 dark:block">
                 </a>
 
                 <div class="flex-1">
@@ -23,9 +23,9 @@
                     <x-locale-switcher />
                     <x-partner-logos minimal />
                     <p class="text-center text-[11px] leading-relaxed text-hutan/45 dark:text-santan/40">
-                        <span class="font-semibold">Wokabulari versi {{ config('wokabulari.version') }}</span>
-                        · &copy; {{ \App\Support\Haki::STATEMENT['tahun'] }} Poltekkes Kemenkes Manado<br>
-                        <span data-test="haki">Hak cipta dilindungi · Sidik HaKI {{ \App\Support\Haki::fingerprint() }}</span>
+                        <span class="font-semibold">{{ __('Wokabulari versi :value', ['value' => config('wokabulari.version')]) }}</span>
+                        {{ __('· © :value Poltekkes Kemenkes Manado', ['value' => \App\Support\Haki::STATEMENT['tahun']]) }}<br>
+                        <span data-test="haki">{{ __('Hak cipta dilindungi · Sidik HaKI :value', ['value' => \App\Support\Haki::fingerprint()]) }}</span>
                     </p>
                 </footer>
             </div>

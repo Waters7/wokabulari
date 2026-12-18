@@ -39,11 +39,11 @@ class StorageUsage
     protected function measure(): array
     {
         $parts = [
-            'database' => ['label' => 'Database', 'bytes' => $this->databaseSize()],
-            'private' => ['label' => 'Berkas privat (selfie, tanda tangan, tugas, foto konsumsi)', 'bytes' => $this->directorySize(Storage::disk('private')->path(''))],
-            'public' => ['label' => 'Berkas publik (materi, foto profil)', 'bytes' => $this->directorySize(Storage::disk('public')->path(''))],
-            'backups' => ['label' => 'Cadangan dari aplikasi', 'bytes' => $this->directorySize(Storage::disk('backups')->path(''))],
-            'logs' => ['label' => 'Log aplikasi', 'bytes' => $this->directorySize(storage_path('logs'))],
+            'database' => ['label' => __('Database'), 'bytes' => $this->databaseSize()],
+            'private' => ['label' => __('Berkas privat (selfie, tanda tangan, tugas, foto konsumsi)'), 'bytes' => $this->directorySize(Storage::disk('private')->path(''))],
+            'public' => ['label' => __('Berkas publik (materi, foto profil)'), 'bytes' => $this->directorySize(Storage::disk('public')->path(''))],
+            'backups' => ['label' => __('Cadangan dari aplikasi'), 'bytes' => $this->directorySize(Storage::disk('backups')->path(''))],
+            'logs' => ['label' => __('Log aplikasi'), 'bytes' => $this->directorySize(storage_path('logs'))],
         ];
 
         return [

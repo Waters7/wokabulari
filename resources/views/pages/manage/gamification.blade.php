@@ -34,7 +34,7 @@ new #[Title('Gamifikasi')] class extends Component {
     public function saveLevels(): void
     {
         $this->authorize('viewAny', GamificationRule::class);
-        $validator = Validator::make(['levels' => $this->levels], GamificationRuleRequest::levelRules(), [], ['levels.*.name' => 'nama level', 'levels.*.min_points' => 'poin minimal']);
+        $validator = Validator::make(['levels' => $this->levels], GamificationRuleRequest::levelRules(), [], ['levels.*.name' => __('nama level'), 'levels.*.min_points' => __('poin minimal')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages($validator->errors()->messages());
         }
@@ -47,7 +47,7 @@ new #[Title('Gamifikasi')] class extends Component {
             }
         });
 
-        Flux::toast(variant: 'success', text: 'Level disimpan.');
+        Flux::toast(variant: 'success', text: __('Level disimpan.'));
     }
 
     public function toggleBadge(int $id): void
@@ -68,7 +68,7 @@ new #[Title('Gamifikasi')] class extends Component {
     public function saveAdjust(PointService $points): void
     {
         $this->authorize('create', PointTransaction::class);
-        $validator = Validator::make($this->adjust, GamificationRuleRequest::adjustmentRules(), [], ['user_id' => 'peserta', 'points' => 'poin', 'reason' => 'alasan']);
+        $validator = Validator::make($this->adjust, GamificationRuleRequest::adjustmentRules(), [], ['user_id' => __('peserta'), 'points' => __('poin'), 'reason' => __('alasan')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['adjust.'.$k => $m])->all());
         }
@@ -78,7 +78,7 @@ new #[Title('Gamifikasi')] class extends Component {
         $points->adjust($participant, (int) $this->adjust['points'], $this->adjust['reason'], auth()->user());
 
         $this->showAdjust = false;
-        Flux::toast(variant: 'success', text: 'Poin '.$participant->name.' disesuaikan.');
+        Flux::toast(variant: 'success', text: __('Poin :participant disesuaikan.', ['participant' => $participant->name]));
     }
 
     public function with(): array
@@ -92,37 +92,37 @@ new #[Title('Gamifikasi')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-3xl">
-    <x-page-header title="Gamifikasi" subtitle="Atur level dan lencana, serta penyesuaian poin manual. Nilai poin diatur di Komponen poin.">
+    <x-page-header :title="__('Gamifikasi')" :subtitle="__('Atur level dan lencana, serta penyesuaian poin manual. Nilai poin diatur di Komponen poin.')">
         <x-slot:actions>
-            <flux:button icon="trophy" :href="route('leaderboard')" wire:navigate>Peringkat</flux:button>
-            <flux:button variant="primary" icon="plus-circle" wire:click="openAdjust">Sesuaikan poin</flux:button>
+            <flux:button icon="trophy" :href="route('leaderboard')" wire:navigate>{{ __('Peringkat') }}</flux:button>
+            <flux:button variant="primary" icon="plus-circle" wire:click="openAdjust">{{ __('Sesuaikan poin') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <x-card :href="route('master.point-components')" class="mb-6 flex items-center gap-3">
         <flux:icon.calculator class="size-6 shrink-0 text-woka" />
         <span class="min-w-0 flex-1">
-            <span class="block font-semibold">Komponen poin</span>
-            <span class="block text-xs text-hutan/60 dark:text-santan/60">Poin absen, sesi, tanda terima konsumsi, asrama, tugas, quiz, dan komponen tambahan dari pengajar.</span>
+            <span class="block font-semibold">{{ __('Komponen poin') }}</span>
+            <span class="block text-xs text-hutan/60 dark:text-santan/60">{{ __('Poin absen, sesi, tanda terima konsumsi, asrama, tugas, quiz, dan komponen tambahan dari pengajar.') }}</span>
         </span>
         <flux:icon.chevron-right class="size-4 shrink-0 text-hutan/40" />
     </x-card>
 
-    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Level</h2>
+    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Level') }}</h2>
     <x-card class="mb-6">
         <form wire:submit="saveLevels" class="space-y-2">
             @foreach ($levels as $id => $level)
                 <div class="flex items-end gap-2" wire:key="lv-{{ $id }}">
-                    <flux:input wire:model="levels.{{ $id }}.name" size="sm" label="Nama" class="flex-1" />
-                    <flux:input wire:model="levels.{{ $id }}.min_points" type="number" size="sm" label="Min. poin" class="w-28" />
+                    <flux:input wire:model="levels.{{ $id }}.name" size="sm" :label="__('Nama')" class="flex-1" />
+                    <flux:input wire:model="levels.{{ $id }}.min_points" type="number" size="sm" :label="__('Min. poin')" class="w-28" />
                 </div>
             @endforeach
             <flux:error name="levels.*.min_points" />
-            <flux:button type="submit" size="sm" variant="primary">Simpan level</flux:button>
+            <flux:button type="submit" size="sm" variant="primary">{{ __('Simpan level') }}</flux:button>
         </form>
     </x-card>
 
-    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Lencana</h2>
+    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Lencana') }}</h2>
     <div class="mb-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
         @foreach ($badges as $badge)
             <x-card wire:key="badge-{{ $badge->id }}">
@@ -131,16 +131,16 @@ new #[Title('Gamifikasi')] class extends Component {
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold">{{ $badge->name }}</p>
                         <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $badge->description }}</p>
-                        <p class="mt-1 text-xs">{{ $badge->users_count }} peserta meraih</p>
+                        <p class="mt-1 text-xs">{{ __(':users_count peserta meraih', ['users_count' => $badge->users_count]) }}</p>
                     </div>
-                    <flux:button size="xs" :variant="$badge->is_active ? 'primary' : 'filled'" wire:click="toggleBadge({{ $badge->id }})">{{ $badge->is_active ? 'Aktif' : 'Nonaktif' }}</flux:button>
+                    <flux:button size="xs" :variant="$badge->is_active ? 'primary' : 'filled'" wire:click="toggleBadge({{ $badge->id }})">{{ $badge->is_active ? __('Aktif') : __('Nonaktif') }}</flux:button>
                 </div>
             </x-card>
         @endforeach
     </div>
 
     @if ($recentManual->isNotEmpty())
-        <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Penyesuaian terakhir</h2>
+        <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Penyesuaian terakhir') }}</h2>
         <x-card :padding="false" class="divide-y divide-woka-100 dark:divide-hutan-800">
             @foreach ($recentManual as $tx)
                 <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm" wire:key="m-{{ $tx->id }}">
@@ -156,17 +156,17 @@ new #[Title('Gamifikasi')] class extends Component {
 
     <flux:modal wire:model.self="showAdjust" class="w-full max-w-sm">
         <form wire:submit="saveAdjust" class="space-y-4">
-            <flux:heading size="lg">Sesuaikan poin</flux:heading>
-            <flux:select wire:model="adjust.user_id" label="Peserta" placeholder="Pilih peserta">
+            <flux:heading size="lg">{{ __('Sesuaikan poin') }}</flux:heading>
+            <flux:select wire:model="adjust.user_id" :label="__('Peserta')" :placeholder="__('Pilih peserta')">
                 @foreach ($participants as $p)
                     <flux:select.option :value="$p->id">{{ $p->name }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:input wire:model="adjust.points" type="number" label="Poin (negatif untuk mengurangi)" />
-            <flux:input wire:model="adjust.reason" label="Alasan" placeholder="Juara lomba pidato bahasa Jepang" />
+            <flux:input wire:model="adjust.points" type="number" :label="__('Poin (negatif untuk mengurangi)')" />
+            <flux:input wire:model="adjust.reason" :label="__('Alasan')" :placeholder="__('Juara lomba pidato bahasa Jepang')" />
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>

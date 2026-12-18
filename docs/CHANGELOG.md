@@ -3,6 +3,14 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.37.0 — 18 Desember 2026
+
+- **Pilihan bahasa Indonesia / English.** Setiap pengguna bisa memilih bahasa antarmuka di *Pengaturan → Tampilan*; tamu bisa memilih di kaki halaman login. Pilihan tersimpan di akun dan ikut dipakai untuk notifikasi.
+  - Seluruh antarmuka sistem (menu, tombol, pesan, validasi, notifikasi) tersedia dalam bahasa Inggris.
+  - Isi buatan pengguna (soal quiz, survei, pengumuman, materi, catatan) tidak diterjemahkan.
+  - Dokumen (PDF, Excel, cetak quiz, rekap nilai, piagam, templat import) tetap berbahasa Indonesia apa pun pilihan bahasanya.
+- **Bahasa Indonesia baku.** Teks berdialek Manado di aplikasi diganti bahasa Indonesia baku, dengan sapaan *kamu* untuk peserta dan *Anda* untuk staf. Tagline *Kaya Kosakata, Torang Go Global!* tetap.
+
 ## 1.36.0 — 18 Desember 2026
 
 - **Daftar quiz per minggu.** *Quiz & ujian* (pengajar) dikelompokkan per minggu Senin–Minggu, mis. "Minggu ini · 14–20 Des", dengan minggu berjalan di atas.

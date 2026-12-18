@@ -33,7 +33,7 @@
             <flux:icon.trophy class="size-5 shrink-0 text-kunyit-700 dark:text-kunyit" />
             <span class="min-w-0 flex-1">
                 <span class="block text-xs text-hutan/50 dark:text-santan/50">Peserta terbaik minggu ini</span>
-                <span class="block truncate font-semibold">{{ $best['user']->is($me) ? 'Ngana! 🎉' : $best['user']->displayName() }}</span>
+                <span class="block truncate font-semibold">{{ $best['user']->is($me) ? 'Kamu! 🎉' : $best['user']->displayName() }}</span>
             </span>
             <span class="shrink-0 text-sm font-semibold tabular-nums">{{ angka($best['points']) }} poin</span>
         </a>

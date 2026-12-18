@@ -83,7 +83,7 @@ new #[Title('Lapor sakit')] class extends Component {
         }
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Laporan terkirim. Petugas asrama & kesehatan so dapa kabar. Cepat sembuh, neh!');
+        Flux::toast(variant: 'success', text: 'Laporan terkirim. Petugas asrama & kesehatan sudah diberi tahu. Semoga lekas sembuh!');
     }
 
     public function emergency(ReportSickness $report): void

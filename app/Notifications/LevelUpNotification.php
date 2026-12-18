@@ -20,7 +20,7 @@ class LevelUpNotification extends WokabulariNotification
 
     public function body(): string
     {
-        return 'Ngana so mencapai level '.$this->newLevel->name.' ('.angka($this->newLevel->min_points).' poin). Torang Go Global!';
+        return 'Kamu sudah mencapai level '.$this->newLevel->name.' ('.angka($this->newLevel->min_points).' poin). Torang Go Global!';
     }
 
     public function url(): ?string

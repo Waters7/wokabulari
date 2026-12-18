@@ -25,7 +25,7 @@ class SubmitEvaluation
         $role = $evaluation->roleFor($user);
 
         if ($role === null) {
-            throw new InvalidArgumentException('Survei ini tidak ditujukan untuk ngana.');
+            throw new InvalidArgumentException('Survei ini tidak ditujukan untuk akun ini.');
         }
 
         if (! $evaluation->isOpen()) {
@@ -33,7 +33,7 @@ class SubmitEvaluation
         }
 
         if ($evaluation->hasResponded($user)) {
-            throw new InvalidArgumentException('Ngana so isi survei ini. Makasih!');
+            throw new InvalidArgumentException('Survei ini sudah diisi. Terima kasih!');
         }
 
         $questions = $evaluation->loadMissing('questions')->questionsFor($role);
@@ -65,7 +65,7 @@ class SubmitEvaluation
                 return $response;
             });
         } catch (UniqueConstraintViolationException) {
-            throw new InvalidArgumentException('Ngana so isi survei ini. Makasih!');
+            throw new InvalidArgumentException('Survei ini sudah diisi. Terima kasih!');
         }
 
         event(new EvaluationSubmitted($evaluation, $user));

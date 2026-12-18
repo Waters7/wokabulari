@@ -89,7 +89,7 @@ class ManageExitPermits
     public function guardianDecide(DormExitPermit $permit, User $guardian, bool $approve, ?string $note = null): DormExitPermit
     {
         if (! $guardian->isGuardianOf($permit->user)) {
-            throw new InvalidArgumentException('Ngana bukan wali terverifikasi peserta ini.');
+            throw new InvalidArgumentException('Anda bukan wali terverifikasi peserta ini.');
         }
 
         if (! $permit->guardian_required || $permit->status !== ExitPermitStatus::Submitted) {
@@ -189,7 +189,7 @@ class ManageExitPermits
     public function cancel(DormExitPermit $permit, User $participant): DormExitPermit
     {
         if ($permit->user_id !== $participant->id) {
-            throw new InvalidArgumentException('Bukan izin milik ngana.');
+            throw new InvalidArgumentException('Bukan izin milikmu.');
         }
 
         if (! $permit->status->isPending() && $permit->status !== ExitPermitStatus::Approved) {

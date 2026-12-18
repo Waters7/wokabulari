@@ -60,7 +60,7 @@ new #[Layout('layouts::auth')] #[Title('Ganti kata sandi')] class extends Compon
 
         activity('pengguna')->causedBy($user)->performedOn($user)->log('Mengganti kata sandi awal');
 
-        session()->flash('status', 'Mantap! Kata sandi so diganti.');
+        session()->flash('status', 'Kata sandi berhasil diganti.');
 
         $this->redirectRoute('dashboard');
     }
@@ -70,7 +70,7 @@ new #[Layout('layouts::auth')] #[Title('Ganti kata sandi')] class extends Compon
     <div class="text-center">
         <h1 class="font-display text-2xl font-extrabold text-hutan dark:text-santan">Ganti kata sandi</h1>
         <p class="mt-1 text-sm text-hutan/70 dark:text-santan/70">
-            Halo {{ auth()->user()->name }}! Ini login pertama ngana. Demi keamanan, ganti kata sandi awal dengan kata sandi milikmu sendiri.
+            Halo {{ auth()->user()->name }}! Ini login pertama di Wokabulari. Demi keamanan, ganti kata sandi awal dengan kata sandi baru.
         </p>
     </div>
 

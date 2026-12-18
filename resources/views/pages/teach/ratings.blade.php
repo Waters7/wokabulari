@@ -35,7 +35,7 @@ new #[Title('Rating saya')] class extends Component {
     </x-page-header>
 
     @if ($row)
-        <x-rating-summary :summary="$row" :aspects="$aspects" title="Rata-rata ngana" :anonymous-aware="true" class="mb-4" />
+        <x-rating-summary :summary="$row" :aspects="$aspects" title="Rata-rata Anda" :anonymous-aware="true" class="mb-4" />
     @else
         <x-empty-state icon="star" title="Belum ada rating" description="Peserta mengisi rating pengajar setiap minggu; pengingat dikirim tiap Jumat." class="mb-4" />
     @endif

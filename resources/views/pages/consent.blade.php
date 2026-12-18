@@ -48,7 +48,7 @@ new #[Layout('layouts::auth')] #[Title('Persetujuan data pribadi')] class extend
             <li><strong>Data belajar</strong>: kehadiran, nilai, tugas, quiz, dan catatan pengajar.</li>
         </ul>
         <p>Selfie absen dihapus otomatis paling lambat 90 hari setelah angkatan selesai. Data lain disimpan sesuai kebijakan instansi.</p>
-        <p>Ngana berhak meminta salinan, perbaikan, atau penghapusan data dengan menghubungi admin program. Persetujuan dapat ditarik, namun beberapa fitur (absen wajah, laporan kesehatan) tidak dapat digunakan tanpa data tersebut.</p>
+        <p>Pengguna berhak meminta salinan, perbaikan, atau penghapusan data dengan menghubungi admin program. Persetujuan dapat ditarik, namun beberapa fitur (absen wajah, laporan kesehatan) tidak dapat digunakan tanpa data tersebut.</p>
     </div>
 
     <form wire:submit="accept" class="flex flex-col gap-4">

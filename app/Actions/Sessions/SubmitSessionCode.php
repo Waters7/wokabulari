@@ -60,7 +60,7 @@ class SubmitSessionCode
         $session = $sessionCode->session;
 
         if (! $session->classroom->participants()->whereKey($user->id)->exists()) {
-            throw new InvalidArgumentException('Ngana tidak terdaftar di kelas sesi ini.');
+            throw new InvalidArgumentException('Kamu tidak terdaftar di kelas sesi ini.');
         }
 
         $daily = DailyAttendance::query()->where('user_id', $user->id)->whereDate('date', today())->first();
@@ -69,14 +69,14 @@ class SubmitSessionCode
         }
 
         if (SessionAttendance::query()->where('learning_session_id', $session->id)->where('user_id', $user->id)->whereIn('status', ['present', 'late'])->exists()) {
-            throw new InvalidArgumentException('Ngana so input kode untuk sesi ini.');
+            throw new InvalidArgumentException('Kamu sudah memasukkan kode untuk sesi ini.');
         }
 
         if (setting('session.validate_location') && config('wokabulari.geofence_enabled') && $session->classroom->location) {
             $lat = $location['latitude'] ?? null;
             $lng = $location['longitude'] ?? null;
             if ($lat === null || $lng === null || ! $session->classroom->location->contains((float) $lat, (float) $lng)) {
-                throw new InvalidArgumentException('Ngana berada di luar lokasi kelas.');
+                throw new InvalidArgumentException('Kamu berada di luar lokasi kelas.');
             }
         }
 

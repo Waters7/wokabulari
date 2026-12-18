@@ -22,7 +22,7 @@ new #[Title('Konsumsi')] class extends Component {
             return;
         }
 
-        Flux::toast(variant: 'success', text: 'Makanan diterima. Selamat makan, neh!');
+        Flux::toast(variant: 'success', text: 'Makanan diterima. Selamat makan!');
     }
 
     public function with(MealRoster $roster): array
@@ -55,7 +55,7 @@ new #[Title('Konsumsi')] class extends Component {
 
     @if ($profile?->hasAllergies())
         <flux:callout icon="exclamation-triangle" color="amber" class="mb-4">
-            <flux:callout.text>Catatan alergi/pantangan ngana: <strong>{{ $profile->allergies }}</strong>. Sudah diteruskan ke unit konsumsi; tetap periksa makananmu, neh.</flux:callout.text>
+            <flux:callout.text>Catatan alergi/pantanganmu: <strong>{{ $profile->allergies }}</strong>. Sudah diteruskan ke unit konsumsi; tetap periksa makananmu.</flux:callout.text>
         </flux:callout>
     @endif
 
@@ -80,7 +80,7 @@ new #[Title('Konsumsi')] class extends Component {
                     <flux:icon :name="$active->meal_type->icon()" class="size-8 shrink-0 text-kunyit" />
                 @endif
             </div>
-            <p class="mb-2 text-sm">Tanda tangan sebagai bukti ngana so terima makanan.</p>
+            <p class="mb-2 text-sm">Tanda tangan sebagai bukti kamu sudah menerima makanan.</p>
             <x-signature-pad action="receive" :args="[$active->id]" wire:key="sig-{{ $active->id }}" />
         </x-card>
     @endif

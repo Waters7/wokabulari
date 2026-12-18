@@ -36,7 +36,7 @@ class SubmitRating
         }
 
         if (VendorRating::query()->where('vendor_id', $vendor->id)->where('user_id', $participant->id)->whereDate('week_start', $week)->exists()) {
-            throw new InvalidArgumentException('Ngana so kase rating vendor ini minggu ini.');
+            throw new InvalidArgumentException('Kamu sudah memberi rating vendor ini minggu ini.');
         }
 
         $rating = VendorRating::query()->create([
@@ -58,13 +58,13 @@ class SubmitRating
         $classroom = $participant->classrooms()->taughtBy($teacher)->first();
 
         if (! $classroom) {
-            throw new InvalidArgumentException('Pengajar ini tidak mengajar kelas ngana.');
+            throw new InvalidArgumentException('Pengajar ini tidak mengajar kelasmu.');
         }
 
         $week = self::weekStart();
 
         if (TeacherRating::query()->where('teacher_id', $teacher->id)->where('user_id', $participant->id)->whereDate('week_start', $week)->exists()) {
-            throw new InvalidArgumentException('Ngana so kase rating pengajar ini minggu ini.');
+            throw new InvalidArgumentException('Kamu sudah memberi rating pengajar ini minggu ini.');
         }
 
         $rating = TeacherRating::query()->create([

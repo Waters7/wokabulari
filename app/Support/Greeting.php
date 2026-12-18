@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Sapaan bernuansa Manado untuk beranda dan pesan sukses.
+ * Sapaan untuk beranda.
  */
 class Greeting
 {
@@ -28,11 +28,11 @@ class Greeting
     public static function tagline(): string
     {
         $lines = [
-            'Ngana so siap blajar?',
-            'Ayo jo, torang blajar sama-sama!',
+            'Sudah siap belajar hari ini?',
+            'Ayo, kita belajar bersama!',
             'Satu kata baru hari ini, satu langkah ke dunia.',
-            'Kaya kosakata, torang go global!',
-            'Jang lupa absen deng kumpul tugas, neh!',
+            'Kaya Kosakata, Torang Go Global!',
+            'Jangan lupa absen dan kumpulkan tugas!',
         ];
 
         return $lines[now()->dayOfYear % count($lines)];

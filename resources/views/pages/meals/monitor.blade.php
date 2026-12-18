@@ -251,7 +251,7 @@ new #[Title('Monitor makan')] class extends Component {
                                 @endif
                             </div>
                         @empty
-                            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Semua penerima so ambil makanan. Mantap!</p>
+                            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">Semua penerima sudah mengambil makanan.</p>
                         @endforelse
                     </x-card>
                 </div>

@@ -50,7 +50,7 @@ new #[Title('Hasil quiz')] class extends Component {
             <p class="mt-2 font-display text-6xl font-extrabold {{ $attempt->passed() ? 'text-woka' : 'text-rica' }}">{{ angka($attempt->percentage, 0) }}</p>
             <p class="text-sm">{{ angka($attempt->score, 1) }} dari {{ angka($attempt->max_score, 1) }} poin</p>
             <div class="mt-2">
-                <flux:badge :color="$attempt->passed() ? 'green' : 'red'" size="lg">{{ $attempt->passed() ? 'Lulus — mantap!' : 'Belum lulus — ayo jo latihan lagi' }}</flux:badge>
+                <flux:badge :color="$attempt->passed() ? 'green' : 'red'" size="lg">{{ $attempt->passed() ? 'Lulus — kerja bagus!' : 'Belum lulus — ayo latihan lagi' }}</flux:badge>
             </div>
             @if ($quiz->type === QuizType::Tryout)
                 <p class="mt-3 text-sm">Skor tryout <strong>{{ angka($attempt->scaledScore()) }}</strong> / {{ $quiz->score_scale }}

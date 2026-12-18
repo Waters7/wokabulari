@@ -89,7 +89,7 @@ test('tidak bisa input kode dua kali', function () {
     app(SubmitSessionCode::class)->handle($participant, $code->code);
 
     app(SubmitSessionCode::class)->handle($participant, $code->code);
-})->throws(InvalidArgumentException::class, 'so input');
+})->throws(InvalidArgumentException::class, 'sudah memasukkan kode');
 
 test('rate limit 5 percobaan gagal per menit dan percobaan gagal dicatat', function () {
     [$classroom] = sessionSetup();

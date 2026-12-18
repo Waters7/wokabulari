@@ -121,7 +121,7 @@ new #[Title('Peringkat')] class extends Component {
                         'bg-zinc-200 text-hutan dark:bg-zinc-600 dark:text-santan' => $row['rank'] === 2,
                         'bg-orange-200 text-hutan dark:bg-orange-900 dark:text-santan' => $row['rank'] === 3,
                         'bg-santan text-hutan/70 dark:bg-hutan-900 dark:text-santan/70' => $row['rank'] > 3])>{{ $row['rank'] }}</span>
-                    <p class="min-w-0 flex-1 truncate font-semibold">{{ $row['user']->displayName() }}@if ($me) <span class="text-xs font-normal text-hutan/60 dark:text-santan/60">(ngana)</span>@endif</p>
+                    <p class="min-w-0 flex-1 truncate font-semibold">{{ $row['user']->displayName() }}@if ($me) <span class="text-xs font-normal text-hutan/60 dark:text-santan/60">(kamu)</span>@endif</p>
                     <span class="shrink-0 font-display text-lg font-bold">{{ angka($row['points']) }}</span>
                 </div>
             @empty

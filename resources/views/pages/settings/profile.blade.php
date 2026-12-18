@@ -75,7 +75,7 @@ new #[Title('Profil')] class extends Component {
         $email = $canEditEmail ? ($validated['email'] ?? null) : $user->email;
 
         if (! $phone && blank($email) && blank($user->username)) {
-            $this->addError('phone', 'Isi No. HP atau email supaya ngana tetap bisa login.');
+            $this->addError('phone', 'Isi No. HP atau email supaya tetap bisa login.');
 
             return;
         }
@@ -120,14 +120,14 @@ new #[Title('Profil')] class extends Component {
             $this->email = $user->email;
         }
 
-        Flux::toast(variant: 'success', text: 'Profil tersimpan. Mantap!');
+        Flux::toast(variant: 'success', text: 'Profil tersimpan.');
     }
 }; ?>
 
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-pages::settings.layout heading="Profil" subheading="Perbarui kontak dan foto profil ngana.">
+    <x-pages::settings.layout heading="Profil" subheading="Perbarui kontak dan foto profil.">
         <div class="mt-4 flex flex-wrap gap-2">
             <flux:button size="sm" icon="key" :href="route('security.edit')" wire:navigate>Ganti kata sandi</flux:button>
         </div>
@@ -156,7 +156,7 @@ new #[Title('Profil')] class extends Component {
 
             @can('updateLoginEmail', auth()->user())
                 <flux:input wire:model="email" label="Email" type="email" autocomplete="email" placeholder="nama@contoh.com"
-                            description="Opsional. Setelah diisi, ngana bisa login pakai email atau No. HP." />
+                            description="Opsional. Setelah diisi, login bisa memakai email atau No. HP." />
             @else
                 <flux:input label="Email" :value="$email ?: '–'" disabled description="Email akun admin dikelola lewat server." />
             @endcan

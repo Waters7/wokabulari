@@ -153,7 +153,7 @@ new #[Title('Poin & lencana')] class extends Component {
     </div>
 
     <x-card class="mb-5">
-        <flux:switch wire:model.live="anonymous" label="Sembunyikan nama di peringkat" description="Teman hanya melihat inisial ngana." />
+        <flux:switch wire:model.live="anonymous" label="Sembunyikan nama di peringkat" description="Teman hanya melihat inisialmu." />
     </x-card>
 
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -180,7 +180,7 @@ new #[Title('Poin & lencana')] class extends Component {
                 <span @class(['shrink-0 font-display text-lg font-bold', 'text-woka dark:text-woka-light' => $tx->points > 0, 'text-rica' => $tx->points < 0])>{{ $tx->points > 0 ? '+' : '' }}{{ $tx->points }}</span>
             </div>
         @empty
-            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ $kind === 'minus' ? 'Tidak ada pengurangan poin. Pertahankan, neh!' : 'Belum ada poin. Absen tepat waktu besok untuk +10!' }}</p>
+            <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ $kind === 'minus' ? 'Tidak ada pengurangan poin. Pertahankan!' : 'Belum ada poin. Absen tepat waktu besok untuk +10!' }}</p>
         @endforelse
     </x-card>
     <div class="mt-3">{{ $transactions->links() }}</div>
@@ -215,7 +215,7 @@ new #[Title('Poin & lencana')] class extends Component {
                     <flux:button variant="ghost" icon="arrow-down-tray" x-on:click="download()">Unduh gambar</flux:button>
                     <flux:button variant="primary" icon="share" x-show="canShare" x-on:click="share()">Bagikan</flux:button>
                 </div>
-                <p class="text-xs text-hutan/50 dark:text-santan/50">Gambar dibuat di HP ngana dan tidak diunggah ke server. Tanpa tombol Bagikan? Unduh lalu unggah dari galeri.</p>
+                <p class="text-xs text-hutan/50 dark:text-santan/50">Gambar dibuat di HP-mu dan tidak diunggah ke server. Tanpa tombol Bagikan? Unduh lalu unggah dari galeri.</p>
             </div>
         @endif
     </flux:modal>

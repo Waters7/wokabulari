@@ -66,8 +66,8 @@ new #[Title('Absen harian')] class extends Component {
         if ($attendance->isAttended()) {
             $penalty = app(PointService::class)->penaltyLabel(PointEvent::DailyAttendanceLate);
             Flux::toast(variant: $attendance->status === AttendanceStatus::Late ? 'warning' : 'success', text: $attendance->status === AttendanceStatus::Late
-                ? 'Absen tercatat TERLAMBAT'.($penalty ? ' ('.$penalty.')' : '').'. Besok lebih pagi neh!'
-                : 'Mantap! Absen tercatat. Selamat blajar!');
+                ? 'Absen tercatat TERLAMBAT'.($penalty ? ' ('.$penalty.')' : '').'. Besok usahakan lebih pagi!'
+                : 'Absen tercatat. Selamat belajar!');
         } else {
             Flux::toast(variant: 'danger', text: 'Absen ditolak: '.$attendance->reject_reason);
         }
@@ -155,7 +155,7 @@ new #[Title('Absen harian')] class extends Component {
             <div class="mx-auto mb-3 flex size-16 animate-pop-in items-center justify-center rounded-full bg-woka-50 text-woka dark:bg-hutan-800">
                 <flux:icon.check-badge class="size-10" />
             </div>
-            <p class="font-display text-xl font-bold">Ngana so absen hari ini!</p>
+            <p class="font-display text-xl font-bold">Kamu sudah absen hari ini!</p>
             <p class="mt-1 text-sm text-hutan/70 dark:text-santan/70">Tercatat pukul {{ jam($today->checked_in_at) }} WITA</p>
             <div class="mt-3"><x-status-badge :status="$today->status" size="lg" /></div>
             @if ($today->status === AttendanceStatus::Late)
@@ -178,10 +178,10 @@ new #[Title('Absen harian')] class extends Component {
             <p class="mt-2 text-sm text-hutan/70 dark:text-santan/70">{{ $today->approval_note }}</p>
         </x-card>
     @elseif (! $classroom)
-        <x-empty-state icon="building-library" title="Belum terdaftar di kelas" description="Hubungi admin program agar ngana dimasukkan ke kelas." />
+        <x-empty-state icon="building-library" title="Belum terdaftar di kelas" description="Hubungi admin program agar kamu dimasukkan ke kelas." />
     @elseif ($window === 'off')
         <x-empty-state icon="calendar-days" title="Hari ini tidak ada absen harian"
-                       :description="'Jadwal absen angkatan ngana: '.$schedule->daysLabel().'. Absen berikutnya '.tanggal($schedule->nextScheduledDay(now()), 'l, j M').', '.jam($schedule->opensAt).' WITA.'" />
+                       :description="'Jadwal absen angkatanmu: '.$schedule->daysLabel().'. Absen berikutnya '.tanggal($schedule->nextScheduledDay(now()), 'l, j M').', '.jam($schedule->opensAt).' WITA.'" />
     @elseif ($window === 'early')
         <x-empty-state icon="clock" title="Absen belum dibuka"
                        :description="'Absen harian dibuka pukul '.jam($schedule->opensAt).' WITA ('.$schedule->hoursLabel().').'" />
@@ -218,7 +218,7 @@ new #[Title('Absen harian')] class extends Component {
         <x-face-camera mode="verify" action="submit" :needs-location="true" start-label="Mulai absen" wire:key="absen-{{ $attempt }}" />
 
         <p class="mt-4 text-center text-xs text-hutan/60 dark:text-santan/60">
-            Pastikan GPS aktif dan ngana berada di area kelas. Selfie disimpan privat dan hanya dilihat petugas.
+            Pastikan GPS aktif dan kamu berada di area kelas. Selfie disimpan privat dan hanya dilihat petugas.
         </p>
     @endif
 
@@ -231,7 +231,7 @@ new #[Title('Absen harian')] class extends Component {
             </div>
 
             @if ($lateDate)
-                <p class="text-sm">Pengajuan untuk <strong>{{ tanggal($lateDate, 'l, j F Y') }}</strong>. Tulis alasan, lalu ambil swafoto di lokasi ngana sekarang. Pengajar kelas atau admin program akan meninjau; bila disetujui, absen tercatat <strong>Terlambat</strong>.</p>
+                <p class="text-sm">Pengajuan untuk <strong>{{ tanggal($lateDate, 'l, j F Y') }}</strong>. Tulis alasan, lalu ambil swafoto di lokasimu sekarang. Pengajar kelas atau admin program akan meninjau; bila disetujui, absen tercatat <strong>Terlambat</strong>.</p>
                 @if ($needsFace)
                     <flux:callout icon="face-smile" color="amber" class="mt-3" heading="Daftarkan wajah dulu" text="Pengajuan absen terlambat juga memakai swafoto yang dicocokkan dengan wajah referensi." />
                     <flux:button class="mt-3 w-full" variant="primary" icon="face-smile" :href="route('face.enroll')" wire:navigate>Daftarkan wajah</flux:button>

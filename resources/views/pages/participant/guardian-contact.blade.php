@@ -49,7 +49,7 @@ new #[Layout('layouts::auth')] #[Title('Kontak orang tua/wali')] class extends C
             throw ValidationException::withMessages(['guardian_phone' => $e->getMessage()]);
         }
 
-        session()->flash('status', 'Makasih! Kontak orang tua/wali so tersimpan.');
+        session()->flash('status', 'Terima kasih! Kontak orang tua/wali tersimpan.');
         $this->redirectRoute('dashboard');
     }
 

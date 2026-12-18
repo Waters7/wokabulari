@@ -219,7 +219,7 @@ new #[Title('Detail tugas')] class extends Component {
                     </form>
                 </div>
             @else
-                <x-empty-state icon="check-badge" title="Semua pengumpulan sudah dinilai" description="Mantap! Tidak ada antrean penilaian." />
+                <x-empty-state icon="check-badge" title="Semua pengumpulan sudah dinilai" description="Tidak ada antrean penilaian." />
             @endif
         </x-card>
 

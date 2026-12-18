@@ -21,7 +21,7 @@ class UpdateLoginEmail
 
         // Jangan sampai akun tidak punya cara login sama sekali.
         if ($email === null && blank($user->phone) && blank($user->username)) {
-            throw new InvalidArgumentException('Isi email atau No. HP supaya ngana tetap bisa login.');
+            throw new InvalidArgumentException('Isi email atau No. HP supaya tetap bisa login.');
         }
 
         $user->forceFill(['email' => $email, 'email_verified_at' => null])->save();

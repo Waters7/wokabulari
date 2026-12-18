@@ -48,7 +48,7 @@ new #[Title('Input kode sesi')] class extends Component {
         $session = $attendance->session;
         $this->success = ['topic' => $session->topic, 'class' => $session->classroom->label(), 'time' => jam($attendance->submitted_at)];
         $this->code = '';
-        Flux::toast(variant: 'success', text: 'Mantap! Kehadiran sesi tercatat.');
+        Flux::toast(variant: 'success', text: 'Kehadiran sesi tercatat.');
     }
 
     public function with(): array

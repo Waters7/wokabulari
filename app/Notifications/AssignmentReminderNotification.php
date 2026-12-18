@@ -21,7 +21,7 @@ class AssignmentReminderNotification extends WokabulariNotification
 
     public function body(): string
     {
-        return "{$this->assignment->title} — tenggat ".tanggal_jam($this->assignment->due_at).' WITA. Ayo jo, kumpul sebelum tenggat!';
+        return "{$this->assignment->title} — tenggat ".tanggal_jam($this->assignment->due_at).' WITA. Ayo kumpulkan sebelum tenggat!';
     }
 
     public function url(): ?string

@@ -33,7 +33,7 @@ class SubmitAssignment
         }
 
         if (! $assignment->classroom->participants()->whereKey($user->id)->exists()) {
-            throw new InvalidArgumentException('Ngana tidak terdaftar di kelas tugas ini.');
+            throw new InvalidArgumentException('Kamu tidak terdaftar di kelas tugas ini.');
         }
 
         $late = $assignment->due_at->isPast();

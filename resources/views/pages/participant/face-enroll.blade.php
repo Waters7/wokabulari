@@ -31,17 +31,17 @@ new #[Title('Wajah referensi')] class extends Component {
         }
 
         $this->enrolled = true;
-        Flux::toast(variant: 'success', text: 'Mantap! Wajah referensi so terdaftar.');
+        Flux::toast(variant: 'success', text: 'Wajah referensi berhasil didaftarkan.');
     }
 }; ?>
 
 <div>
-    <x-page-header title="Wajah referensi" subtitle="Dipakai untuk memastikan absen dilakukan oleh ngana sendiri." :back="route('profile.edit')" />
+    <x-page-header title="Wajah referensi" subtitle="Dipakai untuk memastikan absen dilakukan oleh kamu sendiri." :back="route('profile.edit')" />
 
     <div class="mx-auto max-w-md space-y-4">
         @if ($enrolled)
             <flux:callout icon="check-circle" color="green" heading="Wajah sudah terdaftar"
-                          text="Ngana sudah bisa absen harian dan absen asrama. Hubungi admin bila perlu mendaftar ulang." />
+                          text="Kamu sudah bisa absen harian dan absen asrama. Hubungi admin bila perlu mendaftar ulang." />
             @if (Route::has('attendance.daily'))
                 <flux:button variant="primary" class="w-full" icon="camera" :href="route('attendance.daily')" wire:navigate>Ke absen harian</flux:button>
             @endif
@@ -49,7 +49,7 @@ new #[Title('Wajah referensi')] class extends Component {
             <x-card>
                 <ol class="list-decimal space-y-1 ps-5 text-sm">
                     <li>Cari tempat yang terang, lepas masker/kacamata hitam.</li>
-                    <li>Pastikan hanya wajah ngana yang terlihat di kamera.</li>
+                    <li>Pastikan hanya wajahmu yang terlihat di kamera.</li>
                     <li>Ikuti perintah di layar (kedip atau menoleh), lalu lihat lurus.</li>
                     <li>Aplikasi mengambil 3 sampel wajah secara otomatis.</li>
                 </ol>

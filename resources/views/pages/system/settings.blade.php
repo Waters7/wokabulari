@@ -80,7 +80,7 @@ new #[Title('Pengaturan sistem')] class extends Component {
         $backups->setStatus(['state' => 'queued', 'token' => $token, 'queued_at' => now()->toIso8601String(), 'by' => auth()->user()->name]);
         CreateBackup::dispatch($token, auth()->id());
 
-        Flux::toast(variant: 'success', text: 'Cadangan sedang dibuat. Ngana diberi tahu saat siap diunduh.');
+        Flux::toast(variant: 'success', text: 'Cadangan sedang dibuat. Anda akan diberi tahu saat siap diunduh.');
     }
 
     public function deleteBackup(string $name, BackupService $backups): void

@@ -30,7 +30,7 @@ class ManageAnnouncements
         $audience = AnnouncementAudience::from($data['audience']);
 
         if (! in_array($source, AnnouncementSource::allowedFor($by), true)) {
-            throw new InvalidArgumentException('Ngana tidak bisa mengumumkan atas nama '.$source->label().'.');
+            throw new InvalidArgumentException('Anda tidak bisa mengumumkan atas nama '.$source->label().'.');
         }
 
         if (! in_array($audience, AnnouncementAudience::forSource($source), true)) {

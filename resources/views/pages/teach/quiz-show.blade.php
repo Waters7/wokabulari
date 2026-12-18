@@ -250,7 +250,7 @@ new #[Title('Detail quiz')] class extends Component {
         if (($data['bank'] ?? 'new') !== 'new') {
             $bank = $this->writableBanks()->firstWhere('id', (int) $data['bank']);
             if (! $bank) {
-                $this->addError('qform.bank', 'Pilih bank soal milik ngana atau bank baru.');
+                $this->addError('qform.bank', 'Pilih bank soal milik Anda atau bank baru.');
 
                 return;
             }

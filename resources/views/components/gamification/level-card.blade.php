@@ -5,7 +5,7 @@
 <section {{ $attributes->class('rounded-2xl bg-white p-5 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800') }}>
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ $name ? 'Level '.$name : 'Level ngana' }}</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ $name ? 'Level '.$name : 'Level kamu' }}</p>
             <p class="mt-1 font-display text-2xl font-extrabold leading-tight">{{ $level?->name ?? 'Kemangi' }}</p>
             <p class="text-sm text-hutan/60 dark:text-santan/60">
                 {{ angka($progress['points']) }} poin @if ($week !== null)<span class="text-woka dark:text-woka-light">· +{{ angka($week) }} minggu ini</span>@endif

@@ -92,7 +92,7 @@ test('tidak bisa absen dua kali pada hari yang sama', function () {
     app(RecordDailyAttendance::class)->handle($user, payload());
 
     app(RecordDailyAttendance::class)->handle($user, payload());
-})->throws(InvalidArgumentException::class, 'so absen hari ini');
+})->throws(InvalidArgumentException::class, 'sudah absen hari ini');
 
 test('absen lewat jam batas berstatus terlambat', function () {
     [$user] = attendanceSetup();

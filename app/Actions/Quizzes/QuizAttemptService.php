@@ -36,7 +36,7 @@ class QuizAttemptService
     public function start(Quiz $quiz, User $user, string $sessionId, ?string $ip = null, ?string $device = null): QuizAttempt
     {
         if (! $quiz->classroom->participants()->whereKey($user->id)->exists()) {
-            throw new InvalidArgumentException('Ngana tidak terdaftar di kelas quiz ini.');
+            throw new InvalidArgumentException('Kamu tidak terdaftar di kelas quiz ini.');
         }
 
         $active = $quiz->attempts()->where('user_id', $user->id)->where('status', AttemptStatus::InProgress)->latest('id')->first();

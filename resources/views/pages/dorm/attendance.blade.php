@@ -81,9 +81,9 @@ new #[Title('Absen asrama')] class extends Component {
     @php($tonight = $this->tonight)
 
     @if (! auth()->user()->livesInDorm())
-        <x-empty-state icon="home-modern" title="Ngana terdaftar tidak tinggal di asrama" description="Absen malam tidak berlaku. Bila sebenarnya tinggal di asrama, hubungi tim kerja." />
+        <x-empty-state icon="home-modern" title="Kamu terdaftar tidak tinggal di asrama" description="Absen malam tidak berlaku. Bila sebenarnya tinggal di asrama, hubungi tim kerja." />
     @elseif (! $dormitory)
-        <x-empty-state icon="home-modern" title="Belum ada kamar asrama" description="Hubungi pengelola asrama agar ngana ditempatkan di kamar." />
+        <x-empty-state icon="home-modern" title="Belum ada kamar asrama" description="Hubungi pengelola asrama agar kamu ditempatkan di kamar." />
     @elseif ($tonight && $tonight->status !== DormAttendanceStatus::Rejected)
         <x-card class="text-center">
             <div class="mx-auto mb-3 flex size-16 items-center justify-center rounded-full bg-woka-50 text-woka dark:bg-hutan-800">
@@ -132,7 +132,7 @@ new #[Title('Absen asrama')] class extends Component {
                               :text="'Jendela absen sampai '.jam($window[1]).' WITA. Absen masih bisa s.d. '.jam($lateUntil).', tetapi tercatat TERLAMBAT'.($penalty ? ' dan poin berkurang ('.$penalty.')' : '').'.'" />
             @endif
             <x-face-camera mode="verify" action="submit" :needs-location="true" start-label="Mulai absen asrama" wire:key="dorm-{{ $attempt }}" />
-            <p class="mt-4 text-center text-xs text-hutan/60 dark:text-santan/60">Pastikan ngana berada di area asrama dan GPS aktif.</p>
+            <p class="mt-4 text-center text-xs text-hutan/60 dark:text-santan/60">Pastikan kamu berada di area asrama dan GPS aktif.</p>
         @else
             <x-empty-state icon="clock" :title="now()->lt($window[0]) ? 'Absen belum dibuka' : 'Jendela absen sudah ditutup'"
                            :description="now()->lt($window[0]) ? 'Absen asrama dibuka pukul '.jam($window[0]).' WITA.' : 'Belum absen? Lapor ke pengelola asrama untuk apel manual.'" />

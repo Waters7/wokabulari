@@ -23,7 +23,7 @@ new #[Title('Survei')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Survei" subtitle="Masukan ngana membantu tim kerja memperbaiki fasilitas dan program." />
+    <x-page-header title="Survei" subtitle="Setiap masukan membantu tim kerja memperbaiki fasilitas dan program." />
 
     <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60">Perlu diisi</h2>
     <div class="mb-6 space-y-2">

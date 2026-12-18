@@ -79,7 +79,7 @@ trait WithCrudModal
         $this->persist($this->validateForm(), $model);
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: $model ? 'Perubahan tersimpan.' : 'Data baru tersimpan. Mantap!');
+        Flux::toast(variant: 'success', text: $model ? 'Perubahan tersimpan.' : 'Data baru tersimpan.');
     }
 
     public function delete(int $id): void

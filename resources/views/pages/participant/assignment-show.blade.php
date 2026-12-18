@@ -52,7 +52,7 @@ new #[Title('Tugas')] class extends Component {
         }
 
         $this->reset('files', 'photos', 'audio');
-        Flux::toast(variant: 'success', text: $submission->is_late ? 'Tugas terkumpul (terlambat). Lain kali lebih cepat, neh!' : 'Mantap! Tugas so terkumpul tepat waktu.');
+        Flux::toast(variant: 'success', text: $submission->is_late ? 'Tugas terkumpul (terlambat). Usahakan lebih awal lain kali.' : 'Tugas terkumpul tepat waktu. Kerja bagus!');
     }
 
     public function removePhoto(int $index): void
@@ -121,7 +121,7 @@ new #[Title('Tugas')] class extends Component {
     @endif
 
     @if ($submission)
-        <x-card class="mb-4" title="Pengumpulan ngana">
+        <x-card class="mb-4" title="Pengumpulanmu">
             <p class="text-xs text-hutan/60 dark:text-santan/60">Dikumpulkan {{ tanggal_jam($submission->submitted_at) }} @if ($submission->is_late)<span class="font-semibold text-rica">· terlambat</span>@endif</p>
             @if ($submission->text_answer)
                 <p class="mt-2 whitespace-pre-line rounded-xl bg-santan p-3 text-sm dark:bg-hutan-950">{{ $submission->text_answer }}</p>
@@ -144,7 +144,7 @@ new #[Title('Tugas')] class extends Component {
         <x-card :title="$submission ? 'Kumpulkan ulang' : 'Kumpulkan tugas'">
             <form wire:submit="submit" class="space-y-4">
                 @if ($type->allowsText())
-                    <flux:textarea wire:model="text" label="Jawaban" rows="5" placeholder="Tulis jawaban ngana di sini…" />
+                    <flux:textarea wire:model="text" label="Jawaban" rows="5" placeholder="Tulis jawabanmu di sini…" />
                 @endif
 
                 @if ($type->allowsPhotos())

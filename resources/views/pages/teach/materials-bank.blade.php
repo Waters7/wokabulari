@@ -187,7 +187,7 @@ new #[Title('Bank materi')] class extends Component {
         <form wire:submit="copy" class="space-y-4">
             <flux:heading size="lg">Salin ke sesi</flux:heading>
             @if ($sessions->isEmpty())
-                <flux:text>Belum ada sesi mendatang di kelas ngana.</flux:text>
+                <flux:text>Belum ada sesi mendatang di kelas Anda.</flux:text>
             @else
                 <flux:select wire:model="targetSession" label="Sesi tujuan">
                     @foreach ($sessions as $s)

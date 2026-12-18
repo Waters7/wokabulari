@@ -39,16 +39,16 @@ class RecordDormAttendance
 
         $dormitory = $user->currentDormitory();
         if (! $dormitory) {
-            throw new InvalidArgumentException('Ngana belum ditempatkan di kamar asrama. Hubungi pengelola asrama.');
+            throw new InvalidArgumentException('Kamu belum ditempatkan di kamar asrama. Hubungi pengelola asrama.');
         }
 
         $existing = DormAttendance::query()->where('user_id', $user->id)->whereDate('date', $now->toDateString())->first();
         if ($existing && $existing->status !== DormAttendanceStatus::Rejected) {
-            throw new InvalidArgumentException('Absen asrama malam ini so tercatat ('.$existing->status->label().').');
+            throw new InvalidArgumentException('Absen asrama malam ini sudah tercatat ('.$existing->status->label().').');
         }
 
         if (DormExitPermit::query()->where('user_id', $user->id)->covering($now)->whereIn('status', ['out', 'late_return'])->exists()) {
-            throw new InvalidArgumentException('Ngana tercatat sedang izin keluar. Minta petugas memindai QR saat kembali.');
+            throw new InvalidArgumentException('Kamu tercatat sedang izin keluar. Minta petugas memindai QR saat kembali.');
         }
 
         [$opens, $closes] = $dormitory->checkWindow($now);

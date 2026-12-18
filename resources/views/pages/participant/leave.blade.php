@@ -67,7 +67,7 @@ new #[Title('Izin / sakit')] class extends Component {
         Notification::send(User::query()->whereHas('teachingClassrooms', fn ($c) => $c->whereIn('classrooms.id', $classroomIds))->get(), new LeaveRequestSubmitted($leave));
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Pengajuan terkirim. Semoga lekas beres, neh!');
+        Flux::toast(variant: 'success', text: 'Pengajuan terkirim. Semoga urusanmu lancar!');
     }
 
     public function cancel(int $id): void

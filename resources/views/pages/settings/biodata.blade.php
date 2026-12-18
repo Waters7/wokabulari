@@ -58,7 +58,7 @@ new #[Title('Biodata')] class extends Component {
 
         $profile = $update->handle($user, $validator->validated());
         $this->genderLocked = filled($profile->gender);
-        Flux::toast(variant: 'success', text: 'Biodata tersimpan ('.$profile->biodataCompletion().'% lengkap). Mantap!');
+        Flux::toast(variant: 'success', text: 'Biodata tersimpan ('.$profile->biodataCompletion().'% lengkap).');
     }
 
     public function with(): array
@@ -79,7 +79,7 @@ new #[Title('Biodata')] class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-pages::settings.layout heading="Biodata" subheading="Lengkapi data diri ngana. Data kesehatan hanya dilihat petugas kesehatan & asrama.">
+    <x-pages::settings.layout heading="Biodata" subheading="Lengkapi data dirimu. Data kesehatan hanya dilihat petugas kesehatan & asrama.">
         <div class="mb-6 rounded-2xl bg-white p-4 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800" data-test="biodata-completion">
             <div class="mb-2 flex items-center justify-between text-sm">
                 <span class="font-semibold">Kelengkapan biodata</span>

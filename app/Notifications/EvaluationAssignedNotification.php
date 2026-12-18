@@ -23,7 +23,7 @@ class EvaluationAssignedNotification extends WokabulariNotification
 
     public function body(): string
     {
-        return 'Isi sebelum '.tanggal_jam($this->evaluation->closes_at).' WITA. '.($this->evaluation->is_anonymous ? 'Jawaban ngana anonim.' : '');
+        return 'Isi sebelum '.tanggal_jam($this->evaluation->closes_at).' WITA. '.($this->evaluation->is_anonymous ? 'Jawaban bersifat anonim.' : '');
     }
 
     public function url(): ?string

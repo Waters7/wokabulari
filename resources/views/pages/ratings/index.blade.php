@@ -65,7 +65,7 @@ new #[Title('Rating mingguan')] class extends Component {
         }
 
         $this->target = null;
-        Flux::toast(variant: 'success', text: 'Makasih banyak! Rating ngana so tersimpan.');
+        Flux::toast(variant: 'success', text: 'Terima kasih! Rating kamu tersimpan.');
     }
 
     public function with(RatingTargets $targets): array
@@ -88,7 +88,7 @@ new #[Title('Rating mingguan')] class extends Component {
     @php($pending = $vendors->whereNull('rating')->count() + $teachers->whereNull('rating')->count())
     @if ($pending === 0 && ($vendors->isNotEmpty() || $teachers->isNotEmpty()))
         <flux:callout icon="check-badge" color="green" class="mb-4">
-            <flux:callout.text>Semua rating minggu ini so terisi. Makasih, ngana pe masukan sangat membantu!</flux:callout.text>
+            <flux:callout.text>Semua rating minggu ini sudah terisi. Terima kasih, masukanmu sangat membantu!</flux:callout.text>
         </flux:callout>
     @endif
 
@@ -125,10 +125,10 @@ new #[Title('Rating mingguan')] class extends Component {
                                     <x-star-rating :model="'form.'.$aspect" :label="$label" size="size-6" wire:key="as-{{ $key }}-{{ $aspect }}" />
                                 @endforeach
                             </div>
-                            <flux:textarea wire:model="form.comment" label="Komentar" rows="2" placeholder="Apa yang so bae, apa yang kurang?" />
+                            <flux:textarea wire:model="form.comment" label="Komentar" rows="2" placeholder="Apa yang sudah baik, apa yang kurang?" />
                             <flux:textarea wire:model="form.suggestion" label="Saran" rows="2" />
                             @if ($type === 'teacher')
-                                <flux:switch wire:model="form.is_anonymous" label="Kirim sebagai anonim" description="Pengajar tidak melihat nama ngana. Admin program tetap bisa melihat." />
+                                <flux:switch wire:model="form.is_anonymous" label="Kirim sebagai anonim" description="Pengajar tidak melihat namamu. Admin program tetap bisa melihat." />
                             @endif
                             <div class="flex justify-end gap-2">
                                 <flux:button variant="ghost" wire:click="close">Batal</flux:button>
@@ -140,7 +140,7 @@ new #[Title('Rating mingguan')] class extends Component {
             @empty
                 <x-empty-state :icon="$type === 'vendor' ? 'building-storefront' : 'academic-cap'"
                                :title="$type === 'vendor' ? 'Belum ada vendor minggu ini' : 'Belum ada pengajar kelas'"
-                               :description="$type === 'vendor' ? 'Rating vendor dibuka setelah ada jadwal makan minggu ini.' : 'Rating pengajar dibuka untuk pengajar kelas ngana.'" />
+                               :description="$type === 'vendor' ? 'Rating vendor dibuka setelah ada jadwal makan minggu ini.' : 'Rating pengajar dibuka untuk pengajar kelasmu.'" />
             @endforelse
         </div>
     @endforeach

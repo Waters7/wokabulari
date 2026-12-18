@@ -41,12 +41,12 @@ class RecordDailyAttendance
         $existing = DailyAttendance::query()->where('user_id', $user->id)->whereDate('date', $now->toDateString())->first();
 
         if ($existing && $existing->status !== AttendanceStatus::Rejected) {
-            throw new InvalidArgumentException('Ngana so absen hari ini ('.$existing->status->label().').');
+            throw new InvalidArgumentException('Kamu sudah absen hari ini ('.$existing->status->label().').');
         }
 
         $classroom = $user->activeClassroom();
         if (! $classroom) {
-            throw new InvalidArgumentException('Ngana belum terdaftar di kelas aktif. Hubungi admin program.');
+            throw new InvalidArgumentException('Kamu belum terdaftar di kelas aktif. Hubungi admin program.');
         }
 
         // Jadwal absen diatur per angkatan (hari & jam); divalidasi di server.

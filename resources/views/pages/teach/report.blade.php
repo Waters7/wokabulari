@@ -58,7 +58,7 @@ new #[Title('Laporan mengajar')] class extends Component {
 }; ?>
 
 <div class="mx-auto max-w-2xl">
-    <x-page-header title="Laporan mengajar" subtitle="Ngana tercatat hadir di sesi bila membuat kode kehadiran dan ada peserta yang masuk.">
+    <x-page-header title="Laporan mengajar" subtitle="Anda tercatat hadir di sesi bila membuat kode kehadiran dan ada peserta yang masuk.">
         <x-slot:actions>
             <flux:button icon="arrow-down-tray" wire:click="export">Unduh Excel</flux:button>
         </x-slot:actions>

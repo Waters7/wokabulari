@@ -21,7 +21,7 @@ class SaveGuardianContact
         $phone = Phone::normalize($data['guardian_phone']);
 
         if ($phone && $phone === $participant->phone) {
-            throw new InvalidArgumentException('No. HP orang tua/wali tidak boleh sama dengan No. HP ngana sendiri.');
+            throw new InvalidArgumentException('No. HP orang tua/wali tidak boleh sama dengan No. HP-mu sendiri.');
         }
 
         $profile = $participant->profile()->firstOrCreate([]);

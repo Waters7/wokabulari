@@ -185,7 +185,7 @@ new #[Title('Sesi belajar')] class extends Component {
             } catch (\InvalidArgumentException $e) {
                 throw ValidationException::withMessages(['form.weekdays' => $e->getMessage()]);
             }
-            Flux::toast(variant: 'success', text: $created->count().' sesi dijadwalkan. Mantap!');
+            Flux::toast(variant: 'success', text: $created->count().' sesi dijadwalkan.');
             $this->week = Carbon::parse($this->form['date'])->startOfWeek()->toDateString();
         }
 

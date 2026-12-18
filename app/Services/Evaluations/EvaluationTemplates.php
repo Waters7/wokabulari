@@ -36,11 +36,11 @@ class EvaluationTemplates
             EvaluationCategory::Program => [
                 ['Materi', 'likert', 'Materi pelajaran sesuai kebutuhan kerja/ujian', 'all'],
                 ['Pengajar', 'likert', 'Pengajar menyampaikan materi dengan jelas', 'participant'],
-                ['Metode', 'likert', 'Metode belajar membantu ngana cepat paham', 'participant'],
+                ['Metode', 'likert', 'Metode belajar membantu kamu cepat paham', 'participant'],
                 ['Konsumsi', 'likert', 'Kualitas dan ketepatan waktu konsumsi', 'all'],
                 ['Layanan tim kerja', 'likert', 'Tim kerja tanggap membantu kebutuhan', 'all'],
                 ['Manajemen program', 'likert', 'Jadwal dan informasi program jelas', 'all'],
-                ['Kesiapan', 'likert', 'Program membuat ngana lebih siap bekerja/berangkat', 'participant'],
+                ['Kesiapan', 'likert', 'Program membuat kamu lebih siap bekerja/berangkat', 'participant'],
                 ['Saran', 'text', 'Saran untuk program berikutnya', 'all', null, false],
             ],
             EvaluationCategory::Other => [

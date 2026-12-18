@@ -78,7 +78,7 @@ class SubmitLateAttendance
 
         $classroom = $user->activeClassroom();
         if (! $classroom) {
-            throw new InvalidArgumentException('Ngana belum terdaftar di kelas aktif. Hubungi admin program.');
+            throw new InvalidArgumentException('Kamu belum terdaftar di kelas aktif. Hubungi admin program.');
         }
 
         $reason = trim($reason);

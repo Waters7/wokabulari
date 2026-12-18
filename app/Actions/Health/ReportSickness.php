@@ -175,6 +175,6 @@ class ReportSickness
             return;
         }
 
-        throw new InvalidArgumentException('Ngana hanya bisa melapor untuk diri sendiri atau teman sekamar.');
+        throw new InvalidArgumentException('Kamu hanya bisa melapor untuk diri sendiri atau teman sekamar.');
     }
 }

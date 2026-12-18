@@ -206,7 +206,7 @@ new #[Title('Detail sesi')] class extends Component {
         <flux:callout class="mb-4" data-test="teaching-status"
                       :icon="$teachingStatus === \App\Enums\TeachingStatus::Present ? 'check-circle' : 'clock'"
                       :color="$teachingStatus === \App\Enums\TeachingStatus::Present ? 'green' : 'amber'"
-                      :text="$teachingStatus === \App\Enums\TeachingStatus::Present ? 'Kehadiran mengajar ngana di sesi ini sudah tercatat.' : 'Kode sudah dibuat. Kehadiran mengajar tercatat setelah peserta pertama masuk.'" />
+                      :text="$teachingStatus === \App\Enums\TeachingStatus::Present ? 'Kehadiran mengajar Anda di sesi ini sudah tercatat.' : 'Kode sudah dibuat. Kehadiran mengajar tercatat setelah peserta pertama masuk.'" />
     @endif
 
     @if ($canManage && $needsStartDoc)

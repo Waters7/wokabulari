@@ -38,7 +38,7 @@ new #[Title('Hubungkan anak')] class extends Component {
         }
 
         $this->code = '';
-        Flux::toast(variant: 'success', text: 'Permintaan terkirim. Tunggu verifikasi panitia, neh.');
+        Flux::toast(variant: 'success', text: 'Permintaan terkirim. Mohon tunggu verifikasi panitia.');
     }
 
     public function with(): array

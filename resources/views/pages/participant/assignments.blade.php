@@ -76,7 +76,7 @@ new #[Title('Tugas')] class extends Component {
                 </div>
             </x-card>
         @empty
-            <x-empty-state icon="clipboard-document-check" :title="$tab === 'done' ? 'Belum ada tugas selesai' : 'Tidak ada tugas di sini'" :description="$tab === 'done' ? null : 'Mantap, ngana so beres!'" />
+            <x-empty-state icon="clipboard-document-check" :title="$tab === 'done' ? 'Belum ada tugas selesai' : 'Tidak ada tugas di sini'" :description="$tab === 'done' ? null : 'Semua tugas sudah selesai. Kerja bagus!'" />
         @endforelse
     </div>
 </div>

@@ -215,7 +215,7 @@ new #[Title('Mengerjakan quiz')] class extends Component {
                     this.interval = setInterval(() => this.save(), 10000);
                     document.addEventListener('visibilitychange', this.onVisibility = () => {
                         if (document.hidden) {
-                            $wire.tabSwitched().then(count => this.warning = 'Tercatat meninggalkan halaman quiz ' + count + '×. Tetap di halaman ini, neh.');
+                            $wire.tabSwitched().then(count => this.warning = 'Tercatat meninggalkan halaman quiz ' + count + '×. Tetap di halaman ini.');
                         }
                     });
                 },

@@ -107,7 +107,7 @@ test('peserta mengisi survei anonim sekali, dapat poin, dan pertanyaan khusus pe
         ->and(PointTransaction::query()->where('user_id', $participant->id)->where('event_key', PointEvent::ProgramEvaluation->value)->sum('points'))->toEqual(20);
 
     expect(fn () => app(SubmitEvaluation::class)->handle($evaluation, $participant, [$kelas->id => 5, $asrama->id => 5]))
-        ->toThrow(InvalidArgumentException::class, 'so isi survei ini');
+        ->toThrow(InvalidArgumentException::class, 'sudah diisi');
     $this->actingAs($participant)->get(route('dashboard'))->assertDontSee('data-test="survey-reminder"', false);
 });
 

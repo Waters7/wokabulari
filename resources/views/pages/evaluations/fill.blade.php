@@ -70,8 +70,8 @@ new #[Title('Isi survei')] class extends Component {
     @if ($submitted)
         <x-card class="text-center" data-test="evaluation-thanks">
             <flux:icon.check-badge class="mx-auto size-14 text-woka" />
-            <p class="mt-2 font-display text-xl font-bold">Makasih banyak!</p>
-            <p class="text-sm text-hutan/70 dark:text-santan/70">Jawaban ngana so tersimpan{{ $evaluation->is_anonymous ? ' tanpa nama' : '' }}. Tim kerja akan memakai masukan ini untuk perbaikan.</p>
+            <p class="mt-2 font-display text-xl font-bold">Terima kasih!</p>
+            <p class="text-sm text-hutan/70 dark:text-santan/70">Jawaban sudah tersimpan{{ $evaluation->is_anonymous ? ' tanpa nama' : '' }}. Tim kerja akan memakai masukan ini untuk perbaikan.</p>
             <flux:button class="mt-4" :href="route('evaluations.index')" wire:navigate>Kembali ke daftar survei</flux:button>
         </x-card>
     @elseif (! $open)
@@ -82,7 +82,7 @@ new #[Title('Isi survei')] class extends Component {
             <p class="mb-3 text-sm">{{ $evaluation->description }}</p>
         @endif
         @if ($evaluation->is_anonymous)
-            <flux:callout icon="eye-slash" class="mb-4" text="Survei ini anonim: nama ngana tidak disimpan bersama jawaban." />
+            <flux:callout icon="eye-slash" class="mb-4" text="Survei ini anonim: nama tidak disimpan bersama jawaban." />
         @endif
 
         <form wire:submit="submit" class="space-y-3">
@@ -114,7 +114,7 @@ new #[Title('Isi survei')] class extends Component {
                             @endforeach
                         </flux:radio.group>
                     @else
-                        <flux:textarea wire:model="answers.{{ $question->id }}" rows="3" placeholder="Tulis masukan ngana…" />
+                        <flux:textarea wire:model="answers.{{ $question->id }}" rows="3" placeholder="Tulis masukan…" />
                     @endif
                     <flux:error name="answers.{{ $question->id }}" />
                 </x-card>

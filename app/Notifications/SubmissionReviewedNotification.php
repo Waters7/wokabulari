@@ -26,7 +26,7 @@ class SubmissionReviewedNotification extends WokabulariNotification
         $assignment = $this->submission->assignment;
 
         return $this->submission->status === SubmissionStatus::RevisionRequested
-            ? "{$assignment->title}: pengajar meminta perbaikan. Cek catatannya, neh."
+            ? "{$assignment->title}: pengajar meminta perbaikan. Cek catatannya."
             : "{$assignment->title}: nilai ".angka($this->submission->final_score, 1).' dari '.angka($assignment->max_score).'.';
     }
 

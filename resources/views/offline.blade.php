@@ -17,8 +17,8 @@
 <body>
     <main>
         <img src="/images/brand/logo-mark.svg" alt="">
-        <h1>Ups, sinyal so ilang</h1>
-        <p>Ngana sedang luring. Materi yang sudah pernah dibuka tetap bisa diakses. Coba lagi saat koneksi kembali.</p>
+        <h1>Ups, sinyal hilang</h1>
+        <p>Sedang luring. Materi yang sudah pernah dibuka tetap bisa diakses. Coba lagi saat koneksi kembali.</p>
         <button type="button" onclick="location.reload()">Coba lagi</button>
     </main>
 </body>

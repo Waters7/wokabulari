@@ -20,7 +20,7 @@ class BadgeEarnedNotification extends WokabulariNotification
 
     public function body(): string
     {
-        return ($this->badge->description ?? '').' Mantap, pertahankan! Ketuk untuk membagikannya.';
+        return ($this->badge->description ?? '').' Pertahankan! Ketuk untuk membagikannya.';
     }
 
     public function url(): ?string

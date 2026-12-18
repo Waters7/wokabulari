@@ -352,7 +352,7 @@ new #[Title('Perlu dinilai')] class extends Component {
 
     @if ($view === 'soal')
         @if (! $currentQuiz || $pending->isEmpty())
-            <x-empty-state icon="inbox-stack" title="Tidak ada antrean penilaian" description="Mantap! Semua jawaban sudah dinilai." />
+            <x-empty-state icon="inbox-stack" title="Tidak ada antrean penilaian" description="Semua jawaban sudah dinilai." />
         @else
             {{-- Pilih soal: hanya soal yang masih ada jawaban menunggu --}}
             <div class="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -514,7 +514,7 @@ new #[Title('Perlu dinilai')] class extends Component {
                     </div>
                 </x-card>
             @empty
-                <x-empty-state icon="inbox-stack" title="Tidak ada antrean penilaian" description="Mantap! Semua jawaban sudah dinilai." />
+                <x-empty-state icon="inbox-stack" title="Tidak ada antrean penilaian" description="Semua jawaban sudah dinilai." />
             @endforelse
         </div>
 

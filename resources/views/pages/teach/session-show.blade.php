@@ -153,6 +153,13 @@ new #[Title('Detail sesi')] class extends Component {
         }
 
         $me = auth()->user();
+
+        // Quiz & test yang ditautkan ke sesi ini; pengajar bisa langsung membuat atau import.
+        if ($me->can('quiz.manage') || $me->can('session.view-all')) {
+            $quizCount = \App\Models\Quiz::query()->where('learning_session_id', $this->session->id)->count();
+            $tabs['quiz'] = 'Quiz & test'.($quizCount ? ' ('.$quizCount.')' : '');
+        }
+
         $myCode = $this->session->codes()->where('generated_by', $me->id)->exists();
         $canSeeDocs = $me->can('viewAny', [SessionDocumentation::class, $this->session]);
 
@@ -286,6 +293,11 @@ new #[Title('Detail sesi')] class extends Component {
             @break
         @case('catatan')
             <livewire:session.notes-panel :session="$session" :key="'notes-'.$session->id" />
+            @break
+        @case('quiz')
+            @if (isset($tabs['quiz']))
+                <livewire:session.quizzes-panel :session="$session" :key="'quizzes-'.$session->id" />
+            @endif
             @break
         @default
             <livewire:session.attendance-panel :session="$session" :key="'attendance-'.$session->id.'-'.$session->status->value" />

@@ -1,7 +1,9 @@
 <?php
 
 use App\Actions\Quizzes\ManageQuiz;
+use App\Actions\Quizzes\SaveQuestion;
 use App\Enums\AttemptStatus;
+use App\Enums\QuestionType;
 use App\Enums\QuizStatus;
 use App\Enums\QuizType;
 use App\Http\Requests\QuizRequest;
@@ -10,7 +12,9 @@ use App\Models\QuestionBank;
 use App\Models\Quiz;
 use App\Services\QuizAnalytics;
 use Flux\Flux;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -46,6 +50,15 @@ new #[Title('Detail quiz')] class extends Component {
     public array $dup = [];
 
     public bool $showRelocate = false;
+
+    /** Tulis soal baru langsung dari halaman quiz. */
+    public bool $showWrite = false;
+
+    /** @var array<string, mixed> */
+    public array $qform = [];
+
+    /** Jenis soal yang bisa ditulis di sini; jenis lain (butuh audio/pasangan/nada) lewat Bank soal. */
+    public const WRITE_TYPES = ['multiple_choice', 'true_false', 'short_answer', 'essay'];
 
     /** @var array<string, mixed> */
     public array $relocation = [];
@@ -136,6 +149,143 @@ new #[Title('Detail quiz')] class extends Component {
         $pivot = $this->pivots[$questionId] ?? [];
         $points = is_numeric($pivot['points'] ?? null) ? (float) $pivot['points'] : null;
         $this->run(fn () => $manage->updatePivot($this->quiz, $questionId, $points, $pivot['section'] ?? null), 'Tersimpan.');
+    }
+
+    protected function resetQuestionForm(?string $type = null, ?string $bank = null): void
+    {
+        $this->qform = [
+            'type' => $type ?? QuestionType::MultipleChoice->value,
+            'body' => '',
+            'reading' => '',
+            'points' => 1,
+            'explanation' => '',
+            'options' => array_fill(0, 4, ['body' => '', 'reading' => '']),
+            'correct_index' => 0,
+            'accepted_answers' => [''],
+            'correct_bool' => '1',
+            'bank' => $bank ?? $this->defaultWriteBank(),
+        ];
+    }
+
+    /** Bank soal bahasa kelas ini yang boleh diubah pengajar. */
+    protected function writableBanks(): \Illuminate\Support\Collection
+    {
+        $user = auth()->user();
+
+        return QuestionBank::query()->where('language_id', $this->quiz->classroom->language_id)
+            ->where(fn ($q) => $q->where('teacher_id', $user->id)->orWhereNull('teacher_id'))
+            ->orderBy('name')->get();
+    }
+
+    /** Bank tujuan bawaan: bank yang sedang dipilih bila miliknya, lalu bank bernama quiz ini, selain itu bank baru. */
+    protected function defaultWriteBank(): string
+    {
+        $banks = $this->writableBanks();
+        $bank = $banks->firstWhere('id', $this->bank) ?? $banks->firstWhere('name', Str::limit($this->quiz->title, 250, ''));
+
+        return $bank ? (string) $bank->id : 'new';
+    }
+
+    public function openWrite(): void
+    {
+        $this->authorize('manage', $this->quiz);
+        $this->resetErrorBag();
+        $this->resetQuestionForm();
+        $this->showWrite = true;
+    }
+
+    public function addWriteOption(): void
+    {
+        if (count($this->qform['options']) < 8) {
+            $this->qform['options'][] = ['body' => '', 'reading' => ''];
+        }
+    }
+
+    public function removeWriteOption(int $index): void
+    {
+        if (count($this->qform['options']) <= 2) {
+            return;
+        }
+        unset($this->qform['options'][$index]);
+        $this->qform['options'] = array_values($this->qform['options']);
+        $correct = (int) $this->qform['correct_index'];
+        $this->qform['correct_index'] = $index < $correct ? $correct - 1 : min($correct, count($this->qform['options']) - 1);
+    }
+
+    public function addWriteAccepted(): void
+    {
+        if (count($this->qform['accepted_answers']) < 10) {
+            $this->qform['accepted_answers'][] = '';
+        }
+    }
+
+    /** Simpan soal ke bank soal lalu langsung masukkan ke quiz ini. $again: form tetap terbuka untuk soal berikutnya. */
+    public function saveWrite(bool $again = false): void
+    {
+        $this->authorize('manage', $this->quiz);
+        $this->resetErrorBag();
+
+        if ($this->quiz->attempts()->exists()) {
+            Flux::toast(variant: 'danger', text: 'Soal terkunci karena quiz sudah dikerjakan peserta.');
+
+            return;
+        }
+
+        $data = $this->qform;
+        if (! in_array($data['type'] ?? null, self::WRITE_TYPES, true)) {
+            $this->addError('qform.type', 'Jenis soal ini dibuat lewat Bank soal.');
+
+            return;
+        }
+        foreach ($data['options'] as $i => $option) {
+            $data['options'][$i]['is_correct'] = $i === (int) $data['correct_index'];
+        }
+
+        $validator = Validator::make($data, QuizRequest::questionRules(), [], ['body' => 'pertanyaan', 'points' => 'poin']);
+        if ($validator->fails()) {
+            throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['qform.'.$k => $m])->all());
+        }
+
+        $bank = null;
+        if (($data['bank'] ?? 'new') !== 'new') {
+            $bank = $this->writableBanks()->firstWhere('id', (int) $data['bank']);
+            if (! $bank) {
+                $this->addError('qform.bank', 'Pilih bank soal milik ngana atau bank baru.');
+
+                return;
+            }
+        }
+
+        try {
+            [$bank, $question] = DB::transaction(function () use ($bank, $data) {
+                $classroom = $this->quiz->classroom;
+                $bank ??= QuestionBank::create([
+                    'teacher_id' => auth()->id(),
+                    'language_id' => $classroom->language_id,
+                    'name' => Str::limit($this->quiz->title, 250, ''),
+                    'level' => $classroom->level,
+                    'topic' => $this->quiz->type->label(),
+                ]);
+                $question = app(SaveQuestion::class)->handle($bank, $data);
+                app(ManageQuiz::class)->addQuestions($this->quiz, [$question->id], $this->section);
+
+                return [$bank, $question];
+            });
+        } catch (\InvalidArgumentException $e) {
+            $this->addError('qform.options', $e->getMessage());
+
+            return;
+        }
+
+        $this->quiz->refresh();
+        $this->loadPivots();
+        Flux::toast(variant: 'success', text: 'Soal masuk ke quiz dan tersimpan di bank "'.$bank->name.'".');
+
+        if ($again) {
+            $this->resetQuestionForm($data['type'], (string) $bank->id);
+        } else {
+            $this->showWrite = false;
+        }
     }
 
     public function publish(ManageQuiz $manage): void
@@ -309,6 +459,7 @@ new #[Title('Detail quiz')] class extends Component {
             'tabs' => ['soal' => 'Soal', 'hasil' => 'Hasil', 'analisis' => 'Analisis butir'] + (in_array($this->quiz->type, [QuizType::Pretest, QuizType::Posttest], true) ? ['ngain' => 'N-Gain'] : []),
             'sessionOptions' => $this->showDuplicate || $this->showRelocate ? $this->sessionOptions() : collect(),
             'types' => QuizType::cases(),
+            'writeBanks' => $this->showWrite ? $this->writableBanks() : collect(),
             'gradedCount' => $this->showRelocate ? $this->quiz->attempts()->where('status', AttemptStatus::Graded)->distinct()->count('user_id') : 0,
         ];
 
@@ -347,6 +498,7 @@ new #[Title('Detail quiz')] class extends Component {
         <x-slot:actions>
             <x-status-badge :status="$quiz->type" size="lg" />
             <x-status-badge :status="$quiz->status" size="lg" />
+            <flux:button icon="cog-6-tooth" :href="route('teach.quizzes.index', ['ubah' => $quiz->id])" wire:navigate data-test="quiz-settings">Pengaturan</flux:button>
             <flux:button icon="printer" :href="route('teach.quizzes.print', ['quiz' => $quiz, 'bagian' => $tab === 'hasil' ? 'hasil' : 'soal'])" wire:navigate data-test="quiz-print">Cetak</flux:button>
             <flux:button icon="arrow-down-tray" :href="route('teach.quizzes.excel', $quiz)" data-test="quiz-excel">Excel</flux:button>
             <flux:button icon="document-duplicate" wire:click="openDuplicate" data-test="quiz-duplicate">Duplikat</flux:button>
@@ -368,6 +520,55 @@ new #[Title('Detail quiz')] class extends Component {
 
     @if (session('status'))
         <flux:callout class="mb-4" icon="check-circle" color="green" :text="session('status')" data-test="quiz-show-status" />
+    @endif
+
+    @if ($quiz->session)
+        <a href="{{ route('teach.sessions.show', ['session' => $quiz->session, 'tab' => 'quiz']) }}" wire:navigate data-test="quiz-session-link"
+           class="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-woka hover:underline dark:text-woka-light">
+            <flux:icon.calendar-days variant="micro" />
+            Sesi {{ tanggal($quiz->session->date, 'j M') }} · {{ \Illuminate\Support\Str::limit($quiz->session->topic, 60) }}
+        </a>
+    @endif
+
+    @if ($quiz->status === QuizStatus::Draft)
+        @php
+            $hasQuestions = $questions->isNotEmpty();
+            $closesPast = (bool) $quiz->closes_at?->isPast();
+            $schedule = $quiz->opens_at ? tanggal_jam($quiz->opens_at).($quiz->closes_at ? ' – '.tanggal_jam($quiz->closes_at) : '') : 'tanpa jadwal, langsung dibuka saat terbit';
+            $steps = [
+                ['label' => 'Isi soal', 'done' => $hasQuestions, 'text' => $hasQuestions ? $questions->count().' soal di quiz ini.' : 'Tambah dari bank soal atau tulis soal baru.'],
+                ['label' => 'Cek poin & jadwal', 'done' => $hasQuestions && $totalPoints > 0 && ! $closesPast, 'text' => ($hasQuestions ? 'Total '.angka($totalPoints, 1).' poin · ' : 'Jadwal: ').$schedule.'.'],
+                ['label' => 'Terbitkan', 'done' => false, 'text' => 'Peserta mendapat notifikasi dan bisa mengerjakan sesuai jadwal.'],
+            ];
+        @endphp
+        <x-card class="mb-4" data-test="draft-steps">
+            <p class="mb-3 text-sm font-semibold">Masih draf, belum terlihat peserta.</p>
+            <ol class="grid gap-3 sm:grid-cols-3">
+                @foreach ($steps as $i => $step)
+                    <li class="flex gap-2.5" wire:key="step-{{ $i }}">
+                        <span @class(['grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold', 'bg-woka text-white' => $step['done'], 'ring-1 ring-woka-200 text-hutan/70 dark:ring-hutan-700 dark:text-santan/70' => ! $step['done']])>
+                            @if ($step['done'])
+                                <flux:icon.check variant="micro" /><span class="sr-only">Selesai:</span>
+                            @else
+                                {{ $i + 1 }}
+                            @endif
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold">{{ $step['label'] }}</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $step['text'] }}</p>
+                            @if ($i === 1)
+                                @if ($closesPast)
+                                    <p class="mt-1 text-xs font-semibold text-rica">Waktu tutup sudah lewat. Ubah jadwal sebelum menerbitkan.</p>
+                                @endif
+                                <a href="{{ route('teach.quizzes.index', ['ubah' => $quiz->id]) }}" wire:navigate class="mt-1 inline-block text-xs font-semibold text-woka hover:underline dark:text-woka-light">Ubah jadwal</a>
+                            @elseif ($i === 2 && $hasQuestions)
+                                <flux:button size="sm" variant="primary" icon="paper-airplane" class="mt-2" wire:click="publish" data-test="draft-publish">Terbitkan</flux:button>
+                            @endif
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+        </x-card>
     @endif
 
     <div class="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-white p-1 ring-1 ring-woka-100 dark:bg-hutan-900 dark:ring-hutan-800" role="tablist">
@@ -453,11 +654,21 @@ new #[Title('Detail quiz')] class extends Component {
                         </div>
                     </x-card>
                 @empty
-                    <x-empty-state icon="rectangle-stack" title="Belum ada soal" description="Pilih soal dari bank di panel samping." />
+                    <x-empty-state icon="rectangle-stack" title="Belum ada soal" description="Tulis soal baru atau pilih dari bank soal." />
                 @endforelse
             </div>
 
             @unless ($locked)
+                <div class="space-y-4">
+                <x-card data-test="quiz-write">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-semibold">Tulis soal baru</p>
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">Langsung masuk quiz ini dan tersimpan di bank soal.</p>
+                        </div>
+                        <flux:button variant="primary" icon="pencil-square" wire:click="openWrite" class="shrink-0" data-test="quiz-write-open">Tulis</flux:button>
+                    </div>
+                </x-card>
                 <x-card title="Tambah dari bank soal">
                     <flux:select wire:model.live="bank" class="mb-3">
                         @foreach ($banks as $b)
@@ -492,6 +703,7 @@ new #[Title('Detail quiz')] class extends Component {
                         <flux:button class="mt-3 w-full" variant="primary" icon="plus" wire:click="addSelected">Tambahkan terpilih</flux:button>
                     @endif
                 </x-card>
+                </div>
             @endunless
         </div>
     @elseif ($tab === 'hasil')
@@ -642,4 +854,87 @@ new #[Title('Detail quiz')] class extends Component {
             </div>
         </form>
     </flux:modal>
+    @unless ($locked)
+        <flux:modal wire:model.self="showWrite" class="w-full max-w-xl">
+            @if ($showWrite)
+                <form wire:submit="saveWrite" class="space-y-4" data-test="quiz-write-form">
+                    <div>
+                        <flux:heading size="lg">Tulis soal baru</flux:heading>
+                        <flux:text class="mt-1">Soal masuk ke quiz ini dan tersimpan di bank soal untuk dipakai lagi.</flux:text>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <flux:select wire:model.live="qform.type" label="Jenis" class="sm:col-span-2">
+                            @foreach ($this::WRITE_TYPES as $writeType)
+                                <flux:select.option :value="$writeType">{{ QuestionType::from($writeType)->label() }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:input wire:model="qform.points" type="number" step="0.5" min="0.5" label="Poin" />
+                    </div>
+                    <flux:textarea wire:model="qform.body" label="Pertanyaan" rows="3" :placeholder="$isCjk ? 'Contoh: 你好吗？' : 'Tulis pertanyaan…'" />
+                    @if ($isCjk)
+                        <flux:input wire:model="qform.reading" :label="'Bacaan ('.($quiz->classroom->language->reading_label ?? 'opsional').')'" />
+                    @endif
+
+                    @switch($qform['type'])
+                        @case('multiple_choice')
+                            <fieldset class="space-y-2">
+                                <legend class="mb-2 text-sm font-semibold">Opsi jawaban (pilih yang benar)</legend>
+                                @foreach ($qform['options'] as $i => $option)
+                                    <div class="flex items-center gap-2" wire:key="wopt-{{ $i }}">
+                                        <input type="radio" wire:model="qform.correct_index" value="{{ $i }}" class="size-5 shrink-0 accent-woka" aria-label="Opsi {{ chr(65 + $i) }} benar">
+                                        <div class="min-w-0 flex-1"><flux:input wire:model="qform.options.{{ $i }}.body" placeholder="Opsi {{ chr(65 + $i) }}" /></div>
+                                        @if ($isCjk)
+                                            <div class="w-24 shrink-0 sm:w-32"><flux:input wire:model="qform.options.{{ $i }}.reading" placeholder="Bacaan" /></div>
+                                        @endif
+                                        @if (count($qform['options']) > 2)
+                                            <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeWriteOption({{ $i }})" aria-label="Hapus opsi {{ chr(65 + $i) }}" />
+                                        @endif
+                                    </div>
+                                @endforeach
+                                @if (count($qform['options']) < 8)
+                                    <flux:button size="sm" icon="plus" wire:click="addWriteOption">Opsi</flux:button>
+                                @endif
+                            </fieldset>
+                            @break
+                        @case('true_false')
+                            <flux:radio.group wire:model="qform.correct_bool" label="Jawaban benar" variant="segmented">
+                                <flux:radio value="1">Benar</flux:radio>
+                                <flux:radio value="0">Salah</flux:radio>
+                            </flux:radio.group>
+                            @break
+                        @case('short_answer')
+                            <div class="space-y-2">
+                                <p class="text-sm font-semibold">Jawaban yang diterima (huruf besar/kecil & tanda baca akhir diabaikan)</p>
+                                @foreach ($qform['accepted_answers'] as $i => $accepted)
+                                    <flux:input wire:model="qform.accepted_answers.{{ $i }}" wire:key="wacc-{{ $i }}" placeholder="Jawaban {{ $i + 1 }}" />
+                                @endforeach
+                                <flux:button size="sm" icon="plus" wire:click="addWriteAccepted">Jawaban lain</flux:button>
+                            </div>
+                            @break
+                        @default
+                            <flux:callout icon="information-circle" text="Soal esai dinilai pengajar lewat menu Perlu Dinilai." />
+                    @endswitch
+                    <flux:error name="qform.options" />
+
+                    <flux:textarea wire:model="qform.explanation" label="Pembahasan (opsional, tampil setelah hasil dirilis)" rows="2" />
+
+                    <flux:select wire:model="qform.bank" label="Simpan di bank soal">
+                        @foreach ($writeBanks as $writeBank)
+                            <flux:select.option :value="(string) $writeBank->id">{{ $writeBank->name }}</flux:select.option>
+                        @endforeach
+                        <flux:select.option value="new">Bank baru: {{ \Illuminate\Support\Str::limit($quiz->title, 60) }}</flux:select.option>
+                    </flux:select>
+                    <p class="text-xs text-hutan/60 dark:text-santan/60">
+                        Soal menyimak, menjodohkan, nada, dan berbicara dibuat lewat <a href="{{ route('teach.questions.index') }}" wire:navigate class="font-semibold text-woka">Bank soal</a>.
+                    </p>
+
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                        <flux:button wire:click="saveWrite(true)" data-test="quiz-write-again">Simpan & tulis lagi</flux:button>
+                        <flux:button type="submit" variant="primary" data-test="quiz-write-save">Simpan</flux:button>
+                    </div>
+                </form>
+            @endif
+        </flux:modal>
+    @endunless
 </div>

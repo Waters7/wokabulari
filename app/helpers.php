@@ -6,7 +6,7 @@ use Illuminate\Support\Carbon;
 
 if (! function_exists('tanggal')) {
     /**
-     * Format tanggal singkat Indonesia, contoh: 24 Okt 2026.
+     * Format tanggal singkat sesuai bahasa antarmuka, contoh: 24 Okt 2026 (en: 24 Oct 2026).
      */
     function tanggal(CarbonInterface|string|null $date, string $format = 'j M Y'): string
     {
@@ -16,7 +16,7 @@ if (! function_exists('tanggal')) {
 
         $date = $date instanceof CarbonInterface ? $date : Carbon::parse($date);
 
-        return $date->locale('id')->translatedFormat($format);
+        return $date->locale(app()->getLocale())->translatedFormat($format);
     }
 }
 

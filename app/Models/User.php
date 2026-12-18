@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\Role;
 use App\Enums\StaffUnit;
+use App\Support\Locale;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -23,14 +25,14 @@ use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, LogsActivity, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name', 'email', 'username', 'phone', 'password', 'photo_path',
-        'is_active', 'receives_meals', 'must_change_password', 'leaderboard_anonymous', 'consented_at', 'consent_version', 'last_login_at',
+        'is_active', 'receives_meals', 'must_change_password', 'leaderboard_anonymous', 'locale', 'consented_at', 'consent_version', 'last_login_at',
     ];
 
     protected $attributes = [
@@ -250,6 +252,12 @@ class User extends Authenticatable
     public function isRole(Role $role): bool
     {
         return $this->hasRole($role->value);
+    }
+
+    /** Bahasa notifikasi & antarmuka pengguna ini (dipakai otomatis oleh notifikasi Laravel). */
+    public function preferredLocale(): string
+    {
+        return Locale::isSupported($this->locale) ? $this->locale : config('app.locale');
     }
 
     public function isParticipant(): bool

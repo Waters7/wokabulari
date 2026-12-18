@@ -92,6 +92,7 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
     /** Excel dari tab yang sedang dibuka. */
     public function export(QuizCombination $combiner, ReportCard $cards)
     {
+        \App\Support\Locale::apply('id'); // dokumen resmi selalu berbahasa Indonesia
         $classroom = $this->currentClassroom();
         abort_unless($classroom, 404);
         $this->authorize('viewScores', $classroom);

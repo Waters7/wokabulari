@@ -20,6 +20,7 @@
                 </div>
 
                 <footer class="mt-14 space-y-5">
+                    <x-locale-switcher />
                     <x-partner-logos minimal />
                     <p class="text-center text-[11px] leading-relaxed text-hutan/45 dark:text-santan/40">
                         <span class="font-semibold">Wokabulari versi {{ config('wokabulari.version') }}</span>

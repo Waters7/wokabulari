@@ -39,6 +39,7 @@ new #[Title('Laporan mengajar')] class extends Component {
 
     public function export(ReportBuilder $builder)
     {
+        \App\Support\Locale::apply('id'); // dokumen resmi selalu berbahasa Indonesia
         $report = $this->report($builder);
         $from = ReportPeriod::from($this->period)->range($this->date)[0];
 

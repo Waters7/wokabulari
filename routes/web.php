@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
@@ -7,6 +8,7 @@ Route::get('/', fn () => auth()->check()
     : redirect()->route('login'))->name('home');
 
 Route::view('offline', 'offline')->name('offline');
+Route::post('bahasa', LocaleController::class)->name('locale.update');
 
 require __DIR__.'/public.php';
 

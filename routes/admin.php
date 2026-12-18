@@ -15,7 +15,7 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::livewire('kelas/{classroom}', 'pages::master.classroom-show')->name('classrooms.show')->middleware('can:classroom.manage');
     Route::livewire('peserta', 'pages::master.participants')->name('participants')->middleware('can:participant.view');
     Route::livewire('peserta/{user}', 'pages::master.participant-show')->name('participants.show')->middleware('can:participant.view');
-    Route::get('peserta-template', ParticipantTemplateController::class)->name('participants.template')->middleware('can:participant.manage');
+    Route::get('peserta-template', ParticipantTemplateController::class)->name('participants.template')->middleware(['can:participant.manage', 'locale.document']);
     Route::livewire('pengguna', 'pages::master.users')->name('users')->middleware('can:user.manage');
     Route::livewire('asrama', 'pages::master.dormitories')->name('dormitories')->middleware('can:dormitory.manage');
     Route::livewire('asrama/{dormitory}', 'pages::master.dormitory-show')->name('dormitories.show')->middleware('can:dormitory.manage');

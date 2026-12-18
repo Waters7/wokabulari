@@ -23,13 +23,13 @@ Route::prefix('mengajar')->name('teach.')->group(function () {
 
     Route::middleware('can:quiz.manage')->group(function () {
         Route::livewire('bank-soal', 'pages::teach.question-banks')->name('questions.index');
-        Route::get('bank-soal/template', QuestionTemplateController::class)->name('questions.template');
+        Route::get('bank-soal/template', QuestionTemplateController::class)->name('questions.template')->middleware('locale.document');
         Route::livewire('bank-soal/{bank}', 'pages::teach.question-bank')->name('questions.bank');
         Route::livewire('quiz', 'pages::teach.quizzes')->name('quizzes.index');
-        Route::get('quiz/templat-import', QuizTemplateController::class)->name('quizzes.template');
+        Route::get('quiz/templat-import', QuizTemplateController::class)->name('quizzes.template')->middleware('locale.document');
         Route::livewire('quiz/{quiz}', 'pages::teach.quiz-show')->name('quizzes.show');
-        Route::livewire('quiz/{quiz}/cetak', 'pages::teach.quiz-print')->name('quizzes.print');
-        Route::get('quiz/{quiz}/excel', QuizPaperExportController::class)->name('quizzes.excel');
+        Route::livewire('quiz/{quiz}/cetak', 'pages::teach.quiz-print')->name('quizzes.print')->middleware('locale.document');
+        Route::get('quiz/{quiz}/excel', QuizPaperExportController::class)->name('quizzes.excel')->middleware('locale.document');
         Route::livewire('perlu-dinilai', 'pages::teach.grading')->name('grading');
     });
 
@@ -37,7 +37,7 @@ Route::prefix('mengajar')->name('teach.')->group(function () {
     Route::middleware('permission:quiz.manage|session.view-all')->group(function () {
         Route::livewire('rekap-nilai', 'pages::teach.score-recap')->name('score-recap');
         Route::livewire('rapor/{classroom}/{user}', 'pages::teach.report-card')->name('report-card');
-        Route::get('rapor/{classroom}/{user}/pdf', ReportCardPdfController::class)->name('report-card.pdf');
+        Route::get('rapor/{classroom}/{user}/pdf', ReportCardPdfController::class)->name('report-card.pdf')->middleware('locale.document');
     });
 });
 
@@ -46,5 +46,5 @@ Route::prefix('kelola')->name('manage.')->group(function () {
     Route::livewire('absen', 'pages::manage.attendance')->name('attendance.index')->middleware('can:attendance.approve');
     Route::livewire('izin', 'pages::manage.leave')->name('leave.index')->middleware('can:leave.approve');
     Route::livewire('kosakata', 'pages::manage.words')->name('words.index')->middleware('can:word.manage');
-    Route::get('kosakata/template', VocabularyTemplateController::class)->name('words.template')->middleware('can:word.manage');
+    Route::get('kosakata/template', VocabularyTemplateController::class)->name('words.template')->middleware(['can:word.manage', 'locale.document']);
 });

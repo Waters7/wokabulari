@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Middleware\DocumentLocale;
 use App\Http\Middleware\EnsureConsent;
 use App\Http\Middleware\EnsureGuardianContact;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,12 +30,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'guardian.contact' => EnsureGuardianContact::class,
             'active' => EnsureUserIsActive::class,
             'password.changed' => EnsurePasswordChanged::class,
+            'locale.document' => DocumentLocale::class,
         ]);
 
         // Di belakang Caddy/tunnel: percayai proxy agar skema https terdeteksi.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
 
-        $middleware->web(append: [SecurityHeaders::class]);
+        $middleware->web(append: [SecurityHeaders::class, SetLocale::class]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));

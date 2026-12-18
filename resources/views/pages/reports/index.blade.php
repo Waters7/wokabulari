@@ -156,6 +156,7 @@ new #[Title('Pusat laporan')] class extends Component {
 
     public function export(ReportBuilder $builder)
     {
+        \App\Support\Locale::apply('id'); // dokumen resmi selalu berbahasa Indonesia
         abort_unless(auth()->user()->can('report.export'), 403);
         $report = $this->permitted($this->report($builder));
 
@@ -169,6 +170,7 @@ new #[Title('Pusat laporan')] class extends Component {
     /** PDF berkop (A4 mendatar): tabel yang sama dengan layar, kop Poltekkes dan waktu cetak di setiap halaman. */
     public function exportPdf(ReportBuilder $builder)
     {
+        \App\Support\Locale::apply('id'); // dokumen resmi selalu berbahasa Indonesia
         abort_unless(auth()->user()->can('report.export'), 403);
         @set_time_limit(300);
 
@@ -198,6 +200,7 @@ new #[Title('Pusat laporan')] class extends Component {
      */
     public function exportReceipts(MealReceiptRoll $roll)
     {
+        \App\Support\Locale::apply('id'); // dokumen resmi selalu berbahasa Indonesia
         abort_unless(auth()->user()->can('report.export') && ReportType::MealReceipts->allows(auth()->user()), 403);
         @set_time_limit(300);
 
@@ -246,6 +249,7 @@ new #[Title('Pusat laporan')] class extends Component {
     /** Semua jenis laporan yang boleh dilihat pengguna, satu berkas Excel, untuk rentang & cakupan yang sama. */
     public function exportAll(ReportBuilder $builder)
     {
+        \App\Support\Locale::apply('id'); // dokumen resmi selalu berbahasa Indonesia
         abort_unless(auth()->user()->can('report.export'), 403);
         @set_time_limit(300);
 

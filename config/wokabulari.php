@@ -9,6 +9,15 @@ return [
     'version' => '1.36.0',
 
     /*
+    | Bahasa antarmuka yang bisa dipilih pengguna (Pengaturan → Tampilan, atau halaman masuk).
+    | Dokumen resmi (PDF/Excel) tetap berbahasa Indonesia.
+    */
+    'locales' => [
+        'id' => 'Bahasa Indonesia',
+        'en' => 'English',
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Verifikasi wajah & geofence
     |--------------------------------------------------------------------------

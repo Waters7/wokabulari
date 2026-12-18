@@ -29,6 +29,7 @@ new #[Title('Cetak quiz')] class extends Component {
 
     public function with(QuizPaper $paper, GradeService $grades): array
     {
+        \App\Support\Locale::apply('id'); // dokumen resmi selalu berbahasa Indonesia
         $questions = $paper->questions($this->quiz);
 
         return [

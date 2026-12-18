@@ -7,6 +7,7 @@ use App\Enums\QuizStatus;
 use App\Enums\QuizType;
 use App\Enums\ReadingDisplay;
 use App\Enums\ResultVisibility;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -78,6 +79,38 @@ class Quiz extends Model
     public function attempts(): HasMany
     {
         return $this->hasMany(QuizAttempt::class);
+    }
+
+    /**
+     * Sudah lewat: ditutup, atau terbit dan waktu tutupnya terlewati. Draf tidak pernah termasuk.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeEnded(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->where('status', QuizStatus::Closed)
+            ->orWhere(fn (Builder $p) => $p->where('status', QuizStatus::Published)->where('closes_at', '<', now())));
+    }
+
+    /**
+     * Kebalikan scopeEnded: draf, serta quiz terbit yang belum tutup.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeNotEnded(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->where('status', QuizStatus::Draft)
+            ->orWhere(fn (Builder $p) => $p->where('status', QuizStatus::Published)
+                ->where(fn (Builder $c) => $c->whereNull('closes_at')->orWhere('closes_at', '>=', now()))));
+    }
+
+    /** Tanggal acuan untuk mengelompokkan per minggu: jadwal buka, atau tanggal dibuat bila tanpa jadwal. */
+    public function weekDate(): CarbonInterface
+    {
+        $date = $this->opens_at ?? $this->created_at;
+
+        // Model yang belum disimpan belum punya created_at.
+        return $date instanceof CarbonInterface ? $date : now();
     }
 
     public function scopeVisibleTo(Builder $query, User $user): void

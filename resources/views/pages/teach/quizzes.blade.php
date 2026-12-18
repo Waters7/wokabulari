@@ -11,8 +11,10 @@ use App\Http\Requests\QuizRequest;
 use App\Models\Classroom;
 use App\Models\LearningSession;
 use App\Models\Quiz;
+use App\Support\Week;
 use Flux\Flux;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -30,12 +32,28 @@ new #[Title('Quiz & ujian')] class extends Component {
     #[Url]
     public string $type = '';
 
+    /** current = terbit & belum tutup, draft = draf, past = sudah lewat */
+    #[Url]
+    public string $tab = 'current';
+
     public bool $showForm = false;
 
     public ?int $editingId = null;
 
     /** @var array<string, mixed> */
     public array $form = [];
+
+    /** Bagian "Pengaturan lain" di form quiz (jarang diubah). */
+    public bool $showMore = false;
+
+    /** Pengaturan dibuka dari halaman quiz: setelah disimpan kembali ke sana. */
+    public bool $backToQuiz = false;
+
+    /** Judul usulan terakhir; judul hanya diganti otomatis selama belum diketik sendiri. */
+    public string $titleSuggestion = '';
+
+    /** Kolom yang dilipat di "Pengaturan lain". */
+    public const ADVANCED = ['instructions', 'aspect', 'max_attempts', 'passing_score', 'score_scale', 'result_visibility', 'reading_display', 'shuffle_questions', 'shuffle_options'];
 
     public bool $showImport = false;
 
@@ -51,6 +69,103 @@ new #[Title('Quiz & ujian')] class extends Component {
     public function mount(): void
     {
         $this->resetForm();
+
+        if (! in_array($this->tab, ['current', 'draft', 'past'], true)) {
+            $this->tab = 'current';
+        }
+
+        $this->openFromLink();
+    }
+
+    /**
+     * Tautan dari halaman sesi atau quiz langsung membuka form:
+     * ?buat=pretest&sesi=ID (quiz baru), ?impor=1&sesi=ID (import Excel), ?ubah=ID (pengaturan quiz).
+     */
+    protected function openFromLink(): void
+    {
+        $user = auth()->user();
+        $sessionId = request()->integer('sesi');
+        $session = $sessionId ? LearningSession::query()->forTeacher($user)->find($sessionId) : null;
+        if ($session && ! $this->classrooms()->contains('id', $session->classroom_id)) {
+            $session = null;
+        }
+
+        $editId = request()->integer('ubah');
+        $type = QuizType::tryFrom(request()->string('buat')->toString());
+
+        if ($editId && ($quiz = Quiz::find($editId)) && $user->can('update', $quiz)) {
+            $this->edit($quiz->id);
+            $this->backToQuiz = true;
+        } elseif ($type && $user->can('create', Quiz::class)) {
+            $this->create();
+            $this->form['type'] = $type->value;
+            $this->updatedFormType($type->value);
+            if ($session) {
+                $this->form = array_merge($this->form, ['classroom_id' => $session->classroom_id, 'learning_session_id' => $session->id], $this->scheduleFrom($session, $type));
+            }
+            $this->suggestTitle();
+        } elseif (request()->boolean('impor') && $user->can('create', Quiz::class)) {
+            $this->openImport();
+            if ($session) {
+                $this->importForm = array_merge($this->importForm, ['classroom_id' => $session->classroom_id, 'learning_session_id' => $session->id], $this->scheduleFrom($session, QuizType::Pretest));
+            }
+        }
+    }
+
+    /**
+     * Jadwal awal mengikuti sesi yang belum lewat: dibuka saat sesi mulai; pretest/posttest
+     * ditutup saat sesi selesai, quiz lain dua hari kemudian. Pengajar tetap bisa mengubahnya.
+     *
+     * @return array{opens_at?: string, closes_at?: string}
+     */
+    protected function scheduleFrom(LearningSession $session, QuizType $type): array
+    {
+        if ($session->endsAt()->isPast()) {
+            return [];
+        }
+
+        $closes = in_array($type, [QuizType::Pretest, QuizType::Posttest], true)
+            ? $session->endsAt()
+            : $session->date->copy()->addDays(2)->setTime(22, 0);
+
+        return ['opens_at' => $session->startsAt()->format('Y-m-d\TH:i'), 'closes_at' => $closes->format('Y-m-d\TH:i')];
+    }
+
+    /** Usulan judul dari jenis dan topik sesi, mis. "Pretest: Merawat Lansia". */
+    protected function suggestTitle(): void
+    {
+        if ($this->editingId) {
+            return;
+        }
+
+        $type = QuizType::tryFrom((string) ($this->form['type'] ?? ''));
+        $sessionId = filled($this->form['learning_session_id'] ?? null) ? (int) $this->form['learning_session_id'] : null;
+        $session = $sessionId ? LearningSession::query()->forTeacher(auth()->user())->find($sessionId) : null;
+        $suggestion = $type && $session ? Str::limit($type->label().': '.$session->topic, 250, '') : '';
+
+        if (in_array(trim((string) ($this->form['title'] ?? '')), ['', $this->titleSuggestion], true)) {
+            $this->form['title'] = $suggestion;
+        }
+        $this->titleSuggestion = $suggestion;
+    }
+
+    public function updatedFormLearningSessionId(): void
+    {
+        $this->suggestTitle();
+    }
+
+    public function updatedFormClassroomId(): void
+    {
+        // Sesi milik kelas lain tidak berlaku lagi.
+        $this->form['learning_session_id'] = '';
+        $this->suggestTitle();
+    }
+
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['tab', 'classroom', 'type'], true)) {
+            $this->resetPage();
+        }
     }
 
     protected function classrooms()
@@ -96,6 +211,8 @@ new #[Title('Quiz & ujian')] class extends Component {
             $this->form['duration_minutes'] = 40;
             $this->form['reading_display'] = ReadingDisplay::Hidden->value;
         }
+
+        $this->suggestTitle();
     }
 
     public function create(): void
@@ -104,6 +221,9 @@ new #[Title('Quiz & ujian')] class extends Component {
         $this->resetErrorBag();
         $this->editingId = null;
         $this->resetForm();
+        $this->titleSuggestion = '';
+        $this->showMore = false;
+        $this->backToQuiz = false;
         $this->showForm = true;
     }
 
@@ -131,6 +251,9 @@ new #[Title('Quiz & ujian')] class extends Component {
             'reading_display' => $quiz->reading_display->value,
             'score_scale' => $quiz->score_scale,
         ];
+        $this->titleSuggestion = '';
+        $this->showMore = false;
+        $this->backToQuiz = false;
         $this->showForm = true;
     }
 
@@ -142,6 +265,9 @@ new #[Title('Quiz & ujian')] class extends Component {
 
         $validator = Validator::make($this->form, QuizRequest::rulesFor(), [], ['classroom_id' => 'kelas', 'title' => 'judul', 'opens_at' => 'waktu buka', 'closes_at' => 'waktu tutup', 'duration_minutes' => 'durasi', 'max_attempts' => 'jumlah percobaan', 'passing_score' => 'nilai lulus']);
         if ($validator->fails()) {
+            // Kesalahan di kolom yang dilipat: buka "Pengaturan lain" agar terlihat.
+            $this->showMore = $this->showMore || $validator->errors()->hasAny(self::ADVANCED);
+
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => ['form.'.$k => $m])->all());
         }
 
@@ -160,6 +286,13 @@ new #[Title('Quiz & ujian')] class extends Component {
 
         if (! $quiz) {
             $this->redirectRoute('teach.quizzes.show', ['quiz' => $saved, 'tab' => 'soal'], navigate: true);
+
+            return;
+        }
+
+        if ($this->backToQuiz) {
+            session()->flash('status', 'Pengaturan quiz tersimpan.');
+            $this->redirectRoute('teach.quizzes.show', ['quiz' => $quiz], navigate: true);
 
             return;
         }
@@ -208,7 +341,7 @@ new #[Title('Quiz & ujian')] class extends Component {
         abort_unless($classroom, 403);
 
         $sessionId = filled($this->importForm['learning_session_id'] ?? null) ? (int) $this->importForm['learning_session_id'] : null;
-        if ($sessionId && ! $this->sessionsFor($classroom->id)->contains('id', $sessionId)) {
+        if ($sessionId && ! $this->sessionsFor($classroom->id, $sessionId)->contains('id', $sessionId)) {
             $this->addError('importForm.learning_session_id', 'Sesi tidak ditemukan di kelas ini.');
 
             return;
@@ -237,13 +370,21 @@ new #[Title('Quiz & ujian')] class extends Component {
      *
      * @return \Illuminate\Support\Collection<int, LearningSession>
      */
-    protected function sessionsFor(?int $classroomId): \Illuminate\Support\Collection
+    protected function sessionsFor(?int $classroomId, ?int $include = null): \Illuminate\Support\Collection
     {
         if (! $classroomId) {
             return collect();
         }
 
-        return LearningSession::query()->forTeacher(auth()->user())->where('classroom_id', $classroomId)->orderByDesc('date')->limit(40)->get();
+        $query = fn () => LearningSession::query()->forTeacher(auth()->user())->where('classroom_id', $classroomId);
+        $sessions = $query()->orderByDesc('date')->limit(40)->get();
+
+        // Sesi yang sudah dipilih (mis. dari tautan halaman sesi) tetap ada di pilihan walau lebih lama.
+        if ($include && ! $sessions->contains('id', $include) && ($extra = $query()->find($include))) {
+            $sessions->push($extra);
+        }
+
+        return $sessions;
     }
 
     public function delete(int $id, ManageQuiz $manage): void
@@ -268,18 +409,35 @@ new #[Title('Quiz & ujian')] class extends Component {
     {
         $classrooms = $this->classrooms();
 
+        $base = fn () => Quiz::query()
+            ->whereIn('classroom_id', $classrooms->pluck('id'))
+            ->when($this->classroom, fn ($q) => $q->where('classroom_id', $this->classroom))
+            ->when($this->type, fn ($q) => $q->where('type', $this->type));
+
+        // Berjalan: minggu terdekat di atas. Sudah lewat: yang terakhir di atas.
+        // Draf tidak dikelompokkan per minggu; jadwalnya ditentukan pengajar saat menerbitkan.
+        $scope = fn ($q, string $tab) => match ($tab) {
+            'past' => $q->ended(),
+            'draft' => $q->where('status', QuizStatus::Draft),
+            default => $q->notEnded()->where('status', QuizStatus::Published),
+        };
+        $direction = $this->tab === 'current' ? 'asc' : 'desc';
+        $quizzes = $scope($base(), $this->tab)
+            ->with('classroom')
+            ->withCount(['questions', 'attempts as finished_count' => fn ($q) => $q->where('status', '!=', 'in_progress'), 'attempts as pending_count' => fn ($q) => $q->where('status', 'needs_grading')])
+            ->when($this->tab === 'draft', fn ($q) => $q->latest('updated_at'), fn ($q) => $q->orderByRaw('COALESCE(opens_at, created_at) '.$direction))
+            ->orderBy('id', $direction)
+            ->paginate(15);
+
         return [
-            'quizzes' => Quiz::query()
-                ->with('classroom')
-                ->withCount(['questions', 'attempts as finished_count' => fn ($q) => $q->where('status', '!=', 'in_progress'), 'attempts as pending_count' => fn ($q) => $q->where('status', 'needs_grading')])
-                ->whereIn('classroom_id', $classrooms->pluck('id'))
-                ->when($this->classroom, fn ($q) => $q->where('classroom_id', $this->classroom))
-                ->when($this->type, fn ($q) => $q->where('type', $this->type))
-                ->latest()
-                ->paginate(15),
+            'quizzes' => $quizzes,
+            'weeks' => $this->tab === 'draft'
+                ? collect(['' => $quizzes->getCollection()])->filter->isNotEmpty()
+                : $quizzes->getCollection()->groupBy(fn (Quiz $quiz) => Week::label($quiz->weekDate())),
+            'counts' => collect(['current', 'draft', 'past'])->mapWithKeys(fn (string $tab) => [$tab => $scope($base(), $tab)->count()])->all(),
             'classrooms' => $classrooms,
-            'sessions' => $this->sessionsFor(filled($this->form['classroom_id'] ?? null) ? (int) $this->form['classroom_id'] : null),
-            'importSessions' => $this->showImport ? $this->sessionsFor(filled($this->importForm['classroom_id'] ?? null) ? (int) $this->importForm['classroom_id'] : null) : collect(),
+            'sessions' => $this->sessionsFor(filled($this->form['classroom_id'] ?? null) ? (int) $this->form['classroom_id'] : null, filled($this->form['learning_session_id'] ?? null) ? (int) $this->form['learning_session_id'] : null),
+            'importSessions' => $this->showImport ? $this->sessionsFor(filled($this->importForm['classroom_id'] ?? null) ? (int) $this->importForm['classroom_id'] : null, filled($this->importForm['learning_session_id'] ?? null) ? (int) $this->importForm['learning_session_id'] : null) : collect(),
             'types' => QuizType::cases(),
             'aspects' => LanguageAspect::cases(),
             'visibilities' => ResultVisibility::cases(),
@@ -302,6 +460,12 @@ new #[Title('Quiz & ujian')] class extends Component {
         <flux:callout class="mb-4" icon="check-circle" color="green" :text="session('status')" data-test="quiz-status" />
     @endif
 
+    <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-3" aria-label="Tampilkan quiz" data-test="quiz-tabs">
+        <flux:radio value="current" class="px-2!" :label="'Berjalan ('.$counts['current'].')'" />
+        <flux:radio value="draft" class="px-2!" :label="'Draf ('.$counts['draft'].')'" />
+        <flux:radio value="past" class="px-2!" :label="'Sudah lewat ('.$counts['past'].')'" />
+    </flux:radio.group>
+
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
         <flux:select wire:model.live="classroom">
             <flux:select.option value="">Semua kelas saya</flux:select.option>
@@ -317,28 +481,43 @@ new #[Title('Quiz & ujian')] class extends Component {
         </flux:select>
     </div>
 
-    <div class="space-y-2">
-        @forelse ($quizzes as $quiz)
-            {{-- Tombol pengaturan di luar tautan kartu agar tidak ikut membuka halaman quiz. --}}
-            <x-card wire:key="qz-{{ $quiz->id }}" class="transition hover:ring-woka-200 hover:shadow-sm">
-                <div class="flex items-start justify-between gap-2">
-                    <a href="{{ route('teach.quizzes.show', $quiz) }}" wire:navigate class="min-w-0 flex-1">
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $quiz->classroom->label() }} · {{ $quiz->opens_at ? tanggal_jam($quiz->opens_at) : 'Tanpa jadwal' }}{{ $quiz->closes_at ? ' – '.tanggal_jam($quiz->closes_at) : '' }}</p>
-                        <p class="font-display text-lg font-bold">{{ $quiz->title }}</p>
-                        <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                            <x-status-badge :status="$quiz->type" />
-                            <x-status-badge :status="$quiz->status" />
-                            <span>{{ $quiz->questions_count }} soal · {{ $quiz->duration_minutes }} menit · {{ $quiz->finished_count }} mengerjakan</span>
-                            @if ($quiz->pending_count)<flux:badge size="sm" color="amber">{{ $quiz->pending_count }} perlu dinilai</flux:badge>@endif
-                        </div>
-                    </a>
-                    <flux:button size="sm" variant="ghost" icon="cog-6-tooth" wire:click="edit({{ $quiz->id }})" aria-label="Pengaturan" class="shrink-0" />
-                </div>
-            </x-card>
-        @empty
-            <x-empty-state icon="pencil-square" title="Belum ada quiz" />
-        @endforelse
-    </div>
+    @foreach ($weeks as $week => $items)
+        @if ($week !== '')
+            <h2 @class(['mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60', 'mt-5' => ! $loop->first]) data-test="quiz-week">{{ $week }}</h2>
+        @else
+            <p class="mb-2 text-sm text-hutan/60 dark:text-santan/60">Draf belum terlihat peserta. Atur jadwalnya, lalu Terbitkan.</p>
+        @endif
+        <div class="space-y-2">
+            @foreach ($items as $quiz)
+                {{-- Tombol pengaturan di luar tautan kartu agar tidak ikut membuka halaman quiz. --}}
+                <x-card wire:key="qz-{{ $quiz->id }}" class="transition hover:ring-woka-200 hover:shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <a href="{{ route('teach.quizzes.show', $quiz) }}" wire:navigate class="min-w-0 flex-1">
+                            <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $quiz->classroom->label() }} · {{ $quiz->opens_at ? tanggal_jam($quiz->opens_at) : 'Tanpa jadwal' }}{{ $quiz->closes_at ? ' – '.tanggal_jam($quiz->closes_at) : '' }}</p>
+                            <p class="font-display text-lg font-bold">{{ $quiz->title }}</p>
+                            <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                                <x-status-badge :status="$quiz->type" />
+                                <x-status-badge :status="$quiz->status" />
+                                <span>{{ $quiz->questions_count }} soal · {{ $quiz->duration_minutes }} menit · {{ $quiz->finished_count }} mengerjakan</span>
+                                @if ($quiz->pending_count)<flux:badge size="sm" color="amber">{{ $quiz->pending_count }} perlu dinilai</flux:badge>@endif
+                            </div>
+                        </a>
+                        <flux:button size="sm" variant="ghost" icon="cog-6-tooth" wire:click="edit({{ $quiz->id }})" aria-label="Pengaturan" class="shrink-0" />
+                    </div>
+                </x-card>
+            @endforeach
+        </div>
+    @endforeach
+
+    @if ($quizzes->isEmpty())
+        @if ($tab === 'past')
+            <x-empty-state icon="pencil-square" title="Belum ada quiz yang lewat" description="Quiz yang sudah ditutup akan pindah ke sini." />
+        @elseif ($tab === 'draft')
+            <x-empty-state icon="pencil-square" title="Tidak ada draf" description="Quiz baru dan hasil import Excel tersimpan sebagai draf sampai diterbitkan." />
+        @else
+            <x-empty-state icon="pencil-square" title="Tidak ada quiz berjalan" :description="match (true) { $counts['draft'] > 0 => 'Ada '.$counts['draft'].' draf yang belum terbit di tombol Draf.', $counts['past'] > 0 => 'Quiz yang sudah ditutup ada di tombol Sudah lewat.', default => 'Buat quiz baru atau import dari Excel.' }" />
+        @endif
+    @endif
     <div class="mt-4">{{ $quizzes->links() }}</div>
 
     <flux:modal wire:model.self="showForm" class="w-full max-w-2xl">
@@ -356,40 +535,66 @@ new #[Title('Quiz & ujian')] class extends Component {
                     @endforeach
                 </flux:select>
             </div>
-            <flux:input wire:model="form.title" label="Judul" />
-            <flux:textarea wire:model="form.instructions" label="Petunjuk" rows="2" />
+            <flux:select wire:model.live="form.learning_session_id" label="Sesi" :description="$editingAttempts > 0 ? 'Nilai peserta ikut pindah bila sesi diganti.' : null">
+                <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
+                @foreach ($sessions as $s)
+                    <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
+                @endforeach
+            </flux:select>
+            <flux:input wire:model="form.title" label="Judul"
+                        :description="$titleSuggestion !== '' && $form['title'] === $titleSuggestion ? 'Diisi dari jenis dan topik sesi. Boleh diubah.' : null" />
             <div class="grid gap-3 sm:grid-cols-2">
-                <flux:select wire:model="form.learning_session_id" label="Tautkan ke sesi (opsional)" :description="$editingAttempts > 0 ? 'Nilai peserta ikut pindah bila sesi diganti.' : null">
-                    <flux:select.option value="">– Tidak ditautkan –</flux:select.option>
-                    @foreach ($sessions as $s)
-                        <flux:select.option :value="$s->id">{{ tanggal($s->date, 'j M') }} · {{ \Illuminate\Support\Str::limit($s->topic, 40) }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-                <flux:select wire:model="form.aspect" label="Aspek">
-                    @foreach ($aspects as $a)
-                        <flux:select.option :value="$a->value">{{ $a->label() }}</flux:select.option>
-                    @endforeach
-                </flux:select>
                 <flux:input wire:model="form.opens_at" type="datetime-local" label="Dibuka" />
                 <flux:input wire:model="form.closes_at" type="datetime-local" label="Ditutup" />
                 <flux:input wire:model="form.duration_minutes" type="number" min="1" label="Durasi (menit)" />
-                <flux:input wire:model="form.max_attempts" type="number" min="1" max="10" label="Jumlah percobaan" />
-                <flux:input wire:model="form.passing_score" type="number" min="0" max="100" label="Nilai lulus (%)" />
-                <flux:input wire:model="form.score_scale" type="number" min="10" label="Skala skor" description="100 untuk quiz; tryout HSK 1–2 = 200." />
-                <flux:select wire:model="form.result_visibility" label="Hasil ditampilkan">
-                    @foreach ($visibilities as $v)
-                        <flux:select.option :value="$v->value">{{ $v->label() }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-                <flux:select wire:model="form.reading_display" label="Bacaan (pinyin/romaji)">
-                    @foreach ($displays as $d)
-                        <flux:select.option :value="$d->value">{{ $d->label() }}</flux:select.option>
-                    @endforeach
-                </flux:select>
             </div>
-            <div class="flex flex-wrap gap-4">
-                <flux:switch wire:model="form.shuffle_questions" label="Acak soal" />
-                <flux:switch wire:model="form.shuffle_options" label="Acak opsi" />
+
+            @php
+                $visibilityLabel = ResultVisibility::tryFrom((string) $form['result_visibility'])?->label();
+                $moreSummary = collect([
+                    (int) $form['max_attempts'].'× percobaan',
+                    'lulus '.(int) $form['passing_score'].'%',
+                    $visibilityLabel ? 'hasil: '.Str::lower($visibilityLabel) : null,
+                    $form['shuffle_questions'] ? 'soal diacak' : 'soal berurutan',
+                ])->filter()->implode(' · ');
+            @endphp
+            {{-- Buka-tutup langsung di browser; server tetap bisa membukanya bila ada kesalahan di dalamnya. --}}
+            <div class="rounded-xl ring-1 ring-woka-100 dark:ring-hutan-800" data-test="quiz-more" x-data="{ more: $wire.entangle('showMore') }">
+                <button type="button" x-on:click="more = ! more" x-bind:aria-expanded="more ? 'true' : 'false'" aria-controls="quiz-more-panel"
+                        class="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-start">
+                    <span class="min-w-0">
+                        <span class="block text-sm font-semibold">Pengaturan lain</span>
+                        <span class="block text-xs text-hutan/60 dark:text-santan/60">{{ $moreSummary }}</span>
+                    </span>
+                    <flux:icon.chevron-down variant="micro" class="shrink-0 transition" x-bind:class="more && 'rotate-180'" />
+                </button>
+                <div id="quiz-more-panel" x-show="more"{{ $showMore ? '' : ' x-cloak' }} class="space-y-3 border-t border-woka-100 p-3 dark:border-hutan-800">
+                        <flux:textarea wire:model="form.instructions" label="Petunjuk" rows="2" />
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <flux:select wire:model="form.aspect" label="Aspek">
+                                @foreach ($aspects as $a)
+                                    <flux:select.option :value="$a->value">{{ $a->label() }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+                            <flux:input wire:model="form.max_attempts" type="number" min="1" max="10" label="Jumlah percobaan" />
+                            <flux:input wire:model="form.passing_score" type="number" min="0" max="100" label="Nilai lulus (%)" />
+                            <flux:input wire:model="form.score_scale" type="number" min="10" label="Skala skor" description="100 untuk quiz; tryout HSK 1–2 = 200." />
+                            <flux:select wire:model="form.result_visibility" label="Hasil ditampilkan">
+                                @foreach ($visibilities as $v)
+                                    <flux:select.option :value="$v->value">{{ $v->label() }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+                            <flux:select wire:model="form.reading_display" label="Bacaan (pinyin/romaji)">
+                                @foreach ($displays as $d)
+                                    <flux:select.option :value="$d->value">{{ $d->label() }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+                        </div>
+                        <div class="flex flex-wrap gap-4">
+                            <flux:switch wire:model="form.shuffle_questions" label="Acak soal" />
+                            <flux:switch wire:model="form.shuffle_options" label="Acak opsi" />
+                        </div>
+                </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2" x-data="{ confirming: false }" wire:key="quiz-actions-{{ $editingId ?? 'baru' }}">
                 @if ($editingId && $editingAttempts === 0)

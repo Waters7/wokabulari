@@ -2,10 +2,23 @@
 
 use App\Enums\AttemptStatus;
 use App\Models\Quiz;
+use App\Support\Week;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 new #[Title('Quiz & ujian')] class extends Component {
+    /** current = bisa dikerjakan & akan datang, done = selesai */
+    #[Url]
+    public string $tab = 'current';
+
+    public function mount(): void
+    {
+        if (! in_array($this->tab, ['current', 'done'], true)) {
+            $this->tab = 'current';
+        }
+    }
+
     public function with(): array
     {
         $user = auth()->user();
@@ -31,18 +44,40 @@ new #[Title('Quiz & ujian')] class extends Component {
             }
         }
 
-        return ['groups' => $groups];
+        if ($this->tab === 'done') {
+            // Selesai: dikelompokkan per minggu, yang terbaru di atas.
+            $sections = $groups['done']
+                ->sort(fn (Quiz $a, Quiz $b) => [$b->weekDate()->getTimestamp(), $b->id] <=> [$a->weekDate()->getTimestamp(), $a->id])
+                ->groupBy(fn (Quiz $quiz) => Week::label($quiz->weekDate()))
+                ->map(fn ($items, $label) => ['key' => 'done', 'label' => $label, 'items' => $items])
+                ->values();
+        } else {
+            $sections = collect([
+                ['key' => 'active', 'label' => 'Bisa dikerjakan', 'items' => $groups['active']],
+                ['key' => 'upcoming', 'label' => 'Akan datang', 'items' => $groups['upcoming']],
+            ])->filter(fn (array $section) => $section['items']->isNotEmpty())->values();
+        }
+
+        return [
+            'sections' => $sections,
+            'counts' => ['current' => $groups['active']->count() + $groups['upcoming']->count(), 'done' => $groups['done']->count()],
+        ];
     }
 }; ?>
 
 <div class="mx-auto max-w-2xl">
     <x-page-header title="Quiz & ujian" subtitle="Quiz, pretest, posttest, dan tryout kelasmu." />
 
-    @foreach (['active' => 'Bisa dikerjakan', 'upcoming' => 'Akan datang', 'done' => 'Selesai'] as $key => $label)
-        @continue($groups[$key]->isEmpty())
-        <h2 class="mb-2 mt-5 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60 first:mt-0">{{ $label }}</h2>
+    <flux:radio.group wire:model.live="tab" variant="segmented" class="mb-4" aria-label="Tampilkan quiz" data-test="quiz-tabs">
+        <flux:radio value="current" :label="'Berjalan ('.$counts['current'].')'" />
+        <flux:radio value="done" :label="'Selesai ('.$counts['done'].')'" />
+    </flux:radio.group>
+
+    @foreach ($sections as $section)
+        @php($key = $section['key'])
+        <h2 @class(['mb-2 text-sm font-bold uppercase tracking-wide text-hutan/60 dark:text-santan/60', 'mt-5' => ! $loop->first]) data-test="quiz-section">{{ $section['label'] }}</h2>
         <div class="space-y-2">
-            @foreach ($groups[$key] as $quiz)
+            @foreach ($section['items'] as $quiz)
                 @php($last = $quiz->attempts->first())
                 <x-card wire:key="pq-{{ $quiz->id }}">
                     <div class="flex items-start justify-between gap-3">
@@ -78,7 +113,13 @@ new #[Title('Quiz & ujian')] class extends Component {
         </div>
     @endforeach
 
-    @if (collect($groups)->every->isEmpty())
-        <x-empty-state icon="pencil-square" title="Belum ada quiz" />
+    @if ($sections->isEmpty())
+        @if ($tab === 'done')
+            <x-empty-state icon="pencil-square" title="Belum ada quiz yang selesai" description="Quiz yang sudah kamu kerjakan atau sudah ditutup akan pindah ke sini." />
+        @elseif ($counts['done'] > 0)
+            <x-empty-state icon="pencil-square" title="Tidak ada quiz yang bisa dikerjakan" description="Nilai quiz sebelumnya ada di tombol Selesai." />
+        @else
+            <x-empty-state icon="pencil-square" title="Belum ada quiz" />
+        @endif
     @endif
 </div>

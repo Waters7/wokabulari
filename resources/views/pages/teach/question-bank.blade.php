@@ -281,8 +281,9 @@ new #[Title('Soal')] class extends Component {
                         @foreach ($form['options'] as $i => $option)
                             <div class="flex items-center gap-2" wire:key="opt-{{ $i }}">
                                 <input type="radio" wire:model="form.correct_index" value="{{ $i }}" class="size-5 shrink-0 accent-woka" aria-label="Jawaban benar">
-                                <flux:input wire:model="form.options.{{ $i }}.body" placeholder="Opsi {{ chr(65 + $i) }}" class="flex-1" />
-                                <flux:input wire:model="form.options.{{ $i }}.reading" placeholder="Bacaan" class="w-28" />
+                                {{-- Pembungkus berukuran tetap: di layar HP kolom opsi tetap lebar, kolom bacaan ringkas. --}}
+                                <div class="min-w-0 flex-1"><flux:input wire:model="form.options.{{ $i }}.body" placeholder="Opsi {{ chr(65 + $i) }}" /></div>
+                                <div class="w-24 shrink-0 sm:w-32"><flux:input wire:model="form.options.{{ $i }}.reading" placeholder="Bacaan" /></div>
                                 <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeOption({{ $i }})" aria-label="Hapus opsi" />
                             </div>
                         @endforeach

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#007D71">
-    <title>{{ __('Sedang luring · WOKABULARI') }}</title>
+    <title>{{ __('Koneksi terputus · WOKABULARI') }}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <style>
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F5FBFA; color: #0B3B38; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: 1.5rem; text-align: center; }
@@ -17,8 +17,8 @@
 <body>
     <main>
         <img src="/images/brand/logo-mark.svg" alt="">
-        <h1>{{ __('Ups, sinyal hilang') }}</h1>
-        <p>{{ __('Sedang luring. Materi yang sudah pernah dibuka tetap bisa diakses. Coba lagi saat koneksi kembali.') }}</p>
+        <h1>{{ __('Koneksi terputus') }}</h1>
+        <p>{{ __('Periksa mode pesawat, data seluler, atau Wi-Fi. Materi yang sudah pernah dibuka tetap bisa diakses.') }}</p>
         <button type="button" onclick="location.reload()">{{ __('Coba lagi') }}</button>
     </main>
 </body>

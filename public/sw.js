@@ -1,5 +1,5 @@
 /* Wokabulari service worker: cache aset statis, halaman offline, dan materi yang sudah dibuka. */
-const VERSION = 'wk-v1';
+const VERSION = 'wk-v2';
 const STATIC_CACHE = `${VERSION}-static`;
 const MATERIAL_CACHE = 'wk-materials';
 const OFFLINE_URL = '/offline';

@@ -66,6 +66,8 @@
                 </flux:dropdown>
             </div>
 
+            <x-offline-banner class="sticky top-18 z-20 *:mb-3 lg:top-3" />
+
             {{ $slot }}
         </flux:main>
 

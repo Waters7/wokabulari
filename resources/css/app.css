@@ -132,6 +132,11 @@ select:focus[data-flux-control] {
     padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
 }
 
+/* Halaman dengan pemberitahuan koneksi sendiri (quiz) tidak menampilkan pita umum. */
+body:has([data-offline-inline]) .offline-banner {
+    display: none;
+}
+
 .has-bottom-nav {
     padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
 }

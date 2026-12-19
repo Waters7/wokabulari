@@ -8,6 +8,8 @@
     <body class="min-h-svh bg-white text-hutan antialiased dark:bg-hutan-950 dark:text-santan">
         <div aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-1 bg-kemenkes-stripe"></div>
 
+        <x-offline-banner class="fixed inset-x-3 top-3 z-50 mx-auto max-w-sm" />
+
         <main class="flex min-h-svh flex-col items-center px-5 pb-8 pt-12 sm:pt-20">
             <div class="flex w-full max-w-sm flex-1 flex-col">
                 <a href="{{ route('home') }}" class="mb-10 block self-start" aria-label="{{ __('Wokabulari — beranda') }}">

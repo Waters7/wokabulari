@@ -210,30 +210,50 @@ new #[Title('Mengerjakan quiz')] class extends Component {
                 saving: false,
                 lastSaved: null,
                 warning: null,
+                unsaved: false,
+                timedOut: false,
                 interval: null,
                 init() {
                     this.interval = setInterval(() => this.save(), 10000);
                     document.addEventListener('visibilitychange', this.onVisibility = () => {
                         if (document.hidden) {
-                            $wire.tabSwitched().then(count => this.warning = 'Tercatat meninggalkan halaman quiz ' + count + '×. Tetap di halaman ini.');
+                            $wire.tabSwitched().then(count => this.warning = @js(__('Tercatat meninggalkan halaman quiz :count×. Tetap di halaman ini.')).replace(':count', count)).catch(() => {});
                         }
                     });
+                    // Memuat ulang saat offline menghilangkan jawaban yang belum tersimpan.
+                    window.addEventListener('beforeunload', this.onUnload = (e) => { if (this.unsaved) { e.preventDefault(); } });
                 },
                 destroy() {
                     clearInterval(this.interval);
+                    window.removeEventListener('beforeunload', this.onUnload);
                     document.removeEventListener('visibilitychange', this.onVisibility);
                 },
                 async save() {
+                    if (this.timedOut) { return this.timeUp(); }
                     this.saving = true;
-                    const result = await $wire.autosave();
-                    this.saving = false;
-                    if (result.ok) { this.lastSaved = result.saved_at; } else { this.warning = result.message; }
+                    try {
+                        const result = await $wire.autosave();
+                        this.unsaved = false;
+                        if (result.ok) { this.lastSaved = result.saved_at; } else { this.warning = result.message; }
+                    } catch (e) {
+                        this.unsaved = true;
+                    } finally {
+                        this.saving = false;
+                    }
+                },
+                // Waktu habis: bila sedang offline, kumpulkan begitu koneksi kembali.
+                async timeUp() {
+                    this.timedOut = true;
+                    try { await $wire.submit(true); this.timedOut = false; } catch (e) { this.unsaved = true; }
+                },
+                reconnected() {
+                    this.save();
                 },
                 answered(id) {
                     const v = $wire.answers[id];
                     return v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && Object.keys(v).length === 0);
                 },
-             }" x-on:quiz-timeout.window="$wire.submit(true)">
+             }" x-on:quiz-timeout.window="timeUp()" x-on:network-restored.window="reconnected()" data-offline-inline>
 
             {{-- Bilah atas: judul, timer, status simpan --}}
             <div class="sticky top-16 z-20 -mx-4 mb-4 border-b border-woka-100 bg-santan/95 px-4 py-2 backdrop-blur lg:top-0 dark:border-hutan-800 dark:bg-hutan-950/95">
@@ -243,13 +263,22 @@ new #[Title('Mengerjakan quiz')] class extends Component {
                         <p class="text-xs text-hutan/60 dark:text-santan/60">
                             {{ __('Soal') }} <span x-text="current + 1"></span>/{{ count($questions) }} ·
                             <span x-show="saving">{{ __('menyimpan…') }}</span>
-                            <span x-show="!saving && lastSaved" x-text="'tersimpan ' + lastSaved"></span>
+                            <span x-show="!saving && !unsaved && lastSaved" x-text="@js(__('tersimpan :time')).replace(':time', lastSaved)"></span>
                         </p>
                     </div>
                     <div x-data="countdown('{{ $expiresAt }}', 'quiz-timeout', '{{ now()->toIso8601String() }}')" x-on:quiz-time-sync.window="sync($event.detail.expiresAt, $event.detail.serverNow)" class="rounded-full px-3 py-1 font-mono text-lg font-bold"
                          :class="remaining <= 60 ? 'bg-rica text-white animate-pulse' : 'bg-hutan text-santan'" x-text="display" aria-label="{{ __('Sisa waktu') }}"></div>
                 </div>
                 <p x-show="warning" x-text="warning" x-cloak class="mt-1 text-xs font-semibold text-rica"></p>
+                <div role="status" aria-live="polite">
+                    <template x-if="unsaved || $store.network.offline">
+                        <p class="mt-1.5 flex items-start gap-2 rounded-lg bg-rica px-2.5 py-1.5 text-xs font-semibold leading-snug text-white" data-test="quiz-offline">
+                            <flux:icon.signal-slash class="mt-px size-4 shrink-0" />
+                            <span x-show="!timedOut">{{ __('Jawaban terbaru belum tersimpan. Periksa internet atau mode pesawat, dan jangan tutup halaman ini. Waktu tetap berjalan.') }}</span>
+                            <span x-show="timedOut">{{ __('Waktu habis saat tidak ada koneksi. Sambungkan internet untuk melihat hasil; yang dinilai adalah jawaban yang sudah tersimpan.') }}</span>
+                        </p>
+                    </template>
+                </div>
             </div>
 
             @foreach ($questions as $index => $q)

@@ -5,6 +5,7 @@ import audioRecorder from './components/audio-recorder.js';
 import classCamera, { docUpload } from './components/class-camera.js';
 import faceCapture from './components/face-capture.js';
 import signaturePad from './components/signature-pad.js';
+import { networkStore, watchNetwork } from './network.js';
 
 const modules = {
     map: () => import('./modules/map.js'),
@@ -25,6 +26,8 @@ window.Wokabulari = {
 };
 
 document.addEventListener('alpine:init', () => {
+    window.Alpine.store('network', networkStore());
+    watchNetwork(window.Alpine.store('network'));
     window.Alpine.data('faceCapture', faceCapture);
     window.Alpine.data('audioRecorder', audioRecorder);
     window.Alpine.data('signaturePad', signaturePad);

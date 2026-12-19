@@ -3,6 +3,14 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.38.0 — 19 Desember 2026
+
+- **Peringatan saat tidak ada koneksi.** Bila HP offline (mode pesawat, data mati, atau Wi-Fi tanpa internet), semua halaman menampilkan pita "Tidak ada koneksi" beserta tombol **Coba lagi**. Pita hilang sendiri dan berganti "Koneksi kembali." saat tersambung.
+  - Tombol yang ditekan saat offline memunculkan pesan bahwa data belum terkirim, tidak lagi diam saja.
+- **Quiz lebih aman saat koneksi putus.** Bilah atas quiz memberi tahu bila jawaban terbaru belum tersimpan, lalu menyimpannya otomatis begitu tersambung. Bila waktu habis saat offline, quiz dikumpulkan setelah koneksi kembali. Batas waktu tetap ditentukan server: jawaban yang belum tersimpan saat waktu habis tidak ikut dinilai.
+- **Sisa dialek Manado dibersihkan.** "Kedipkan mata ngana" di verifikasi wajah, notifikasi lama, pertanyaan survei, dan tiga nama lencana (*Hadir 7 Hari Beruntun*, *Mahir Berbicara*, *Rajin Mengisi Rating*) kini berbahasa Indonesia baku. Tagline tetap.
+- **Form soal lebih lega di HP.** Di Bank soal, kolom opsi jawaban kini lebar dan kolom bacaan ringkas.
+
 ## 1.37.0 — 18 Desember 2026
 
 - **Pilihan bahasa Indonesia / English.** Setiap pengguna bisa memilih bahasa antarmuka di *Pengaturan → Tampilan*; tamu bisa memilih di kaki halaman login. Pilihan tersimpan di akun dan ikut dipakai untuk notifikasi.

@@ -1,6 +1,6 @@
 // Komponen Alpine kamera wajah untuk pendaftaran wajah (enroll) dan absen (verify).
 const CHALLENGES = [
-    { type: 'blink', label: 'Kedipkan mata ngana' },
+    { type: 'blink', label: 'Kedipkan mata perlahan' },
     { type: 'turn', dir: -1, label: 'Toleh pelan ke kiri, lalu kembali lurus' },
     { type: 'turn', dir: 1, label: 'Toleh pelan ke kanan, lalu kembali lurus' },
 ];
@@ -89,7 +89,7 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
 
                 if (this.passedChallenge(ear, yaw)) {
                     this.state = 'frontal';
-                    this.message = 'Mantap! Sekarang lihat lurus ke kamera…';
+                    this.message = 'Bagus! Sekarang lihat lurus ke kamera…';
                 }
                 return;
             }

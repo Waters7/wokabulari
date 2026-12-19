@@ -67,7 +67,7 @@ class AssessmentDemoSeeder extends Seeder
                         'user_id' => $participant->id,
                         'teacher_id' => $classroom->teacher_id,
                         'aspect' => LanguageAspect::Speaking,
-                        'note' => 'Pelafalan makin jelas. Latih lagi intonasi kalimat tanya, neh!',
+                        'note' => 'Pelafalan makin jelas. Latih lagi intonasi kalimat tanya.',
                         'visible_to_guardian' => true,
                     ]);
                 }
@@ -89,7 +89,7 @@ class AssessmentDemoSeeder extends Seeder
                     foreach ($aspects as $aspect) {
                         $scores[$aspect->id] ??= 65 + (($pIndex * 5 + strlen($aspect->name) * 3) % 30);
                     }
-                    $values = ['scores' => $scores, 'feedback' => 'Terus semangat blajar! Fokus pada '.$aspects->random()->name.' minggu depan.'];
+                    $values = ['scores' => $scores, 'feedback' => 'Terus semangat belajar! Fokus pada '.$aspects->random()->name.' minggu depan.'];
                     $assessments[] = $save->save($classroom, $participant, $classroom->teacher, PeriodType::Weekly, $start, $values);
                 }
 

@@ -19,7 +19,7 @@ class RatingReminderNotification extends WokabulariNotification
 
     public function body(): string
     {
-        return 'Masih ada '.$this->pending.' rating vendor/pengajar minggu ini yang belum kamu isi. Cuma 1 menit, bantu kami menjadi lebih baik!';
+        return __('Masih ada :count rating vendor/pengajar minggu ini yang belum kamu isi. Hanya 1 menit, bantu kami menjadi lebih baik!', ['count' => $this->pending]);
     }
 
     public function url(): ?string

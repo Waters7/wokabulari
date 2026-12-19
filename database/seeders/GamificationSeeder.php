@@ -46,12 +46,12 @@ class GamificationSeeder extends Seeder
 
         foreach ([
             ['langkah-pertama', 'Langkah Pertama', 'Kumpulkan 50 poin pertama.', 'rocket-launch', ['type' => 'points', 'min' => 50]],
-            ['nyanda-absen-7-hari', 'Nyanda Absen 7 Hari', 'Hadir dan aktif 7 hari berturut-turut.', 'fire', ['type' => 'streak', 'days' => 7]],
+            ['nyanda-absen-7-hari', 'Hadir 7 Hari Beruntun', 'Hadir dan aktif 7 hari berturut-turut.', 'fire', ['type' => 'streak', 'days' => 7]],
             ['raja-quiz', 'Raja Quiz', 'Skor sempurna di 3 quiz.', 'trophy', ['type' => 'event_count', 'event' => 'quiz_perfect', 'count' => 3]],
             ['tugas-selalu-tepat-waktu', 'Tugas Selalu Tepat Waktu', '5 tugas dikumpulkan tepat waktu tanpa pernah terlambat.', 'clipboard-document-check', ['type' => 'event_count', 'event' => 'assignment_on_time', 'count' => 5, 'no_late_assignments' => true]],
-            ['pande-speaking', 'Pande Speaking', 'Nilai berbicara ≥ 85 pada penilaian periodik.', 'microphone', ['type' => 'aspect', 'aspect' => 'speaking', 'min' => 85]],
+            ['pande-speaking', 'Mahir Berbicara', 'Nilai berbicara ≥ 85 pada penilaian periodik.', 'microphone', ['type' => 'aspect', 'aspect' => 'speaking', 'min' => 85]],
             ['anak-asrama-teladan', 'Anak Asrama Teladan', 'Absen asrama tepat waktu 14 malam.', 'moon', ['type' => 'event_count', 'event' => 'dorm_attendance_on_time', 'count' => 14]],
-            ['si-paling-rajin-isi-rating', 'Si Paling Rajin Isi Rating', 'Mengisi rating mingguan 4 minggu.', 'star', ['type' => 'event_count', 'event' => 'weekly_rating', 'count' => 4]],
+            ['si-paling-rajin-isi-rating', 'Rajin Mengisi Rating', 'Mengisi rating mingguan 4 minggu.', 'star', ['type' => 'event_count', 'event' => 'weekly_rating', 'count' => 4]],
             ['rajin-masuk-kelas', 'Rajin Masuk Kelas', 'Input kode sesi 20 kali.', 'qr-code', ['type' => 'event_count', 'event' => 'session_code', 'count' => 20]],
             ['bintang-pekan', 'Bintang Pekan Ini', 'Peserta terbaik di kelasnya dalam satu minggu.', 'star', ['type' => 'weekly_top']],
             ['woku-komplit', 'Woku Komplit', 'Mencapai level tertinggi (2.500 poin).', 'sparkles', ['type' => 'points', 'min' => 2500]],

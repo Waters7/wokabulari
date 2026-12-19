@@ -32,7 +32,7 @@ class ProgramDemoSeeder extends Seeder
             [$user('program@wokabulari.test'), AnnouncementSource::Team, AnnouncementAudience::Role, null, Role::Guardian, false, 3,
                 'Portal wali sudah aktif', 'Bapak/Ibu dapat memantau kehadiran, nilai, izin keluar, dan kabar kesehatan anak melalui portal wali. Hubungi panitia bila belum menerima kode undangan.'],
             [$user('konsumsi@wokabulari.test'), AnnouncementSource::Team, AnnouncementAudience::All, null, null, false, 1,
-                'Menu spesial Jumat: ikan woku belanga', 'Jumat siang ada menu spesial ikan woku belanga dari Dapur Woku Tinoor. Jangan lupa tanda tangan penerimaan di aplikasi, neh!'],
+                'Menu spesial Jumat: ikan woku belanga', 'Jumat siang ada menu spesial ikan woku belanga dari Dapur Woku Tinoor. Jangan lupa tanda tangan penerimaan di aplikasi!'],
             [$user('pengajar.en@wokabulari.test'), AnnouncementSource::Teacher, AnnouncementAudience::Classroom, $classroom('Kelas Inggris A')?->id, null, false, 2,
                 'Tugas speaking dikumpulkan Jumat', "Rekam perkenalan diri 1 menit dalam bahasa Inggris dan kumpulkan lewat menu Tugas paling lambat Jumat 21.00 WITA.\nGood luck!"],
             [$user('pengajar.zh@wokabulari.test'), AnnouncementSource::Teacher, AnnouncementAudience::Classroom, $classroom('Kelas Mandarin A')?->id, null, true, 0,

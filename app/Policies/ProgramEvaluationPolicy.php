@@ -34,6 +34,18 @@ class ProgramEvaluationPolicy
         return $user->can('evaluation.manage') && $evaluation->responses()->doesntExist();
     }
 
+    /** Daftar sudah/belum mengisi (tanpa isi jawaban): siapa pun yang boleh melihat hasil. */
+    public function viewCompletion(User $user, ProgramEvaluation $evaluation): bool
+    {
+        return $this->view($user, $evaluation);
+    }
+
+    /** Kirim pengingat ke yang belum mengisi: pengelola survei, selama survei berjalan. */
+    public function remind(User $user, ProgramEvaluation $evaluation): bool
+    {
+        return $user->can('evaluation.manage') && $evaluation->isOpen();
+    }
+
     /** Isi survei: sedang berjalan, ditujukan ke pengguna, dan belum diisi. */
     public function respondSurvey(User $user, ProgramEvaluation $evaluation): bool
     {

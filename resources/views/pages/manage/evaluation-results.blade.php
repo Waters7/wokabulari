@@ -60,6 +60,7 @@ new #[Title('Hasil survei')] class extends Component {
             <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Partisipasi') }}</p>
             <p class="font-display text-3xl font-extrabold">{{ $summary['rate'] !== null ? $summary['rate'].'%' : '–' }}</p>
             <p class="text-sm">{{ __(':value dari :value_b responden', ['value' => $summary['responded'], 'value_b' => $summary['target']]) }}</p>
+            <a href="{{ route('manage.evaluations.completion', $evaluation) }}" wire:navigate class="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-woka hover:underline">{{ __('Lihat siapa yang belum mengisi') }} <flux:icon.arrow-right variant="micro" /></a>
         </x-card>
         <x-card class="min-w-0">
             @php([$label, $color] = $this->indexLabel($summary['index']))

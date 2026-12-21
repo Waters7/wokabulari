@@ -6,6 +6,7 @@ use App\Enums\PublishStatus;
 use App\Models\ProgramEvaluation;
 use App\Models\User;
 use App\Notifications\EvaluationAssignedNotification;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
 
@@ -56,6 +57,28 @@ class PublishEvaluation
         $evaluation->forceFill(['notified_at' => now()])->save();
 
         return $respondents->count();
+    }
+
+    /** Jeda minimal antar-pengingat manual agar responden tidak dibanjiri notifikasi. */
+    public const MANUAL_REMINDER_COOLDOWN_MINUTES = 60;
+
+    /** Pengingat manual dari halaman pengisian, ke yang belum mengisi saja. @return int jumlah yang diingatkan */
+    public function remindPending(ProgramEvaluation $evaluation, User $actor): int
+    {
+        if (! $evaluation->isOpen()) {
+            throw new InvalidArgumentException(__('Survei tidak sedang berjalan.'));
+        }
+
+        if (! Cache::add('evaluation-remind:'.$evaluation->id, now()->timestamp, now()->addMinutes(self::MANUAL_REMINDER_COOLDOWN_MINUTES))) {
+            throw new InvalidArgumentException(__('Pengingat baru saja dikirim. Coba lagi dalam 1 jam.'));
+        }
+
+        $pending = $evaluation->respondents()->reject(fn (User $user) => $evaluation->hasResponded($user))->values();
+        Notification::send($pending, new EvaluationAssignedNotification($evaluation, reminder: true));
+
+        activity('survei')->causedBy($actor)->performedOn($evaluation)->withProperties(['jumlah' => $pending->count()])->log('Mengirim pengingat survei');
+
+        return $pending->count();
     }
 
     /** Ingatkan responden yang belum mengisi (sekali per tenggat). */

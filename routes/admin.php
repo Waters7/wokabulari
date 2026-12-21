@@ -32,6 +32,7 @@ Route::prefix('kelola')->name('manage.')->group(function () {
     Route::livewire('survei', 'pages::manage.evaluations')->name('evaluations.index')->middleware('can:viewAny,'.ProgramEvaluation::class);
     Route::livewire('survei/baru', 'pages::manage.evaluation-form')->name('evaluations.create')->middleware('can:create,'.ProgramEvaluation::class);
     Route::livewire('survei/{evaluation}/ubah', 'pages::manage.evaluation-form')->name('evaluations.edit')->middleware('can:update,evaluation');
+    Route::livewire('survei/{evaluation}/pengisian', 'pages::manage.evaluation-completion')->name('evaluations.completion')->middleware('can:viewCompletion,evaluation');
     Route::livewire('survei/{evaluation}', 'pages::manage.evaluation-results')->name('evaluations.show')->middleware('can:view,evaluation');
 });
 

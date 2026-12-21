@@ -3,6 +3,18 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.39.0 — 21 Desember 2026
+
+- **Absen QR tanpa login untuk acara.** Di halaman sesi (tab *Kehadiran*), pengelola sesi bisa membuka **absen QR** untuk acara seperti penutupan, lengkap dengan jam buka dan tutup (bawaan 06.00–23.59 WITA pada hari sesi).
+  - Hadirin memindai QR dan mengetik No. HP. Peserta, pengajar, dan staf dikenali dari nomor yang terdaftar di Wokabulari. Nomor lain diminta nama dan instansi lalu tercatat sebagai tamu.
+  - Peserta kelas sesi itu otomatis tercatat **hadir** di sesi. Satu nomor hanya tercatat sekali.
+  - Jam buka dan tutup diperiksa di server. Di luar jam itu, QR menampilkan pesan bahwa absen belum dibuka atau sudah ditutup.
+  - Daftar hadir diperbarui otomatis. Tersedia tombol **Cetak QR** (poster A4) dan **Unduh Excel**.
+- **Monitoring pengisian survei.** Halaman hasil survei kini punya tautan *Lihat siapa yang belum mengisi*, berisi daftar peserta dan pengajar dengan status sudah/belum, saringan kelompok, dan pencarian.
+  - Isi jawaban tetap anonim. Daftar hanya menunjukkan sudah atau belum mengisi, tanpa waktu kirim, sehingga tidak bisa dihubungkan ke jawaban tertentu.
+  - Tombol **Ingatkan yang belum** mengirim notifikasi hanya ke yang belum mengisi, paling sering sekali per jam. Pimpinan hanya bisa melihat.
+- **Bank soal dalam bahasa Inggris.** Halaman Bank soal kini ikut pilihan bahasa. Catatan untuk 1.37.0: klaim bahwa *seluruh* antarmuka tersedia dalam bahasa Inggris belum tepat. Pesan kamera, GPS, dan rekaman suara masih berbahasa Indonesia dan akan menyusul.
+
 ## 1.38.0 — 19 Desember 2026
 
 - **Peringatan saat tidak ada koneksi.** Bila HP offline (mode pesawat, data mati, atau Wi-Fi tanpa internet), semua halaman menampilkan pita "Tidak ada koneksi" beserta tombol **Coba lagi**. Pita hilang sendiri dan berganti "Koneksi kembali." saat tersambung.

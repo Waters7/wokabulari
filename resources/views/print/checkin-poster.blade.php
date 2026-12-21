@@ -29,8 +29,8 @@
         <div class="qr">{!! $qr !!}</div>
         <ol>
             <li>Buka kamera HP, arahkan ke kode QR di atas.</li>
-            <li>Ketik No. HP. Peserta dan pengajar memakai nomor yang terdaftar di Wokabulari.</li>
-            <li>Tamu mengisi nama dan instansi, lalu tekan <strong>Kirim</strong>.</li>
+            <li>Isi nama lengkap, instansi, jabatan, dan pilih <strong>Onsite</strong> atau <strong>Online</strong>.</li>
+            <li>Ketik No. HP, lalu tekan <strong>Kirim</strong>. Peserta dan pengajar memakai nomor yang terdaftar di Wokabulari.</li>
         </ol>
         <p class="url">{{ $url }}</p>
         <button type="button" onclick="window.print()">Cetak</button>

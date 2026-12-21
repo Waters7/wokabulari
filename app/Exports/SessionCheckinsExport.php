@@ -18,7 +18,7 @@ class SessionCheckinsExport implements FromCollection, ShouldAutoSize, WithHeadi
 
     public function headings(): array
     {
-        return ['No', 'Waktu (WITA)', 'Nama', 'Jenis', 'Instansi', 'No. HP'];
+        return ['No', 'Waktu (WITA)', 'Nama', 'Instansi', 'Jabatan', 'Cara hadir', 'Jenis', 'No. HP'];
     }
 
     public function collection(): Enumerable
@@ -27,8 +27,10 @@ class SessionCheckinsExport implements FromCollection, ShouldAutoSize, WithHeadi
             $i + 1,
             $checkin->created_at->format('d/m/Y H.i'),
             $checkin->name,
-            $checkin->attendee_type->label(),
             $checkin->institution ?? '',
+            $checkin->position ?? '',
+            $checkin->attendance_mode->label(),
+            $checkin->attendee_type->label(),
             Phone::display($checkin->phone),
         ]);
     }

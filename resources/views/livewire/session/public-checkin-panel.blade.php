@@ -2,6 +2,7 @@
 
 use App\Actions\Sessions\ManagePublicCheckin;
 use App\Enums\CheckinAttendeeType;
+use App\Enums\CheckinMode;
 use App\Http\Requests\PublicCheckinSettingsRequest;
 use App\Models\LearningSession;
 use App\Models\SessionCheckin;
@@ -63,6 +64,7 @@ new class extends Component {
             'open' => $this->session->publicCheckinIsOpen(),
             'checkins' => $checkins,
             'counts' => collect(CheckinAttendeeType::cases())->mapWithKeys(fn ($type) => [$type->value => $checkins->where('attendee_type', $type)->count()])->filter(),
+            'modes' => collect(CheckinMode::cases())->mapWithKeys(fn ($mode) => [$mode->value => $checkins->where('attendance_mode', $mode)->count()])->filter(),
             'canManage' => auth()->user()->can('manage', [SessionCheckin::class, $this->session]),
         ];
     }
@@ -81,7 +83,7 @@ new class extends Component {
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">
                     <p class="font-display text-lg font-bold">{{ __('Absen QR tanpa login') }}</p>
-                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Peserta dan pengajar dikenali dari No. HP, tamu mengisi nama dan instansi. Peserta kelas ini otomatis tercatat hadir di sesi.') }}</p>
+                    <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __('Semua hadirin mengisi nama, instansi, jabatan, cara hadir (onsite/online), dan No. HP. Peserta dan pengajar dikenali dari No. HP; peserta kelas ini otomatis tercatat hadir di sesi.') }}</p>
                 </div>
                 <flux:badge :color="$open ? 'green' : 'zinc'">{{ $open ? __('Dibuka') : __('Ditutup') }}</flux:badge>
             </div>
@@ -112,6 +114,9 @@ new class extends Component {
                 @foreach ($counts as $type => $count)
                     <flux:badge size="sm" :color="CheckinAttendeeType::from($type)->color()">{{ CheckinAttendeeType::from($type)->label() }}: {{ $count }}</flux:badge>
                 @endforeach
+                @foreach ($modes as $mode => $count)
+                    <flux:badge size="sm" :color="CheckinMode::from($mode)->color()">{{ CheckinMode::from($mode)->label() }}: {{ $count }}</flux:badge>
+                @endforeach
             </div>
             @if ($checkins->isEmpty())
                 <p class="px-4 pb-4 pt-2 text-sm text-hutan/60 sm:px-5 dark:text-santan/60">{{ __('Belum ada yang absen lewat QR.') }}</p>
@@ -122,9 +127,12 @@ new class extends Component {
                             <span class="w-11 shrink-0 pt-0.5 text-xs tabular-nums text-hutan/60 dark:text-santan/60">{{ $checkin->created_at->format('H.i') }}</span>
                             <div class="min-w-0 flex-1">
                                 <p class="break-words font-semibold">{{ $checkin->name }}</p>
-                                <p class="break-words text-xs text-hutan/60 dark:text-santan/60">{{ collect([$checkin->institution, \App\Support\Phone::display($checkin->phone)])->filter()->implode(' · ') }}</p>
+                                <p class="break-words text-xs text-hutan/60 dark:text-santan/60">{{ collect([$checkin->position, $checkin->institution, \App\Support\Phone::display($checkin->phone)])->filter()->implode(' · ') }}</p>
                             </div>
-                            <flux:badge size="sm" :color="$checkin->attendee_type->color()">{{ $checkin->attendee_type->label() }}</flux:badge>
+                            <div class="flex shrink-0 flex-col items-end gap-1">
+                                <flux:badge size="sm" :color="$checkin->attendee_type->color()">{{ $checkin->attendee_type->label() }}</flux:badge>
+                                <flux:badge size="sm" :color="$checkin->attendance_mode->color()">{{ $checkin->attendance_mode->label() }}</flux:badge>
+                            </div>
                         </li>
                     @endforeach
                 </ul>

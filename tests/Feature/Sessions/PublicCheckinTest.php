@@ -4,6 +4,8 @@ use App\Actions\Sessions\ManagePublicCheckin;
 use App\Actions\Sessions\RecordPublicCheckin;
 use App\Enums\AttendanceStatus;
 use App\Enums\CheckinAttendeeType;
+use App\Enums\CheckinMode;
+use App\Exports\SessionCheckinsExport;
 use App\Models\Classroom;
 use App\Models\LearningSession;
 use App\Models\SessionAttendance;
@@ -20,13 +22,21 @@ function openCheckinSession(int $participants = 2): LearningSession
     return app(ManagePublicCheckin::class)->open($session, now()->subHour(), now()->addHours(3))->fresh();
 }
 
+/** @return array{phone: string, name: string, institution: string, position: string, attendance_mode: string} */
+function checkinData(string $phone, array $overrides = []): array
+{
+    return $overrides + ['phone' => $phone, 'name' => 'Ibu Kepala Dinas', 'institution' => 'Dinas Kesehatan Sulut', 'position' => 'Kepala Seksi', 'attendance_mode' => 'onsite'];
+}
+
 beforeEach(fn () => RateLimiter::clear('public-checkin:127.0.0.1'));
 
-test('halaman absen QR bisa dibuka tanpa login', function () {
+test('halaman absen QR bisa dibuka tanpa login dan meminta nama, instansi, jabatan, cara hadir, No. HP', function () {
     $session = openCheckinSession();
 
     $this->get(route('checkin.public', $session->public_checkin_token))
-        ->assertOk()->assertSee('Absen kehadiran')->assertSee('Penutupan')->assertSee('No. HP');
+        ->assertOk()->assertSee('Absen kehadiran')->assertSee('Penutupan')
+        ->assertSee('Nama lengkap')->assertSee('Instansi')->assertSee('Jabatan')
+        ->assertSee('Onsite')->assertSee('Online')->assertSee('No. HP');
 });
 
 test('token yang salah memberi 404', function () {
@@ -35,84 +45,100 @@ test('token yang salah memberi 404', function () {
     $this->get('/hadir/'.str_repeat('a', 32))->assertNotFound();
 });
 
-test('peserta dikenali dari No. HP dan tercatat hadir di sesi', function () {
+test('semua kolom wajib diisi', function () {
+    $session = openCheckinSession();
+
+    Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
+        ->call('submit')
+        ->assertHasErrors(['name', 'institution', 'position', 'attendance_mode', 'phone']);
+
+    Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
+        ->set('name', 'Tamu')->set('institution', 'Mitra')->set('position', 'Staf')->set('phone', '081234567890')
+        ->set('attendance_mode', 'hybrid')
+        ->call('submit')->assertHasErrors('attendance_mode');
+
+    expect(SessionCheckin::count())->toBe(0);
+});
+
+test('peserta dikenali dari No. HP, tercatat hadir di sesi, dan data yang diketik ikut tersimpan', function () {
     $session = openCheckinSession();
     $participant = $session->classroom->participants->first();
     $participant->update(['phone' => '6281234500001']);
 
     Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
-        ->set('phone', '0812-3450-0001')
-        ->call('check')
+        ->set('name', 'Angel Lumowa')->set('institution', 'SMK Negeri 1 Manado')->set('position', 'Peserta')
+        ->set('attendance_mode', 'online')->set('phone', '0812-3450-0001')
+        ->call('submit')
         ->assertHasNoErrors()
-        ->assertSet('needsGuestDetails', false)
-        ->assertSee('Kehadiran tercatat');
+        ->assertSee('Kehadiran tercatat')->assertSee('Terima kasih, Angel Lumowa.');
 
     $checkin = SessionCheckin::sole();
     expect($checkin->user_id)->toBe($participant->id)
         ->and($checkin->attendee_type)->toBe(CheckinAttendeeType::Participant)
+        ->and($checkin->attendance_mode)->toBe(CheckinMode::Online)
+        ->and($checkin->position)->toBe('Peserta')
+        ->and($checkin->institution)->toBe('SMK Negeri 1 Manado')
         ->and($checkin->phone)->toBe('6281234500001');
 
     $attendance = SessionAttendance::query()->where('learning_session_id', $session->id)->where('user_id', $participant->id)->sole();
     expect($attendance->status)->toBe(AttendanceStatus::Present);
 });
 
-test('pengajar dikenali dari No. HP tanpa mengisi data tamu', function () {
+test('pengajar dikenali dari No. HP', function () {
     $session = openCheckinSession();
     $session->teacher->update(['phone' => '6281234500002']);
 
-    Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
-        ->set('phone', '081234500002')->call('check')->assertSee('Kehadiran tercatat');
+    app(RecordPublicCheckin::class)->handle($session, checkinData('081234500002', ['position' => 'Pengajar Bahasa Inggris']));
 
     expect(SessionCheckin::sole()->attendee_type)->toBe(CheckinAttendeeType::Teacher)
         ->and(SessionAttendance::count())->toBe(0);
 });
 
-test('nomor tidak terdaftar diminta nama dan instansi, lalu tercatat sebagai tamu', function () {
+test('nomor tidak terdaftar tercatat sebagai tamu', function () {
     $session = openCheckinSession();
 
-    $page = Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
-        ->set('phone', '085299990000')->call('check')
-        ->assertSet('needsGuestDetails', true)
-        ->assertSee('Nomor ini belum terdaftar');
-
-    $page->call('submit')->assertHasErrors(['name', 'institution']);
-
-    $page->set('name', 'Ibu Kepala Dinas')->set('institution', 'Dinas Kesehatan Sulut')->call('submit')
+    Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
+        ->set('name', 'Ibu Kepala Dinas')->set('institution', 'Dinas Kesehatan Sulut')->set('position', 'Kepala Seksi')
+        ->set('attendance_mode', 'onsite')->set('phone', '085299990000')
+        ->call('submit')
         ->assertHasNoErrors()->assertSee('Terima kasih, Ibu Kepala Dinas.');
 
     $checkin = SessionCheckin::sole();
     expect($checkin->attendee_type)->toBe(CheckinAttendeeType::Guest)
         ->and($checkin->user_id)->toBeNull()
-        ->and($checkin->institution)->toBe('Dinas Kesehatan Sulut')
+        ->and($checkin->attendance_mode)->toBe(CheckinMode::Onsite)
         ->and($checkin->phone)->toBe('6285299990000');
 });
 
-test('satu No. HP hanya tercatat sekali', function () {
+test('satu No. HP hanya tercatat sekali dan nama pencatat sebelumnya tidak ditampilkan', function () {
     $session = openCheckinSession();
     $action = app(RecordPublicCheckin::class);
 
-    $first = $action->handle($session, ['phone' => '085211112222', 'name' => 'Tamu A', 'institution' => 'Mitra']);
-    $second = $action->handle($session, ['phone' => '+62 852-1111-2222', 'name' => 'Tamu B', 'institution' => 'Lain']);
+    $first = $action->handle($session, checkinData('085211112222', ['name' => 'Tamu Pertama']));
+    $second = $action->handle($session, checkinData('+62 852-1111-2222', ['name' => 'Tamu Kedua']));
 
     expect($first['created'])->toBeTrue()
         ->and($second['created'])->toBeFalse()
-        ->and($second['checkin']->name)->toBe('Tamu A')
+        ->and($second['checkin']->name)->toBe('Tamu Pertama')
         ->and(SessionCheckin::count())->toBe(1);
 
     Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
-        ->set('phone', '085211112222')->call('check')->assertSee('Sudah tercatat hadir');
+        ->set('name', 'Orang Lain')->set('institution', 'Mitra')->set('position', 'Staf')
+        ->set('attendance_mode', 'online')->set('phone', '085211112222')
+        ->call('submit')
+        ->assertSee('Sudah tercatat hadir')->assertDontSee('Tamu Pertama');
 });
 
 test('absen ditolak di luar jam buka meskipun dikirim langsung ke server', function () {
     $session = openCheckinSession();
     $session->forceFill(['public_checkin_opens_at' => now()->addHour(), 'public_checkin_closes_at' => now()->addHours(2)])->save();
 
-    expect(fn () => app(RecordPublicCheckin::class)->handle($session, ['phone' => '085200000001', 'name' => 'Tamu', 'institution' => 'X']))
+    expect(fn () => app(RecordPublicCheckin::class)->handle($session, checkinData('085200000001')))
         ->toThrow(InvalidArgumentException::class, 'Absen dibuka');
 
     app(ManagePublicCheckin::class)->close($session->fresh());
 
-    expect(fn () => app(RecordPublicCheckin::class)->handle($session->fresh(), ['phone' => '085200000001', 'name' => 'Tamu', 'institution' => 'X']))
+    expect(fn () => app(RecordPublicCheckin::class)->handle($session->fresh(), checkinData('085200000001')))
         ->toThrow(InvalidArgumentException::class, 'sudah ditutup');
 
     $this->get(route('checkin.public', $session->public_checkin_token))->assertOk()->assertSee('Absen sudah ditutup');
@@ -122,8 +148,8 @@ test('absen ditolak di luar jam buka meskipun dikirim langsung ke server', funct
 test('nomor HP yang tidak valid ditolak', function () {
     $session = openCheckinSession();
 
-    Livewire::test('pages::public.checkin', ['token' => $session->public_checkin_token])
-        ->set('phone', '12345')->call('check')->assertHasErrors('phone');
+    expect(fn () => app(RecordPublicCheckin::class)->handle($session, checkinData('628')))
+        ->toThrow(InvalidArgumentException::class, 'Nomor HP tidak valid');
 
     expect(SessionCheckin::count())->toBe(0);
 });
@@ -144,13 +170,18 @@ test('pengelola sesi membuka absen QR, melihat daftar hadir, dan mengunduh Excel
     $session->refresh();
     expect($session->public_checkin_token)->toHaveLength(32);
 
-    SessionCheckin::factory()->for($session, 'session')->create(['name' => 'Bapak Tamu Undangan']);
+    SessionCheckin::factory()->for($session, 'session')->create(['name' => 'Bapak Tamu Undangan', 'position' => 'Kepala Dinas', 'attendance_mode' => CheckinMode::Online]);
 
     Livewire::actingAs($admin)->test('session.public-checkin-panel', ['session' => $session])
-        ->assertSee('Bapak Tamu Undangan')->assertSee(route('checkin.public', $session->public_checkin_token));
+        ->assertSee('Bapak Tamu Undangan')->assertSee('Kepala Dinas')->assertSee('Online: 1')
+        ->assertSee(route('checkin.public', $session->public_checkin_token));
+
+    $rows = (new SessionCheckinsExport($session))->collection();
+    expect((new SessionCheckinsExport($session))->headings())->toContain('Jabatan', 'Cara hadir')
+        ->and($rows->first())->toContain('Bapak Tamu Undangan', 'Kepala Dinas', 'Online');
 
     $this->actingAs($admin)->get(route('teach.sessions.checkins-excel', $session))->assertOk()->assertDownload();
-    $this->actingAs($admin)->get(route('teach.sessions.checkin-poster', $session))->assertOk()->assertSee('Scan untuk absen');
+    $this->actingAs($admin)->get(route('teach.sessions.checkin-poster', $session))->assertOk()->assertSee('Scan untuk absen')->assertSee('jabatan');
 });
 
 test('jam tutup harus sesudah jam buka', function () {

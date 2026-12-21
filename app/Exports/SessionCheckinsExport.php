@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\LearningSession;
+use App\Models\SessionCheckin;
+use App\Support\Phone;
+use Illuminate\Support\Enumerable;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithTitle;
+
+/** Daftar hadir absen QR tanpa login (dokumen berbahasa Indonesia). */
+class SessionCheckinsExport implements FromCollection, ShouldAutoSize, WithHeadings, WithTitle
+{
+    public function __construct(public LearningSession $session) {}
+
+    public function headings(): array
+    {
+        return ['No', 'Waktu (WITA)', 'Nama', 'Jenis', 'Instansi', 'No. HP'];
+    }
+
+    public function collection(): Enumerable
+    {
+        return $this->session->checkins()->oldest()->get()->values()->map(fn (SessionCheckin $checkin, int $i) => [
+            $i + 1,
+            $checkin->created_at->format('d/m/Y H.i'),
+            $checkin->name,
+            $checkin->attendee_type->label(),
+            $checkin->institution ?? '',
+            Phone::display($checkin->phone),
+        ]);
+    }
+
+    public function title(): string
+    {
+        return 'Daftar hadir';
+    }
+}

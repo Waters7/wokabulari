@@ -27,6 +27,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property CarbonImmutable $date
  * @property Carbon|null $started_at
  * @property Carbon|null $ended_at
+ * @property string|null $public_checkin_token
+ * @property Carbon|null $public_checkin_opens_at
+ * @property Carbon|null $public_checkin_closes_at
  * @property-read Classroom|null $classroom
  * @property-read User|null $teacher
  * @property-read Collection<int, User> $coTeachers
@@ -44,6 +47,8 @@ class LearningSession extends Model
             'status' => SessionStatus::class,
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
+            'public_checkin_opens_at' => 'datetime',
+            'public_checkin_closes_at' => 'datetime',
         ];
     }
 
@@ -105,6 +110,20 @@ class LearningSession extends Model
     public function attendances(): HasMany
     {
         return $this->hasMany(SessionAttendance::class);
+    }
+
+    /** @return HasMany<SessionCheckin, $this> */
+    public function checkins(): HasMany
+    {
+        return $this->hasMany(SessionCheckin::class);
+    }
+
+    /** Absen QR tanpa login sedang dibuka (diperiksa di server dengan jam server). */
+    public function publicCheckinIsOpen(): bool
+    {
+        return filled($this->public_checkin_token)
+            && $this->public_checkin_opens_at?->lte(now())
+            && $this->public_checkin_closes_at?->gt(now());
     }
 
     public function components(): HasMany

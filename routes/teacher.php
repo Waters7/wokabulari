@@ -4,6 +4,7 @@ use App\Http\Controllers\QuestionTemplateController;
 use App\Http\Controllers\QuizPaperExportController;
 use App\Http\Controllers\QuizTemplateController;
 use App\Http\Controllers\ReportCardPdfController;
+use App\Http\Controllers\SessionCheckinController;
 use App\Http\Controllers\VocabularyTemplateController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,8 @@ Route::prefix('mengajar')->name('teach.')->group(function () {
     Route::livewire('sesi', 'pages::teach.sessions')->name('sessions.index')->middleware('can:viewAny,App\Models\LearningSession');
     Route::livewire('sesi/{session}', 'pages::teach.session-show')->name('sessions.show');
     Route::livewire('sesi/{session}/proyektor', 'pages::teach.session-projector')->name('sessions.projector');
+    Route::get('sesi/{session}/qr-hadir', [SessionCheckinController::class, 'poster'])->name('sessions.checkin-poster')->middleware('locale.document');
+    Route::get('sesi/{session}/daftar-hadir', [SessionCheckinController::class, 'excel'])->name('sessions.checkins-excel')->middleware('locale.document');
     Route::livewire('bank-materi', 'pages::teach.materials-bank')->name('materials.bank')->middleware('can:material.manage');
     Route::livewire('penilaian', 'pages::teach.assessments')->name('assessments.index')->middleware('can:assessment.manage');
     Route::livewire('tugas', 'pages::teach.assignments')->name('assignments.index')->middleware('can:assignment.manage');

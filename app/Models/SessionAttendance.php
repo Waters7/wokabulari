@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property AttendanceStatus $status
+ */
 class SessionAttendance extends Model
 {
     use HasFactory, LogsActivity;

@@ -166,6 +166,7 @@ new #[Title('Detail sesi')] class extends Component {
         return [
             'tabs' => $tabs,
             'canManage' => $me->can('update', $this->session),
+            'canSeeCheckins' => $me->can('viewAny', [\App\Models\SessionCheckin::class, $this->session]),
             // Kehadiran pengajar: membuat kode sesi + ada peserta yang hadir.
             'teachingStatus' => $me->isTeacher() ? match (true) {
                 $myCode && \App\Services\Reports\TeachingAnalytics::isPresent($this->session, $me) => \App\Enums\TeachingStatus::Present,
@@ -300,6 +301,9 @@ new #[Title('Detail sesi')] class extends Component {
             @endif
             @break
         @default
+            @if ($canSeeCheckins)
+                <livewire:session.public-checkin-panel :session="$session" :key="'checkin-'.$session->id" />
+            @endif
             <livewire:session.attendance-panel :session="$session" :key="'attendance-'.$session->id.'-'.$session->status->value" />
     @endswitch
 

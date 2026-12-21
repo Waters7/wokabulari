@@ -131,7 +131,7 @@ new #[Title('Soal')] class extends Component {
             $data['options'][$i]['is_correct'] = $data['type'] === QuestionType::Matching->value || $i === (int) $data['correct_index'];
         }
 
-        $validator = Validator::make($data + ['media' => $this->media], QuizRequest::questionRules(), [], ['body' => 'soal', 'points' => 'poin', 'media' => 'berkas audio/gambar']);
+        $validator = Validator::make($data + ['media' => $this->media], QuizRequest::questionRules(), [], ['body' => __('soal'), 'points' => __('poin'), 'media' => __('berkas audio/gambar')]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($m, $k) => [$k === 'media' ? 'media' : 'form.'.$k => $m])->all());
         }
@@ -145,7 +145,7 @@ new #[Title('Soal')] class extends Component {
         }
 
         $this->showForm = false;
-        Flux::toast(variant: 'success', text: 'Soal tersimpan.');
+        Flux::toast(variant: 'success', text: __('Soal tersimpan.'));
     }
 
     public function delete(int $id): void
@@ -154,26 +154,26 @@ new #[Title('Soal')] class extends Component {
         $question = $this->bank->questions()->findOrFail($id);
 
         if ($question->quizzes()->exists()) {
-            Flux::toast(variant: 'danger', text: 'Soal masih dipakai quiz.');
+            Flux::toast(variant: 'danger', text: __('Soal masih dipakai quiz.'));
 
             return;
         }
 
         $question->delete();
-        Flux::toast(text: 'Soal dihapus.');
+        Flux::toast(text: __('Soal dihapus.'));
     }
 
     public function import(ImportQuestions $import): void
     {
         $this->authorize('update', $this->bank);
-        $this->validate(['importFile' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120']], [], ['importFile' => 'berkas']);
+        $this->validate(['importFile' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120']], [], ['importFile' => __('berkas')]);
 
         $reader = new ParticipantRowsImport;
         Excel::import($reader, $this->importFile->getRealPath(), null, strtolower($this->importFile->getClientOriginalExtension()) === 'csv' ? \Maatwebsite\Excel\Excel::CSV : \Maatwebsite\Excel\Excel::XLSX);
 
         $this->importResult = $import->handle($this->bank, $reader->rows);
         $this->importFile = null;
-        Flux::toast(variant: 'success', text: $this->importResult['created'].' soal diimport.');
+        Flux::toast(variant: 'success', text: __(':count soal diimport.', ['count' => $this->importResult['created']]));
     }
 
     public function with(): array
@@ -194,17 +194,17 @@ new #[Title('Soal')] class extends Component {
     @if ($isCjk)<x-cjk-fonts />@endif
 
     <x-page-header :title="$bank->name" :back="route('teach.questions.index')"
-                   :subtitle="$bank->language->name.($bank->level ? ' · '.$bank->level : '').' · '.$questions->count().' soal'">
+                   :subtitle="$bank->language->name.($bank->level ? ' · '.$bank->level : '').' · '.__(':count soal', ['count' => $questions->count()])">
         @if ($canEdit)
             <x-slot:actions>
-                <flux:button icon="arrow-up-tray" wire:click="$set('showImport', true)">Import Excel</flux:button>
-                <flux:button variant="primary" icon="plus" wire:click="create">Soal baru</flux:button>
+                <flux:button icon="arrow-up-tray" wire:click="$set('showImport', true)">{{ __('Import Excel') }}</flux:button>
+                <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Soal baru') }}</flux:button>
             </x-slot:actions>
         @endif
     </x-page-header>
 
     <flux:select wire:model.live="type" class="mb-4 max-w-xs">
-        <flux:select.option value="">Semua tipe</flux:select.option>
+        <flux:select.option value="">{{ __('Semua tipe') }}</flux:select.option>
         @foreach ($types as $t)
             <flux:select.option :value="$t->value">{{ $t->label() }}</flux:select.option>
         @endforeach
@@ -218,13 +218,13 @@ new #[Title('Soal')] class extends Component {
                         <div class="mb-1 flex flex-wrap items-center gap-1.5 text-xs">
                             <span class="font-semibold text-hutan/60 dark:text-santan/60">#{{ $index + 1 }}</span>
                             <x-status-badge :status="$question->type" />
-                            <span class="text-hutan/60 dark:text-santan/60">{{ angka($question->points, 1) }} poin</span>
-                            @if ($question->quizzes_count)<flux:badge size="sm">Dipakai {{ $question->quizzes_count }} quiz</flux:badge>@endif
-                            @if ($question->media_path)<flux:badge size="sm" :icon="$question->hasImage() ? 'photo' : 'musical-note'">{{ $question->hasImage() ? 'Gambar' : 'Audio' }}</flux:badge>@endif
+                            <span class="text-hutan/60 dark:text-santan/60">{{ jumlah(':count poin', (float) $question->points, ['count' => angka($question->points, 1)]) }}</span>
+                            @if ($question->quizzes_count)<flux:badge size="sm">{{ __('Dipakai :count quiz', ['count' => $question->quizzes_count]) }}</flux:badge>@endif
+                            @if ($question->media_path)<flux:badge size="sm" :icon="$question->hasImage() ? 'photo' : 'musical-note'">{{ $question->hasImage() ? __('Gambar') : __('Audio') }}</flux:badge>@endif
                         </div>
                         <x-reading-text :text="$question->body" :reading="$question->reading" as="p" class="whitespace-pre-line font-semibold" />
                         @if ($question->hasImage())
-                            <img src="{{ $question->mediaUrl() }}" alt="Gambar soal" class="mt-2 max-h-40 rounded-lg" loading="lazy">
+                            <img src="{{ $question->mediaUrl() }}" alt="{{ __('Gambar soal') }}" class="mt-2 max-h-40 rounded-lg" loading="lazy">
                         @endif
                         @if ($question->options->isNotEmpty())
                             <ul class="mt-2 grid gap-1 text-sm sm:grid-cols-2">
@@ -239,37 +239,37 @@ new #[Title('Soal')] class extends Component {
                     </div>
                     @if ($canEdit)
                         <div class="flex shrink-0">
-                            <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $question->id }})" aria-label="Ubah" />
-                            <x-confirm-button action="delete({{ $question->id }})" title="Hapus soal ini?" />
+                            <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $question->id }})" :aria-label="__('Ubah')" />
+                            <x-confirm-button action="delete({{ $question->id }})" :title="__('Hapus soal ini?')" :message="__('Tindakan ini tidak dapat dibatalkan.')" :confirmLabel="__('Ya, hapus')" />
                         </div>
                     @endif
                 </div>
             </x-card>
         @empty
-            <x-empty-state icon="rectangle-stack" title="Belum ada soal" description="Tambah satu per satu atau import dari Excel." />
+            <x-empty-state icon="rectangle-stack" :title="__('Belum ada soal')" :description="__('Tambah satu per satu atau import dari Excel.')" />
         @endforelse
     </div>
 
     {{-- Form soal --}}
     <flux:modal wire:model.self="showForm" class="w-full max-w-2xl">
         <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? 'Ubah soal' : 'Soal baru' }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Ubah soal') : __('Soal baru') }}</flux:heading>
             <div class="grid gap-3 sm:grid-cols-3">
-                <flux:select wire:model.live="form.type" label="Tipe" class="sm:col-span-2">
+                <flux:select wire:model.live="form.type" :label="__('Tipe')" class="sm:col-span-2">
                     @foreach ($types as $t)
                         <flux:select.option :value="$t->value">{{ $t->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="form.points" type="number" step="0.5" min="0.5" label="Poin" />
+                <flux:input wire:model="form.points" type="number" step="0.5" min="0.5" :label="__('Poin')" />
             </div>
-            <flux:textarea wire:model="form.body" label="Pertanyaan" rows="3" :placeholder="$isCjk ? 'Contoh: 你好吗？' : 'Tulis pertanyaan…'" />
-            <flux:input wire:model="form.reading" :label="'Bacaan ('.($bank->language->reading_label ?? 'opsional').')'" placeholder="nǐ hǎo ma? / konnichiwa" />
+            <flux:textarea wire:model="form.body" :label="__('Pertanyaan')" rows="3" :placeholder="$isCjk ? __('Contoh: :value', ['value' => '你好吗？']) : __('Tulis pertanyaan…')" />
+            <flux:input wire:model="form.reading" :label="__('Bacaan (:value)', ['value' => $bank->language->reading_label ?? __('opsional')])" placeholder="nǐ hǎo ma? / konnichiwa" />
 
             <div>
                 <flux:input type="file" wire:model="media" :accept="in_array($form['type'], ['listening', 'speaking'], true) ? 'audio/*,image/*' : 'image/*'"
-                            :label="match ($form['type']) { 'listening' => 'Audio soal (wajib)', 'speaking' => 'Audio/gambar contoh (opsional)', default => 'Gambar soal (opsional)' }"
-                            :description="$editingMedia ? 'Sudah ada media; pilih berkas baru untuk mengganti.' : null" />
-                <div wire:loading wire:target="media" class="mt-1 text-xs text-woka">Mengunggah…</div>
+                            :label="match ($form['type']) { 'listening' => __('Audio soal (wajib)'), 'speaking' => __('Audio/gambar contoh (opsional)'), default => __('Gambar soal (opsional)') }"
+                            :description="$editingMedia ? __('Sudah ada media; pilih berkas baru untuk mengganti.') : null" />
+                <div wire:loading wire:target="media" class="mt-1 text-xs text-woka">{{ __('Mengunggah…') }}</div>
                 <flux:error name="media" />
             </div>
 
@@ -277,66 +277,66 @@ new #[Title('Soal')] class extends Component {
                 @case('multiple_choice')
                 @case('listening')
                     <div class="space-y-2">
-                        <p class="text-sm font-semibold">Opsi jawaban (pilih yang benar)</p>
+                        <p class="text-sm font-semibold">{{ __('Opsi jawaban (pilih yang benar)') }}</p>
                         @foreach ($form['options'] as $i => $option)
                             <div class="flex items-center gap-2" wire:key="opt-{{ $i }}">
-                                <input type="radio" wire:model="form.correct_index" value="{{ $i }}" class="size-5 shrink-0 accent-woka" aria-label="Jawaban benar">
+                                <input type="radio" wire:model="form.correct_index" value="{{ $i }}" class="size-5 shrink-0 accent-woka" aria-label="{{ __('Jawaban benar') }}">
                                 {{-- Pembungkus berukuran tetap: di layar HP kolom opsi tetap lebar, kolom bacaan ringkas. --}}
-                                <div class="min-w-0 flex-1"><flux:input wire:model="form.options.{{ $i }}.body" placeholder="Opsi {{ chr(65 + $i) }}" /></div>
-                                <div class="w-24 shrink-0 sm:w-32"><flux:input wire:model="form.options.{{ $i }}.reading" placeholder="Bacaan" /></div>
-                                <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeOption({{ $i }})" aria-label="Hapus opsi" />
+                                <div class="min-w-0 flex-1"><flux:input wire:model="form.options.{{ $i }}.body" :placeholder="__('Opsi :value', ['value' => chr(65 + $i)])" /></div>
+                                <div class="w-24 shrink-0 sm:w-32"><flux:input wire:model="form.options.{{ $i }}.reading" :placeholder="__('Bacaan')" /></div>
+                                <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeOption({{ $i }})" :aria-label="__('Hapus opsi')" />
                             </div>
                         @endforeach
-                        <flux:button size="sm" icon="plus" wire:click="addOption">Opsi</flux:button>
+                        <flux:button size="sm" icon="plus" wire:click="addOption">{{ __('Opsi') }}</flux:button>
                     </div>
                     @break
                 @case('true_false')
-                    <flux:radio.group wire:model="form.correct_bool" label="Jawaban benar" variant="segmented">
-                        <flux:radio value="1">Benar</flux:radio>
-                        <flux:radio value="0">Salah</flux:radio>
+                    <flux:radio.group wire:model="form.correct_bool" :label="__('Jawaban benar')" variant="segmented">
+                        <flux:radio value="1">{{ __('Benar') }}</flux:radio>
+                        <flux:radio value="0">{{ __('Salah') }}</flux:radio>
                     </flux:radio.group>
                     @break
                 @case('tone')
-                    <flux:select wire:model="form.correct_tone" label="Nada yang benar">
+                    <flux:select wire:model="form.correct_tone" :label="__('Nada yang benar')">
                         @foreach ($tones as $tone => $label)
-                            <flux:select.option :value="$tone">{{ $label }}</flux:select.option>
+                            <flux:select.option :value="$tone">{{ __($label) }}</flux:select.option>
                         @endforeach
                     </flux:select>
-                    <flux:text class="text-xs">Tulis hanzi di kolom pertanyaan dan pinyin tanpa tanda nada di kolom bacaan (mis. "ma").</flux:text>
+                    <flux:text class="text-xs">{{ __('Tulis hanzi di kolom pertanyaan dan pinyin tanpa tanda nada di kolom bacaan (mis. "ma").') }}</flux:text>
                     @break
                 @case('short_answer')
                     <div class="space-y-2">
-                        <p class="text-sm font-semibold">Jawaban yang diterima (huruf besar/kecil & tanda baca akhir diabaikan)</p>
+                        <p class="text-sm font-semibold">{{ __('Jawaban yang diterima (huruf besar/kecil & tanda baca akhir diabaikan)') }}</p>
                         @foreach ($form['accepted_answers'] as $i => $accepted)
-                            <flux:input wire:model="form.accepted_answers.{{ $i }}" wire:key="acc-{{ $i }}" placeholder="Jawaban {{ $i + 1 }}" />
+                            <flux:input wire:model="form.accepted_answers.{{ $i }}" wire:key="acc-{{ $i }}" :placeholder="__('Jawaban :value', ['value' => $i + 1])" />
                         @endforeach
-                        <flux:button size="sm" icon="plus" wire:click="addAccepted">Jawaban lain</flux:button>
+                        <flux:button size="sm" icon="plus" wire:click="addAccepted">{{ __('Jawaban lain') }}</flux:button>
                     </div>
                     @break
                 @case('matching')
                     <div class="space-y-2">
-                        <p class="text-sm font-semibold">Pasangan (kiri → kanan)</p>
+                        <p class="text-sm font-semibold">{{ __('Pasangan (kiri → kanan)') }}</p>
                         @foreach ($form['options'] as $i => $option)
                             <div class="flex items-center gap-2" wire:key="pair-{{ $i }}">
-                                <flux:input wire:model="form.options.{{ $i }}.body" placeholder="Kiri, mis. 医生" class="flex-1" />
+                                <flux:input wire:model="form.options.{{ $i }}.body" :placeholder="__('Kiri, mis. :value', ['value' => '医生'])" class="flex-1" />
                                 <span aria-hidden="true">→</span>
-                                <flux:input wire:model="form.options.{{ $i }}.match_key" placeholder="Kanan, mis. dokter" class="flex-1" />
-                                <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeOption({{ $i }})" aria-label="Hapus pasangan" />
+                                <flux:input wire:model="form.options.{{ $i }}.match_key" :placeholder="__('Kanan, mis. dokter')" class="flex-1" />
+                                <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeOption({{ $i }})" :aria-label="__('Hapus pasangan')" />
                             </div>
                         @endforeach
-                        <flux:button size="sm" icon="plus" wire:click="addOption">Pasangan</flux:button>
+                        <flux:button size="sm" icon="plus" wire:click="addOption">{{ __('Pasangan') }}</flux:button>
                     </div>
                     @break
                 @default
-                    <flux:callout icon="information-circle" text="Soal esai/berbicara dinilai pengajar lewat menu Perlu Dinilai." />
+                    <flux:callout icon="information-circle" :text="__('Soal esai/berbicara dinilai pengajar lewat menu Perlu Dinilai.')" />
             @endswitch
             <flux:error name="form.options" />
 
-            <flux:textarea wire:model="form.explanation" label="Pembahasan (tampil setelah hasil dirilis)" rows="2" />
+            <flux:textarea wire:model="form.explanation" :label="__('Pembahasan (tampil setelah hasil dirilis)')" rows="2" />
 
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="media,save">Simpan</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="media,save">{{ __('Simpan') }}</flux:button>
             </div>
         </form>
     </flux:modal>
@@ -344,22 +344,22 @@ new #[Title('Soal')] class extends Component {
     {{-- Import --}}
     <flux:modal wire:model.self="showImport" class="w-full max-w-lg">
         <form wire:submit="import" class="space-y-4">
-            <flux:heading size="lg">Import soal dari Excel</flux:heading>
+            <flux:heading size="lg">{{ __('Import soal dari Excel') }}</flux:heading>
             <flux:text>
-                Kolom: <strong>tipe, soal, bacaan, opsi_a…opsi_e, jawaban, poin, pembahasan</strong>.
-                Jawaban: huruf (pilihan ganda), benar/salah, nada 1–4, isian dipisah "|", atau pasangan "kiri=kanan|kiri=kanan".
+                {{ __('Kolom:') }} <strong>tipe, soal, bacaan, opsi_a…opsi_e, jawaban, poin, pembahasan</strong>.
+                {{ __('Jawaban: huruf (pilihan ganda), benar/salah, nada 1–4, isian dipisah "|", atau pasangan "kiri=kanan|kiri=kanan".') }}
             </flux:text>
-            <flux:button size="sm" icon="arrow-down-tray" :href="route('teach.questions.template')">Unduh template</flux:button>
-            <flux:input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" label="Berkas" />
+            <flux:button size="sm" icon="arrow-down-tray" :href="route('teach.questions.template')">{{ __('Unduh template') }}</flux:button>
+            <flux:input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" :label="__('Berkas')" />
             @if ($importResult)
-                <flux:callout icon="check-circle" color="green" :heading="$importResult['created'].' soal diimport'" />
+                <flux:callout icon="check-circle" color="green" :heading="__(':count soal diimport', ['count' => $importResult['created']])" />
                 @foreach ($importResult['errors'] as $error)
                     <p class="text-sm text-rica">{{ $error }}</p>
                 @endforeach
             @endif
             <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost">Tutup</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">Import</flux:button>
+                <flux:modal.close><flux:button variant="ghost">{{ __('Tutup') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Import') }}</flux:button>
             </div>
         </form>
     </flux:modal>

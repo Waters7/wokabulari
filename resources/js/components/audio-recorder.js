@@ -1,4 +1,6 @@
 // Perekam suara (MediaRecorder) yang mengunggah hasil rekaman ke properti Livewire.
+import { t } from '../i18n.js';
+
 export default function audioRecorder({ model, maxSeconds = 300 }) {
     return {
         state: 'idle', // idle | recording | recorded | uploading | uploaded | error
@@ -26,11 +28,11 @@ export default function audioRecorder({ model, maxSeconds = 300 }) {
                 this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             } catch (e) {
                 this.state = 'error';
-                this.error = 'Izin mikrofon ditolak. Aktifkan mikrofon untuk situs ini.';
+                this.error = t('Izin mikrofon ditolak. Aktifkan mikrofon untuk situs ini.');
                 return;
             }
 
-            const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
+            const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((mime) => MediaRecorder.isTypeSupported?.(mime)) || '';
             this.recorder = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
             this.chunks = [];
             this.recorder.ondataavailable = (e) => e.data.size && this.chunks.push(e.data);
@@ -51,7 +53,7 @@ export default function audioRecorder({ model, maxSeconds = 300 }) {
             if (this.recorder?.state === 'recording') {
                 this.recorder.stop();
             }
-            this.stream?.getTracks().forEach((t) => t.stop());
+            this.stream?.getTracks().forEach((track) => track.stop());
         },
 
         finish() {
@@ -68,7 +70,7 @@ export default function audioRecorder({ model, maxSeconds = 300 }) {
                 () => (this.state = 'uploaded'),
                 () => {
                     this.state = 'error';
-                    this.error = 'Rekaman gagal diunggah. Coba lagi.';
+                    this.error = t('Rekaman gagal diunggah. Coba lagi.');
                 },
             );
         },

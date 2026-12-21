@@ -1,5 +1,6 @@
 // Dokumentasi kelas: foto kamera (depan/belakang) atau file pilihan, diperkecil dulu lalu diunggah ke properti Livewire `model`.
 // Unggahan menampilkan progres; bila gagal (mis. sinyal lemah) file yang sama bisa dikirim ulang tanpa memotret lagi.
+import { t } from '../i18n.js';
 import { compressImage, drawToJpeg, sizeLabel } from '../modules/compress-image.js';
 
 const FAILED = 'Unggahan gagal, kemungkinan sinyal lemah. Tekan "Coba unggah lagi" (foto tidak perlu diambil ulang) atau pindah ke tempat dengan sinyal lebih baik.';
@@ -23,7 +24,7 @@ const uploader = (model) => ({
                 this.state = 'done';
                 this.stop();
             },
-            () => this.fail(FAILED),
+            () => this.fail(t(FAILED)),
             (event) => {
                 this.progress = event.detail?.progress ?? 0;
             },
@@ -46,7 +47,7 @@ export default (model) => ({
 
     async open() {
         if (!navigator.mediaDevices?.getUserMedia) {
-            this.fail('Kamera tidak tersedia di perangkat/browser ini. Pakai "Unggah file".');
+            this.fail(t('Kamera tidak tersedia di perangkat/browser ini. Pakai "Unggah file".'));
             return;
         }
 
@@ -63,7 +64,7 @@ export default (model) => ({
             await this.$refs.video.play();
             this.state = 'live';
         } catch (e) {
-            this.fail('Kamera tidak bisa dibuka (izin ditolak atau dipakai aplikasi lain). Pakai "Unggah file".');
+            this.fail(t('Kamera tidak bisa dibuka (izin ditolak atau dipakai aplikasi lain). Pakai "Unggah file".'));
         }
     },
 
@@ -80,7 +81,7 @@ export default (model) => ({
 
         const file = await drawToJpeg(video, video.videoWidth, video.videoHeight, `dokumentasi-${Date.now()}.jpg`);
         if (!file) {
-            this.fail('Foto tidak bisa diproses. Ambil ulang.');
+            this.fail(t('Foto tidak bisa diproses. Ambil ulang.'));
             return;
         }
 

@@ -1,6 +1,7 @@
 // Kamera + face-api: deteksi wajah, liveness sederhana (kedip / menoleh), descriptor 128 dimensi.
 // Descriptor dihitung di browser lalu dicocokkan di server; referensi tidak pernah dikirim ke browser.
 import * as faceapi from '@vladmandic/face-api';
+import { t } from '../i18n.js';
 
 let modelsPromise = null;
 
@@ -18,7 +19,7 @@ export function loadModels() {
 
 export async function startCamera(video) {
     if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Kamera tidak tersedia. Buka lewat HTTPS dan izinkan akses kamera.');
+        throw new Error(t('Kamera tidak tersedia. Buka lewat HTTPS dan izinkan akses kamera.'));
     }
 
     const stream = await navigator.mediaDevices.getUserMedia({

@@ -5,6 +5,7 @@ import audioRecorder from './components/audio-recorder.js';
 import classCamera, { docUpload } from './components/class-camera.js';
 import faceCapture from './components/face-capture.js';
 import signaturePad from './components/signature-pad.js';
+import { t } from './i18n.js';
 import { networkStore, watchNetwork } from './network.js';
 
 const modules = {
@@ -136,7 +137,7 @@ document.addEventListener('alpine:init', () => {
                 });
             } catch (e) {
                 this.scanning = false;
-                this.error = 'Kamera tidak dapat dibuka. Izinkan akses kamera atau ketik kode secara manual.';
+                this.error = t('Kamera tidak dapat dibuka. Izinkan akses kamera atau ketik kode secara manual.');
             }
         },
         async stop() {
@@ -170,7 +171,7 @@ document.addEventListener('alpine:init', () => {
                 this.canShare = Boolean(navigator.canShare?.({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
                 this.error = null;
             } catch (e) {
-                this.error = 'Gambar belum bisa dibuat. Coba muat ulang halaman.';
+                this.error = t('Gambar belum bisa dibuat. Coba muat ulang halaman.');
             } finally {
                 this.busy = false;
             }
@@ -228,7 +229,7 @@ document.addEventListener('alpine:init', () => {
         locate() {
             if (!('geolocation' in navigator)) {
                 this.status = 'error';
-                this.error = 'Perangkat tidak mendukung GPS.';
+                this.error = t('Perangkat tidak mendukung GPS.');
                 return Promise.reject(this.error);
             }
 
@@ -247,7 +248,7 @@ document.addEventListener('alpine:init', () => {
                     },
                     (err) => {
                         this.status = 'error';
-                        this.error = err.code === 1 ? 'Izin lokasi ditolak. Aktifkan lokasi di pengaturan browser.' : 'Lokasi tidak dapat diambil. Coba lagi di tempat terbuka.';
+                        this.error = err.code === 1 ? t('Izin lokasi ditolak. Aktifkan lokasi di pengaturan browser.') : t('Lokasi tidak dapat diambil. Coba lagi di tempat terbuka.');
                         reject(this.error);
                     },
                     { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },

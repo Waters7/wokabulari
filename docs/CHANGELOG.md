@@ -3,6 +3,12 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.40.1 — 21 Desember 2026
+
+- **Pesan kamera, GPS, dan rekaman suara kini ikut bahasa Inggris.** Petunjuk verifikasi wajah (kedip, menoleh, pengambilan sampel), pesan izin kamera/lokasi/mikrofon, gagal unggah foto dokumentasi, pemindai QR, dan tulisan *LENCANA BARU* di kartu lencana kini tampil dalam bahasa Inggris bila pengguna memilih English. Ini melengkapi catatan 1.39.0.
+- **Peringatan terlambat di halaman Absen** tidak lagi bercampur bahasa (sebelumnya "… recorded as LATE dan poin berkurang …").
+- **Form izin/sakit di HP kecil (360 px):** kolom tanggal *Dari* dan *Sampai* kini bersusun ke bawah sehingga tanggal terbaca utuh. Di layar lebar tetap berdampingan.
+
 ## 1.40.0 — 21 Desember 2026
 
 - **Unduh laporan hasil survei.** Halaman hasil survei kini punya menu **Unduh** berisi **Unduh Excel** dan **Unduh PDF** (berkop Poltekkes).

@@ -1,4 +1,5 @@
 // Kartu "lencana baru" untuk dibagikan ke media sosial. Digambar di HP (canvas), tidak diunggah ke server.
+import { t } from '../i18n.js';
 
 const SIZES = {
     story: { width: 1080, height: 1920 }, // 9:16 — Instagram/WhatsApp story
@@ -143,7 +144,7 @@ export async function drawBadgeCard(canvas, card, iconSvg, format = 'story', sho
     let y = cy + radius + (story ? 150 : 85);
     ctx.fillStyle = COLORS.accent;
     ctx.font = `700 ${story ? 40 : 32}px ${sans}`;
-    ctx.fillText('LENCANA BARU', cx, y);
+    ctx.fillText(t('LENCANA BARU'), cx, y);
     y += story ? 100 : 72;
     ctx.fillStyle = COLORS.text;
     ctx.font = `800 ${story ? 92 : 66}px ${display}`;

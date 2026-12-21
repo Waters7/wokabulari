@@ -22,6 +22,10 @@
 
 @fonts
 
+@if ($scriptTranslations = \App\Support\ScriptTranslations::forCurrentLocale())
+    {{-- Kamus pesan skrip (kamera, GPS, rekaman) untuk bahasa selain Indonesia; dibaca resources/js/i18n.js. --}}
+    <script type="application/json" id="js-i18n">@json($scriptTranslations)</script>
+@endif
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <script>
     // Tampilan bawaan terang. Pilihan gelap/sistem dari Pengaturan → Tampilan tetap dihormati

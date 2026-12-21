@@ -204,7 +204,7 @@ new #[Title('Absen harian')] class extends Component {
 
         @if ($late)
             <flux:callout icon="clock" color="amber" class="mb-4" data-test="late-warning" :heading="__('Sudah lewat batas tepat waktu')"
-                          :text="__('Batas tepat waktu pukul :late_after WITA. Absen tetap bisa, tetapi tercatat TERLAMBAT:value.', ['late_after' => jam($schedule->lateAfter), 'value' => ($penalty ? ' dan poin berkurang ('.$penalty.')' : '')])" />
+                          :text="__('Batas tepat waktu pukul :late_after WITA. Absen tetap bisa, tetapi tercatat TERLAMBAT:value.', ['late_after' => jam($schedule->lateAfter), 'value' => ($penalty ? ' '.__('dan poin berkurang (:points)', ['points' => $penalty]) : '')])" />
         @endif
 
         @if ($today?->status === AttendanceStatus::Rejected)

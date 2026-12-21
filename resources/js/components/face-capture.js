@@ -1,4 +1,7 @@
 // Komponen Alpine kamera wajah untuk pendaftaran wajah (enroll) dan absen (verify).
+import { t } from '../i18n.js';
+
+// Label tantangan adalah kunci terjemahan; diterjemahkan saat ditampilkan.
 const CHALLENGES = [
     { type: 'blink', label: 'Kedipkan mata perlahan' },
     { type: 'turn', dir: -1, label: 'Toleh pelan ke kiri, lalu kembali lurus' },
@@ -9,7 +12,7 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
     return {
         mode,
         state: 'idle',
-        message: 'Ketuk "Buka kamera" untuk memulai.',
+        message: t('Ketuk "Buka kamera" untuk memulai.'),
         challenge: null,
         progress: 0,
         samples,
@@ -24,13 +27,13 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
 
         async start() {
             this.state = 'loading';
-            this.message = 'Menyiapkan kamera dan model wajah…';
+            this.message = t('Menyiapkan kamera dan model wajah…');
 
             try {
                 this.face = await window.Wokabulari.load('face');
                 await Promise.all([this.face.loadModels(), this.openCamera()]);
             } catch (error) {
-                this.fail(error?.name === 'NotAllowedError' ? 'Izin kamera ditolak. Aktifkan kamera untuk situs ini di pengaturan browser.' : error?.message || 'Kamera tidak dapat dibuka.');
+                this.fail(error?.name === 'NotAllowedError' ? t('Izin kamera ditolak. Aktifkan kamera untuk situs ini di pengaturan browser.') : error?.message || t('Kamera tidak dapat dibuka.'));
                 return;
             }
 
@@ -49,7 +52,7 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
             this._turn = { turned: false };
             this._startedAt = Date.now();
             this.state = 'challenge';
-            this.message = this.challenge.label;
+            this.message = t(this.challenge.label);
         },
 
         async loop() {
@@ -72,7 +75,7 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
         async process(result) {
             if (!result) {
                 if (this.state === 'challenge') {
-                    this.message = 'Wajah belum terlihat. ' + this.challenge.label;
+                    this.message = t('Wajah belum terlihat. :step', { step: t(this.challenge.label) });
                 }
                 return;
             }
@@ -83,13 +86,13 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
             if (this.state === 'challenge') {
                 if (Date.now() - this._startedAt > 25000) {
                     this.newChallenge();
-                    this.message = 'Coba lagi: ' + this.challenge.label;
+                    this.message = t('Coba lagi: :step', { step: t(this.challenge.label) });
                     return;
                 }
 
                 if (this.passedChallenge(ear, yaw)) {
                     this.state = 'frontal';
-                    this.message = 'Bagus! Sekarang lihat lurus ke kamera…';
+                    this.message = t('Bagus! Sekarang lihat lurus ke kamera…');
                 }
                 return;
             }
@@ -123,7 +126,7 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
             const video = this.$refs.video;
 
             if ((await this.face.countFaces(video)) > 1) {
-                this.message = 'Hanya satu wajah yang boleh terlihat di kamera.';
+                this.message = t('Hanya satu wajah yang boleh terlihat di kamera.');
                 this.running = true;
                 this.loop();
                 return;
@@ -146,7 +149,7 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
             const needed = this.mode === 'enroll' ? this.samples : 1;
             if (this.descriptors.length < needed) {
                 this.state = 'sampling';
-                this.message = `Mengambil sampel ${this.descriptors.length + 1} dari ${needed}… tetap lihat kamera.`;
+                this.message = t('Mengambil sampel :current dari :total… tetap lihat kamera.', { current: this.descriptors.length + 1, total: needed });
                 setTimeout(() => {
                     this.running = true;
                     this.loop();
@@ -167,7 +170,7 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
 
             if (needsLocation) {
                 this.state = 'locating';
-                this.message = 'Mengambil lokasi GPS…';
+                this.message = t('Mengambil lokasi GPS…');
                 try {
                     Object.assign(payload, await this.locate());
                 } catch (error) {
@@ -177,14 +180,14 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
             }
 
             this.state = 'sending';
-            this.message = 'Mengirim…';
+            this.message = t('Mengirim…');
 
             try {
                 await this.$wire.call(action, payload);
                 this.state = 'done';
-                this.message = 'Selesai.';
+                this.message = t('Selesai.');
             } catch (error) {
-                this.fail('Gagal mengirim. Periksa koneksi lalu coba lagi.');
+                this.fail(t('Gagal mengirim. Periksa koneksi lalu coba lagi.'));
             }
         },
 
@@ -199,12 +202,12 @@ export default function faceCapture({ mode = 'verify', samples = 3, action = 'su
         locate() {
             return new Promise((resolve, reject) => {
                 if (!('geolocation' in navigator)) {
-                    reject('Perangkat tidak mendukung GPS.');
+                    reject(t('Perangkat tidak mendukung GPS.'));
                     return;
                 }
                 navigator.geolocation.getCurrentPosition(
                     (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy }),
-                    (err) => reject(err.code === 1 ? 'Izin lokasi ditolak. Aktifkan lokasi untuk situs ini.' : 'Lokasi tidak dapat diambil. Coba di tempat terbuka.'),
+                    (err) => reject(err.code === 1 ? t('Izin lokasi ditolak. Aktifkan lokasi untuk situs ini.') : t('Lokasi tidak dapat diambil. Coba di tempat terbuka.')),
                     { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
                 );
             });

@@ -127,7 +127,7 @@ new #[Title('Izin / sakit')] class extends Component {
                     <flux:radio :value="$type->value">{{ $type->label() }}</flux:radio>
                 @endforeach
             </flux:radio.group>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid gap-3 sm:grid-cols-2">
                 <flux:input wire:model="form.date_from" type="date" :label="__('Dari')" />
                 <flux:input wire:model="form.date_to" type="date" :label="__('Sampai')" />
             </div>

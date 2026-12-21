@@ -3,6 +3,13 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.39.1 — 21 Desember 2026
+
+- **Form absen QR acara lebih lengkap.** Semua hadirin kini mengisi **nama lengkap, instansi, jabatan, cara hadir (Onsite/Online), dan No. HP** dalam satu form. Sebelumnya peserta dan pengajar cukup mengetik No. HP.
+  - Peserta dan pengajar tetap dikenali dari No. HP yang terdaftar, dan peserta kelas sesi tetap otomatis tercatat hadir di sesi.
+  - Daftar hadir menampilkan jabatan serta jumlah Onsite/Online. Excel mendapat kolom *Jabatan* dan *Cara hadir*, dan petunjuk di poster QR ikut diperbarui.
+  - Bila nomor sudah pernah absen, halaman hanya menyatakan "Nomor ini sudah absen sebelumnya" tanpa menampilkan nama pengisi sebelumnya.
+
 ## 1.39.0 — 21 Desember 2026
 
 - **Absen QR tanpa login untuk acara.** Di halaman sesi (tab *Kehadiran*), pengelola sesi bisa membuka **absen QR** untuk acara seperti penutupan, lengkap dengan jam buka dan tutup (bawaan 06.00–23.59 WITA pada hari sesi).

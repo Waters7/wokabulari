@@ -10,6 +10,13 @@ use Illuminate\Support\Collection;
 
 /**
  * Rekap hasil survei: tingkat partisipasi, Indeks Kepuasan 0–100, rata-rata per aspek, dan sebaran jawaban.
+ *
+ * @phpstan-type QuestionResult array{
+ *     question: EvaluationQuestion, count: int,
+ *     average?: float|null, index?: float|null, distribution?: array<int, int>,
+ *     choices?: array<string, int>,
+ *     texts?: array<int, array{text: string|null, author: string|null}>
+ * }
  */
 class EvaluationResults
 {
@@ -19,7 +26,7 @@ class EvaluationResults
      *     roles: array<string, array{target: int, responded: int}>,
      *     index: ?float,
      *     aspects: list<array{aspect: string, average: float, index: float, count: int}>,
-     *     questions: list<array<string, mixed>>
+     *     questions: array<int, QuestionResult>
      * }
      */
     public function summary(ProgramEvaluation $evaluation): array
@@ -56,6 +63,22 @@ class EvaluationResults
         ];
     }
 
+    /**
+     * Kategori indeks kepuasan beserta warna lencana.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function indexCategory(?float $index): array
+    {
+        return match (true) {
+            $index === null => [__('Belum ada data'), 'zinc'],
+            $index >= 80 => [__('Sangat baik'), 'green'],
+            $index >= 60 => [__('Baik'), 'teal'],
+            $index >= 40 => [__('Cukup'), 'amber'],
+            default => [__('Perlu perbaikan'), 'red'],
+        };
+    }
+
     /** Skala 1–5 ke indeks 0–100 (1 = 0, 5 = 100). */
     public static function toIndex(float $average): float
     {
@@ -89,7 +112,7 @@ class EvaluationResults
 
     /**
      * @param  Collection<int, EvaluationAnswer>  $answers
-     * @return array<string, mixed>
+     * @return QuestionResult
      */
     protected function question(EvaluationQuestion $question, Collection $answers, bool $anonymous): array
     {

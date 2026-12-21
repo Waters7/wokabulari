@@ -3,6 +3,13 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.40.0 — 21 Desember 2026
+
+- **Unduh laporan hasil survei.** Halaman hasil survei kini punya menu **Unduh** berisi **Unduh Excel** dan **Unduh PDF** (berkop Poltekkes).
+  - Isinya: partisipasi, indeks kepuasan, nilai per aspek (terendah di atas), tiap pertanyaan skala beserta sebaran 1–5, pilihan ganda dengan persentase, dan semua jawaban terbuka.
+  - Survei anonim tetap anonim: berkas tidak memuat nama atau baris per responden, dan jawaban terbuka diurutkan menurut abjad sehingga tidak bisa dihubungkan antarpertanyaan.
+  - Bisa diunduh oleh tim kerja dan pimpinan. Setiap unduhan tercatat di log aktivitas.
+
 ## 1.39.1 — 21 Desember 2026
 
 - **Form absen QR acara lebih lengkap.** Semua hadirin kini mengisi **nama lengkap, instansi, jabatan, cara hadir (Onsite/Online), dan No. HP** dalam satu form. Sebelumnya peserta dan pengajar cukup mengetik No. HP.

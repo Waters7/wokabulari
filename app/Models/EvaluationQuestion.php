@@ -9,6 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property EvaluationQuestionType $type
+ * @property EvaluationAudience $audience
+ * @property string|null $aspect
+ * @property string $body
+ * @property list<string>|null $options
+ */
 class EvaluationQuestion extends Model
 {
     use HasFactory;

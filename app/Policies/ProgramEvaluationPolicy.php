@@ -34,6 +34,12 @@ class ProgramEvaluationPolicy
         return $user->can('evaluation.manage') && $evaluation->responses()->doesntExist();
     }
 
+    /** Unduh hasil (Excel/PDF): siapa pun yang boleh melihat hasil, termasuk pimpinan. */
+    public function export(User $user, ProgramEvaluation $evaluation): bool
+    {
+        return $this->view($user, $evaluation);
+    }
+
     /** Daftar sudah/belum mengisi (tanpa isi jawaban): siapa pun yang boleh melihat hasil. */
     public function viewCompletion(User $user, ProgramEvaluation $evaluation): bool
     {

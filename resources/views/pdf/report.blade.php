@@ -51,7 +51,7 @@
         @endphp
         <h2>{{ $sheet['title'] }} <span style="font-weight: normal; text-transform: none;">({{ count($sheet['rows']) }} baris)</span></h2>
         @if ($sheet['rows'] === [])
-            <p class="kosong">Belum ada data pada periode ini.</p>
+            <p class="kosong">{{ $sheet['empty'] ?? 'Belum ada data pada periode ini.' }}</p>
         @else
             <table class="data">
                 <thead>
@@ -68,7 +68,7 @@
                                 @php
                                     $cell = $row[$c] ?? null;
                                 @endphp
-                                <td @class(['r' => is_int($cell) || is_float($cell)])>{{ $cell === null || $cell === '' ? '–' : (is_float($cell) ? angka($cell, 1) : $cell) }}</td>
+                                <td @class(['r' => is_int($cell) || is_float($cell)])>{{ $cell === null || $cell === '' ? '–' : (is_float($cell) ? angka($cell, $sheet['decimals'][$c] ?? 1) : $cell) }}</td>
                             @endforeach
                         </tr>
                     @endforeach

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BackupDownloadController;
+use App\Http\Controllers\EvaluationResultsExportController;
 use App\Http\Controllers\ParticipantTemplateController;
 use App\Models\ProgramEvaluation;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,8 @@ Route::prefix('kelola')->name('manage.')->group(function () {
     Route::livewire('survei/baru', 'pages::manage.evaluation-form')->name('evaluations.create')->middleware('can:create,'.ProgramEvaluation::class);
     Route::livewire('survei/{evaluation}/ubah', 'pages::manage.evaluation-form')->name('evaluations.edit')->middleware('can:update,evaluation');
     Route::livewire('survei/{evaluation}/pengisian', 'pages::manage.evaluation-completion')->name('evaluations.completion')->middleware('can:viewCompletion,evaluation');
+    Route::get('survei/{evaluation}/excel', [EvaluationResultsExportController::class, 'excel'])->name('evaluations.excel')->middleware(['can:export,evaluation', 'locale.document']);
+    Route::get('survei/{evaluation}/pdf', [EvaluationResultsExportController::class, 'pdf'])->name('evaluations.pdf')->middleware(['can:export,evaluation', 'locale.document']);
     Route::livewire('survei/{evaluation}', 'pages::manage.evaluation-results')->name('evaluations.show')->middleware('can:view,evaluation');
 });
 

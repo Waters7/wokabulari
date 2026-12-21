@@ -18,6 +18,8 @@ use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Survei/evaluasi (mis. sarana & prasarana) untuk peserta dan/atau pengajar angkatan terpilih.
+ *
+ * @property EvaluationCategory $category
  */
 class ProgramEvaluation extends Model
 {
@@ -53,11 +55,13 @@ class ProgramEvaluation extends Model
         return LogOptions::defaults()->logOnly(['title', 'category', 'status', 'opens_at', 'closes_at', 'is_anonymous'])->logOnlyDirty()->dontLogEmptyChanges()->useLogName('survei');
     }
 
+    /** @return BelongsToMany<Batch, $this> */
     public function batches(): BelongsToMany
     {
         return $this->belongsToMany(Batch::class, 'batch_program_evaluation');
     }
 
+    /** @return HasMany<EvaluationQuestion, $this> */
     public function questions(): HasMany
     {
         return $this->hasMany(EvaluationQuestion::class)->orderBy('sort_order')->orderBy('id');

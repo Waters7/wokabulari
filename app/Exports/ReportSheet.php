@@ -22,7 +22,7 @@ class ReportSheet implements FromArray, ShouldAutoSize, WithDrawings, WithEvents
     public const IMAGE_HEIGHT = 90;
 
     /**
-     * @param  array{title: string, headings: list<string>, rows: list<list<mixed>>, links?: list<int>, images?: list<array{row: int, column: int, doc?: SessionDocumentation, thumbnail?: callable(): ?string}>}  $sheet
+     * @param  array{title: string, headings: list<string>, rows: list<list<mixed>>, links?: list<int>, decimals?: array<int, int>, empty?: string, images?: list<array{row: int, column: int, doc?: SessionDocumentation, thumbnail?: callable(): ?string}>}  $sheet
      * @param  array<string, mixed>  $report
      * @param  list<string>  $scope
      */
@@ -92,6 +92,16 @@ class ReportSheet implements FromArray, ShouldAutoSize, WithDrawings, WithEvents
                             $cell->getStyle()->getFont()->setUnderline(true)->getColor()->setRGB('007D71');
                         }
                     }
+                }
+
+                // Kolom berdesimal tetap (mis. rata-rata 4,50) agar angka sejajar.
+                foreach ($this->sheet['decimals'] ?? [] as $column => $decimals) {
+                    if ($this->sheet['rows'] === []) {
+                        continue;
+                    }
+                    $letter = Coordinate::stringFromColumnIndex($column + 1);
+                    $sheet->getStyle($letter.(self::HEADER_ROWS + 2).':'.$letter.(self::HEADER_ROWS + 1 + count($this->sheet['rows'])))
+                        ->getNumberFormat()->setFormatCode('0.'.str_repeat('0', $decimals));
                 }
 
                 // Ruang untuk foto: kolom foto selebar gambar, baris setinggi gambar.

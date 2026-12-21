@@ -26,7 +26,11 @@ class EvaluationResponse extends Model
         return $this->belongsTo(ProgramEvaluation::class, 'program_evaluation_id');
     }
 
-    /** Null pada survei anonim. */
+    /**
+     * Null pada survei anonim.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

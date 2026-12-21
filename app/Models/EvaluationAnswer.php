@@ -19,6 +19,7 @@ class EvaluationAnswer extends Model
         return ['score' => 'integer'];
     }
 
+    /** @return BelongsTo<EvaluationResponse, $this> */
     public function response(): BelongsTo
     {
         return $this->belongsTo(EvaluationResponse::class, 'evaluation_response_id');

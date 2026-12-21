@@ -18,13 +18,7 @@ new #[Title('Hasil survei')] class extends Component {
     /** Kategori indeks kepuasan. @return array{0: string, 1: string} */
     public function indexLabel(?float $index): array
     {
-        return match (true) {
-            $index === null => [__('Belum ada data'), 'zinc'],
-            $index >= 80 => [__('Sangat baik'), 'green'],
-            $index >= 60 => [__('Baik'), 'teal'],
-            $index >= 40 => [__('Cukup'), 'amber'],
-            default => [__('Perlu perbaikan'), 'red'],
-        };
+        return EvaluationResults::indexCategory($index);
     }
 
     public function with(EvaluationResults $results): array
@@ -41,11 +35,18 @@ new #[Title('Hasil survei')] class extends Component {
     @php([$stateLabel, $stateColor] = $evaluation->state())
     <x-page-header :title="$evaluation->title" :back="route('manage.evaluations.index')"
                    :subtitle="__(':evaluation · :evaluation_2 · tenggat :closes_at', ['evaluation' => $evaluation->category->label(), 'evaluation_2' => $evaluation->batches->pluck('name')->join(', '), 'closes_at' => tanggal_jam($evaluation->closes_at)])">
-        @if ($canManage)
-            <x-slot:actions>
+        <x-slot:actions>
+            <flux:dropdown align="end">
+                <flux:button icon="arrow-down-tray" icon:trailing="chevron-down">{{ __('Unduh') }}</flux:button>
+                <flux:menu>
+                    <flux:menu.item icon="table-cells" :href="route('manage.evaluations.excel', $evaluation)">{{ __('Unduh Excel') }}</flux:menu.item>
+                    <flux:menu.item icon="document-text" :href="route('manage.evaluations.pdf', $evaluation)">{{ __('Unduh PDF') }}</flux:menu.item>
+                </flux:menu>
+            </flux:dropdown>
+            @if ($canManage)
                 <flux:button icon="pencil-square" :href="route('manage.evaluations.edit', $evaluation)" wire:navigate>{{ __('Ubah') }}</flux:button>
-            </x-slot:actions>
-        @endif
+            @endif
+        </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4 flex flex-wrap gap-1">

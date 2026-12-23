@@ -3,6 +3,14 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.41.0 — 23 Desember 2026
+
+- **Halaman depan untuk umum.** Alamat utama Wokabulari kini membuka halaman perkenalan, bukan langsung halaman masuk. Pengguna yang sudah masuk tetap langsung ke Beranda.
+  - **Kelas yang sedang berjalan** diambil otomatis dari data angkatan dan kelas: bahasa, tingkat, periode, jumlah peserta, dan jumlah sesi selesai. Tidak ada nama peserta atau pengajar. Bila tidak ada kelas berjalan, halaman menyebut kelas yang terakhir selesai.
+  - **Kelas bahasa untuk magang** diumumkan dengan status *Pendaftaran belum dibuka*. Tombol daftarnya belum aktif.
+  - **Tiga bahasa** lewat tombol di kanan atas: Indonesia (bawaan), English, dan 日本語. Tautan seperti `/?lang=ja` bisa dibagikan langsung. Bahasa Jepang hanya untuk halaman depan; halaman lain tampil dalam bahasa Inggris bila tamu memilih 日本語.
+  - **Kutipan peserta** dari survei penutupan Angkatan 1, tanpa nama.
+
 ## 1.40.1 — 21 Desember 2026
 
 - **Pesan kamera, GPS, dan rekaman suara kini ikut bahasa Inggris.** Petunjuk verifikasi wajah (kedip, menoleh, pengambilan sampel), pesan izin kamera/lokasi/mikrofon, gagal unggah foto dokumentasi, pemindai QR, dan tulisan *LENCANA BARU* di kartu lencana kini tampil dalam bahasa Inggris bila pengguna memilih English. Ini melengkapi catatan 1.39.0.

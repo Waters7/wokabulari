@@ -6,7 +6,7 @@
     {{ filled($title ?? null) ? __($title).' · WOKABULARI' : 'WOKABULARI · Kaya Kosakata, Torang Go Global!' }}
 </title>
 
-<meta name="description" content="Wokabulari — Kelas Bahasa SMK Go Global · Poltekkes Kemenkes Manado" />
+<meta name="description" content="{{ $description ?? 'Wokabulari — Kelas Bahasa SMK Go Global · Poltekkes Kemenkes Manado' }}" />
 <meta name="theme-color" content="#007D71" />
 <meta name="application-name" content="Wokabulari" />
 <meta name="copyright" content="{{ \App\Support\Haki::notice() }}" />

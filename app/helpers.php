@@ -96,7 +96,7 @@ if (! function_exists('angka')) {
     function angka(int|float|null $value, int $decimals = 0): string
     {
         // Indonesia: 1.234,5 · Inggris: 1,234.5
-        [$decimal, $thousands] = app()->getLocale() === 'en' ? ['.', ','] : [',', '.'];
+        [$decimal, $thousands] = in_array(app()->getLocale(), ['en', 'ja'], true) ? ['.', ','] : [',', '.'];
 
         return number_format((float) $value, $decimals, $decimal, $thousands);
     }

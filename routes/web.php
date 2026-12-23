@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check()
-    ? redirect()->route('dashboard')
-    : redirect()->route('login'))->name('home');
+// Halaman depan untuk umum; pengguna yang sudah masuk diarahkan ke beranda.
+Route::get('/', LandingController::class)->name('home');
 
 Route::view('offline', 'offline')->name('offline');
 Route::post('bahasa', LocaleController::class)->name('locale.update');

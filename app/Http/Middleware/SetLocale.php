@@ -15,7 +15,7 @@ class SetLocale
     public function handle(Request $request, Closure $next): Response
     {
         $fromSession = $request->hasSession() ? $request->session()->get('locale') : null;
-        Locale::apply($request->user()->locale ?? $fromSession);
+        Locale::apply($request->user()->locale ?? Locale::forApp($fromSession));
 
         return $next($request);
     }

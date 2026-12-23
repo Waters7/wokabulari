@@ -204,6 +204,43 @@ body:has([data-offline-inline]) .offline-banner {
     background-image: linear-gradient(90deg, var(--color-toska) 0%, var(--color-langit) 35%, var(--color-daun) 70%, var(--color-limau) 100%);
 }
 
+/* Halaman depan: kata-kata naik dari belanga seperti uap, sekali saat halaman dibuka. */
+.steam-word {
+    animation: steam-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0s) both;
+}
+
+@keyframes steam-rise {
+    from {
+        opacity: 0;
+        transform: translateY(3rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .steam-word {
+        animation: none;
+    }
+}
+
+/* Balon percakapan dari logo, berisi aksara bahasa kelas. */
+.class-bubble {
+    position: relative;
+    border-radius: 1.75rem;
+    background: #f2a81d;
+    color: var(--color-hutan);
+}
+
+.class-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -0.85rem;
+    left: 1.75rem;
+    width: 1.5rem;
+    height: 1.25rem;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
 /* Menu aktif di sidebar memakai toska (bukan abu-abu bawaan Flux) */
 [data-flux-sidebar-item][data-current] {
     background-color: var(--color-woka-50) !important;

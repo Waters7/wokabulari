@@ -22,9 +22,36 @@ class Locale
         return $locale !== null && array_key_exists($locale, self::options());
     }
 
+    /** @return array<string, string> kode => nama bahasa di halaman depan */
+    public static function landingOptions(): array
+    {
+        return config('wokabulari.landing_locales');
+    }
+
+    public static function isLanding(?string $locale): bool
+    {
+        return $locale !== null && array_key_exists($locale, self::landingOptions());
+    }
+
+    /** Pilihan tamu untuk halaman selain halaman depan: bahasa yang hanya ada di halaman depan (Jepang) menjadi Inggris. */
+    public static function forApp(?string $locale): ?string
+    {
+        return self::isLanding($locale) && ! self::isSupported($locale) ? 'en' : $locale;
+    }
+
     public static function apply(?string $locale): string
     {
-        $locale = self::isSupported($locale) ? $locale : config('app.locale');
+        return self::activate(self::isSupported($locale) ? $locale : null);
+    }
+
+    public static function applyLanding(?string $locale): string
+    {
+        return self::activate(self::isLanding($locale) ? $locale : null);
+    }
+
+    private static function activate(?string $locale): string
+    {
+        $locale ??= config('app.locale');
         App::setLocale($locale);
         Carbon::setLocale($locale);
 

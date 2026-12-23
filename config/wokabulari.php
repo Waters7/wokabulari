@@ -6,7 +6,7 @@ return [
     | Versi aplikasi (semver). Naikkan setiap rilis dan catat di docs/CHANGELOG.md:
     | patch (1.0.x) untuk perbaikan, minor (1.x.0) untuk fitur baru, major untuk perubahan besar.
     */
-    'version' => '1.40.1',
+    'version' => '1.41.0',
 
     /*
     | Bahasa antarmuka yang bisa dipilih pengguna (Pengaturan → Tampilan, atau halaman masuk).
@@ -15,6 +15,16 @@ return [
     'locales' => [
         'id' => 'Bahasa Indonesia',
         'en' => 'English',
+    ],
+
+    /*
+    | Bahasa halaman depan (tombol di kanan atas). Bahasa yang tidak ada di `locales`
+    | hanya berlaku di halaman depan; halaman lain memakai bahasa Inggris.
+    */
+    'landing_locales' => [
+        'id' => 'Indonesia',
+        'en' => 'English',
+        'ja' => '日本語',
     ],
 
     /*

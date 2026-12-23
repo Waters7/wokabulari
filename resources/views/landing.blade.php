@@ -1,20 +1,40 @@
 @php
     $locale = app()->getLocale();
-    // Kata yang "menguap" dari belanga, sama dengan bahasa di logo. [kata, bahasa, cara baca, posisi & ukuran, tunda animasi]
-    $words = [
-        ['你好', 'zh', 'nǐ hǎo', 'left-[30%] top-[38%] text-3xl sm:text-4xl', '0s'],
-        ['Thank you', 'en', null, 'left-[57%] top-[42%] text-lg sm:text-xl', '.12s'],
-        ['ありがとう', 'ja', 'arigatō', 'left-[4%] top-[29%] text-xl sm:text-2xl', '.24s'],
-        ['Guten Tag', 'de', null, 'left-[66%] top-[25%] text-base sm:text-lg opacity-80', '.36s'],
-        ['加油', 'zh', 'jiāyóu', 'left-[40%] top-[14%] text-4xl sm:text-5xl opacity-80', '.48s'],
-        ['Good morning', 'en', null, 'left-[4%] top-[12%] text-sm sm:text-base opacity-65', '.6s'],
-        ['こんにちは', 'ja', 'konnichiwa', 'left-[62%] top-[4%] text-base sm:text-lg opacity-65', '.72s'],
-        ['Danke', 'de', null, 'left-[30%] top-[2%] text-sm sm:text-base opacity-55', '.84s'],
-    ];
-    $glyphs = ['en' => 'A', 'zh' => '中', 'ja' => 'あ', 'de' => 'Ä'];
     $longDate = fn ($date) => $locale === 'ja' ? $date->locale('ja')->isoFormat('LL') : tanggal($date, 'j F Y');
+    $glyphs = ['en' => 'A', 'zh' => '中', 'ja' => 'あ', 'de' => 'Ä'];
+    $words = \App\Support\LandingWords::all();
+    // Letak kata saat 3D tidak tersedia; urutannya mengikuti LandingWords.
+    $places = [
+        'left-[30%] top-[42%] text-3xl', 'left-[58%] top-[47%] text-lg', 'left-[3%] top-[33%] text-xl', 'left-[66%] top-[31%] text-base opacity-80',
+        'left-[40%] top-[18%] text-4xl opacity-80', 'left-[3%] top-[15%] text-lg opacity-65', 'left-[64%] top-[8%] text-base opacity-65', 'left-[26%] top-[2%] text-xl opacity-55',
+    ];
     $quotes = \App\Support\Testimonials::all();
     [$open, $close] = $locale === 'ja' ? ['「', '」'] : ['“', '”'];
+    // Ringkasan jadwal sesi Angkatan 1 (Oktober–Desember 2026).
+    $journey = [
+        [__('Akhir Oktober–7 November'), __('Dasar bahasa Mandarin'), __('Perkenalan diri, angka, waktu, dan rutinitas sehari-hari.')],
+        [__('9–20 November'), __('Kosakata merawat lansia'), __('Membantu bergerak, kebersihan, pemeriksaan kesehatan, dan keadaan darurat.')],
+        [__('23 November–1 Desember'), __('Percakapan sehari-hari dan di tempat kerja'), __('Makanan, belanja, transportasi, meminta izin, dan memahami instruksi kerja.')],
+        [__('2–12 Desember'), __('Teori dan praktik merawat lansia'), __('Memandikan, mencuci rambut, mengganti alat tenun, dan keselamatan kerja.')],
+        [__('11 Desember'), __('Uji kompetensi caregiver'), __('Sertifikasi dan wawancara.')],
+        [__('15–16 Desember'), __('Praktik lapangan'), __('Melayani lansia di BPLU Senja Cerah, Paniki Bawah.')],
+        [__('21 Desember'), __('Penutupan'), __('Peserta, pengajar, dan panitia menutup kelas bersama.')],
+    ];
+    $day = [
+        [__('Pagi'), __('Absen dengan wajah dan lokasi dari HP.')],
+        [__('Di kelas'), __('Masukkan kode sesi dari pengajar, lalu buka materinya.')],
+        [__('Jam makan'), __('Tanda tangan di HP saat menerima makanan.')],
+        [__('Sore'), __('Kerjakan quiz dan tugas, lalu ulangi kosakata hari ini.')],
+        [__('Malam'), __('Absen asrama sebelum jam malam.')],
+    ];
+    $faqs = [
+        [__('Kapan pendaftaran kelas magang dibuka?'), __('Tanggalnya belum ditentukan. Begitu ada, tanggal dan cara mendaftarnya tampil di halaman ini.')],
+        [__('Siapa yang bisa masuk ke Wokabulari?'), __('Peserta, pengajar, panitia, dan orang tua atau wali yang akunnya sudah dibuat. Masuk dengan nomor HP, email, atau NIS/NIP.')],
+        [__('Bagaimana orang tua atau wali memantau anaknya?'), __('Daftar lewat tautan atau kode undangan dari panitia atau dari anak. Setelah itu kehadiran dan nilai anak bisa dilihat dari HP.')],
+        [__('Apakah aplikasinya harus dipasang?'), __('Tidak harus. Wokabulari dibuka lewat browser. Kalau sering dipakai, tambahkan ke layar utama HP agar terbuka seperti aplikasi biasa.')],
+    ];
+    $sectionTitle = 'text-balance text-3xl font-extrabold leading-tight sm:text-4xl';
+    $control = 'min-h-11 rounded-lg px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-woka';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -27,15 +47,20 @@
             <x-cjk-fonts />
         @endif
     </head>
-    <body class="min-h-svh bg-white text-hutan antialiased dark:bg-hutan-950 dark:text-santan">
+    <body class="min-h-svh overflow-x-clip bg-white text-hutan antialiased dark:bg-hutan-950 dark:text-santan">
         <div aria-hidden="true" class="h-1 bg-kemenkes-stripe"></div>
 
-        <header class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
+        <header class="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-3 gap-y-4 px-5 pt-4 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:pt-5">
+            <div class="col-span-2 flex w-fit items-center gap-3 lg:col-span-1 lg:gap-4 dark:rounded-lg dark:bg-white dark:px-3 dark:py-2" data-test="landing-organizer">
+                <img src="{{ asset('images/logos/poltekkes.png') }}" alt="{{ __('Kemenkes Poltekkes Manado') }}" width="720" height="196" class="h-8 w-auto lg:h-10">
+                <span aria-hidden="true" class="h-8 w-px bg-woka-200 lg:h-10"></span>
+                <img src="{{ asset('images/logos/bergerak-inovatif-berdampak.webp') }}" alt="{{ __('Bergerak, Inovatif, Berdampak. Menuju Keunggulan Asia Pasifik 2039') }}" width="840" height="261" class="h-9 w-auto lg:h-12">
+            </div>
             <a href="{{ route('home') }}" aria-label="{{ __('Wokabulari — beranda') }}">
-                <img src="{{ asset('images/brand/logo-horizontal.svg') }}" alt="" class="h-auto w-32 sm:w-40 dark:hidden">
-                <img src="{{ asset('images/brand/logo-horizontal-dark.svg') }}" alt="" class="hidden h-auto w-32 sm:w-40 dark:block">
+                <img src="{{ asset('images/brand/logo-horizontal.svg') }}" alt="" class="h-auto w-32 lg:w-44 dark:hidden">
+                <img src="{{ asset('images/brand/logo-horizontal-dark.svg') }}" alt="" class="hidden h-auto w-32 lg:w-44 dark:block">
             </a>
-            <nav aria-label="{{ __('Pilih bahasa') }}" class="flex rounded-lg bg-santan-200 p-1 dark:bg-hutan-800" data-test="landing-languages">
+            <nav aria-label="{{ __('Pilih bahasa') }}" class="flex justify-self-end rounded-lg bg-santan-200 p-1 dark:bg-hutan-800" data-test="landing-languages">
                 @foreach (\App\Support\Locale::landingOptions() as $code => $name)
                     <a href="{{ route('home', ['lang' => $code]) }}" lang="{{ $code }}" hreflang="{{ $code }}" aria-label="{{ $name }}"
                        @if ($locale === $code) aria-current="true" @endif
@@ -55,7 +80,7 @@
         </header>
 
         <main>
-            <section class="mx-auto grid max-w-6xl items-center gap-6 px-5 pb-14 pt-6 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:pb-20 lg:pt-10">
+            <section class="mx-auto grid max-w-6xl items-center gap-4 px-5 pb-12 pt-8 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-8 lg:pt-0">
                 <div>
                     {{-- Tagline merek, sengaja tidak diterjemahkan (DECISIONS #99). --}}
                     <h1 lang="id" class="text-[2.35rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl"><span class="block">Kaya Kosakata,</span> <span class="block">Torang Go Global!</span></h1>
@@ -63,9 +88,9 @@
                         <p class="mt-3 text-lg font-semibold text-woka dark:text-woka-light">{{ __('Kaya kosakata, kita go global bersama.') }}</p>
                     @endif
                     <p class="mt-5 max-w-[34rem] text-lg leading-relaxed text-hutan/80 dark:text-santan/80">
-                        {{ __('Wokabulari adalah aplikasi kelas bahasa SMK Go Global di Poltekkes Kemenkes Manado. Di sini peserta absen, belajar kosakata, mengerjakan quiz, dan melihat nilainya.') }}
+                        {{ __('Kelas bahasa SMK Go Global di Poltekkes Kemenkes Manado. Peserta belajar bahasa dan keterampilan merawat, lalu mencatat semuanya di aplikasi Wokabulari.') }}
                     </p>
-                    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                    <div class="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
                         <a href="{{ route('login') }}" class="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-lg bg-woka px-7 text-base font-bold text-white hover:bg-woka-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-woka">
                             {{ __('Masuk ke Wokabulari') }}
                         </a>
@@ -75,28 +100,63 @@
                     </div>
                 </div>
 
-                <div aria-hidden="true" class="relative mx-auto h-88 w-full max-w-md sm:h-112">
-                    @foreach ($words as [$word, $lang, $reading, $place, $delay])
-                        <div class="absolute {{ $place }}">
-                            <div class="steam-word font-display font-extrabold leading-tight" style="--delay: {{ $delay }}" lang="{{ $lang }}">
-                                {{ $word }}
-                                @if ($reading)
-                                    <span class="block font-sans text-xs font-medium sm:text-sm">{{ $reading }}</span>
-                                @endif
+                {{-- Belanga 3D (resources/js/landing.js). Tanpa WebGL atau JavaScript: gambar logo dan kata biasa. --}}
+                <div data-landing-pot data-state="fallback" class="landing-pot">
+                    <div class="relative mx-auto h-100 w-full max-w-xl sm:h-120 lg:h-132">
+                        <div data-landing="canvas" class="landing-pot-canvas absolute inset-0"></div>
+                        <div aria-hidden="true" class="landing-pot-still absolute inset-x-0 bottom-0 top-6 mx-auto max-w-md">
+                            @foreach ($places as $i => $place)
+                                <div class="landing-pot-word absolute {{ $place }}">
+                                    <div class="steam-word font-display font-extrabold leading-tight" style="--delay: {{ $i * 0.12 }}s" lang="{{ $words[$i]['lang'] }}">
+                                        {{ $words[$i]['text'] }}
+                                        @if ($words[$i]['reading'])
+                                            <span class="block font-sans text-xs font-medium">{{ $words[$i]['reading'] }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                            <img src="{{ asset('images/brand/logo-mark.svg') }}" alt="" class="absolute bottom-0 left-1/2 w-44 -translate-x-1/2 sm:w-56 dark:hidden">
+                            <img src="{{ asset('images/brand/logo-mark-dark.svg') }}" alt="" class="absolute bottom-0 left-1/2 hidden w-44 -translate-x-1/2 sm:w-56 dark:block">
+                        </div>
+                    </div>
+
+                    <div class="landing-pot-controls mx-auto mt-1 flex max-w-xl flex-col items-center gap-1.5">
+                        <div aria-live="polite" class="grid min-h-14 place-items-center text-center">
+                            <p data-landing="hint" data-fallback="{{ __('Tekan “Kata berikutnya” untuk melihat arti satu kata.') }}" class="text-hutan/75 dark:text-santan/75">{{ __('Ketuk satu kata untuk melihat artinya.') }}</p>
+                            <div data-landing="card" hidden>
+                                <p class="leading-tight"><strong data-landing="word" class="font-display text-xl"></strong> <span data-landing="reading"></span></p>
+                                <p class="mt-0.5"><span data-landing="meaning" class="font-bold text-woka dark:text-woka-light"></span> <span class="text-sm text-hutan/70 dark:text-santan/70">(<span data-landing="language"></span>)</span></p>
                             </div>
                         </div>
-                    @endforeach
-                    <img src="{{ asset('images/brand/logo-mark.svg') }}" alt="" class="absolute bottom-0 left-1/2 w-40 -translate-x-1/2 sm:w-52 dark:hidden">
-                    <img src="{{ asset('images/brand/logo-mark-dark.svg') }}" alt="" class="absolute bottom-0 left-1/2 hidden w-40 -translate-x-1/2 sm:w-52 dark:block">
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <button type="button" data-landing="next" class="{{ $control }} bg-santan-200 text-hutan hover:bg-woka-100 dark:bg-hutan-800 dark:text-santan">{{ __('Kata berikutnya') }}</button>
+                            <button type="button" data-landing="speak" hidden class="{{ $control }} bg-santan-200 text-hutan hover:bg-woka-100 dark:bg-hutan-800 dark:text-santan">{{ __('Dengar') }}</button>
+                            <button type="button" data-landing="pause" hidden data-pause="{{ __('Hentikan gerakan') }}" data-play="{{ __('Gerakkan lagi') }}" class="{{ $control }} text-hutan/75 hover:text-hutan dark:text-santan/75"></button>
+                        </div>
+                    </div>
+                    <script type="application/json" data-words>@json($words)</script>
                 </div>
+                {{-- Sembunyikan kata biasa sejak awal bila 3D akan dimuat, supaya tidak tampil dua kali. --}}
+                <script>document.querySelector('[data-landing-pot]').dataset.state = 'pending'</script>
             </section>
 
             <section aria-labelledby="kelas" class="bg-santan dark:bg-hutan-900" data-test="landing-classes">
                 <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
-                    <h2 id="kelas" class="text-balance text-3xl font-extrabold leading-tight sm:text-4xl">{{ __('Kelas yang sedang berjalan') }}</h2>
+                    <h2 id="kelas" class="{{ $sectionTitle }}">{{ $hasCurrent ? __('Kelas yang sedang berjalan') : __('Belum ada kelas yang berjalan') }}</h2>
+                    @unless ($hasCurrent)
+                        <p class="mt-3 max-w-[38rem] text-lg leading-relaxed text-hutan/80 dark:text-santan/80">
+                            {{ __('Kelas berikutnya akan tampil di halaman ini.') }}
+                            @if ($classrooms->isNotEmpty())
+                                {{ __('Ini kelas yang terakhir selesai.') }}
+                            @endif
+                        </p>
+                    @endunless
 
-                    @forelse ($classrooms as $classroom)
-                        @php $running = $classroom->batch->isRunning(); @endphp
+                    @foreach ($classrooms as $classroom)
+                        @php
+                            $batch = $classroom->batch;
+                            $started = $batch->start_date->lte(today());
+                        @endphp
                         <article class="mt-8 grid gap-5 sm:grid-cols-[7rem_1fr] sm:gap-8">
                             {{-- Aksara bahasa dalam balon, seperti di logo. --}}
                             <div aria-hidden="true" class="class-bubble grid size-24 place-items-center font-display text-5xl font-extrabold sm:size-28 sm:text-6xl" lang="{{ $classroom->language->code }}">
@@ -105,35 +165,70 @@
                             <div class="min-w-0">
                                 <h3 class="text-2xl font-bold leading-tight">{{ __('Kelas Bahasa :language', ['language' => __($classroom->language->name)]) }}</h3>
                                 <p class="mt-1 text-hutan/80 dark:text-santan/80">
-                                    {{ $running ? __('Sedang berjalan sampai :date.', ['date' => $longDate($classroom->batch->end_date)]) : __('Dimulai :date.', ['date' => $longDate($classroom->batch->start_date)]) }}
+                                    @if (! $hasCurrent)
+                                        {{ __('Selesai pada :date.', ['date' => $longDate($batch->end_date)]) }}
+                                    @elseif ($started)
+                                        {{ __('Sedang berjalan sampai :date.', ['date' => $longDate($batch->end_date)]) }}
+                                    @else
+                                        {{ __('Dimulai :date.', ['date' => $longDate($batch->start_date)]) }}
+                                    @endif
                                 </p>
-                                <dl class="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+                                <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10">
                                     @if ($classroom->level)
                                         <div><dt class="text-sm text-hutan/70 dark:text-santan/70">{{ __('Tingkat') }}</dt><dd class="text-lg font-bold">{{ __($classroom->level) }}</dd></div>
                                     @endif
-                                    <div><dt class="text-sm text-hutan/70 dark:text-santan/70">{{ __('Mulai') }}</dt><dd class="text-lg font-bold">{{ $longDate($classroom->batch->start_date) }}</dd></div>
+                                    <div><dt class="text-sm text-hutan/70 dark:text-santan/70">{{ __('Mulai') }}</dt><dd class="text-lg font-bold">{{ $longDate($batch->start_date) }}</dd></div>
                                     <div><dt class="text-sm text-hutan/70 dark:text-santan/70">{{ __('Peserta') }}</dt><dd class="text-lg font-bold tabular-nums">{{ angka($classroom->participants_count) }}</dd></div>
-                                    @if ($running)
+                                    @if ($started)
+                                        <div><dt class="text-sm text-hutan/70 dark:text-santan/70">{{ __('Hari belajar') }}</dt><dd class="text-lg font-bold tabular-nums">{{ angka((int) $classroom->study_days_count) }}</dd></div>
                                         <div><dt class="text-sm text-hutan/70 dark:text-santan/70">{{ __('Sesi belajar selesai') }}</dt><dd class="text-lg font-bold tabular-nums">{{ angka($classroom->completed_sessions_count) }}</dd></div>
                                     @endif
                                 </dl>
                             </div>
                         </article>
-                    @empty
-                        <p class="mt-4 max-w-[38rem] text-lg leading-relaxed text-hutan/80 dark:text-santan/80">
-                            {{ __('Belum ada kelas yang berjalan. Kelas berikutnya akan tampil di halaman ini.') }}
-                            @if ($lastFinished)
-                                {{ __('Kelas terakhir, Bahasa :language, selesai pada :date.', ['language' => __($lastFinished->language->name), 'date' => $longDate($lastFinished->batch->end_date)]) }}
-                            @endif
+                    @endforeach
+                </div>
+            </section>
+
+            <section aria-labelledby="perjalanan" data-test="landing-journey">
+                <div class="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.35fr] lg:gap-16 lg:py-20">
+                    <div class="lg:sticky lg:top-10 lg:self-start">
+                        <h2 id="perjalanan" class="{{ $sectionTitle }}">{{ __('Yang dipelajari Angkatan 1') }}</h2>
+                        <p class="mt-4 max-w-[30rem] text-lg leading-relaxed text-hutan/80 dark:text-santan/80">
+                            {{ __('Dua bulan di tahun 2026, dari perkenalan diri dalam bahasa Mandarin sampai melayani lansia secara langsung.') }}
                         </p>
-                    @endforelse
+                    </div>
+                    <ol class="journey">
+                        @foreach ($journey as [$when, $title, $detail])
+                            <li class="journey-step">
+                                <p class="text-sm font-bold text-woka dark:text-woka-light">{{ $when }}</p>
+                                <h3 class="mt-0.5 text-xl font-bold leading-snug">{{ $title }}</h3>
+                                <p class="mt-1 max-w-[34rem] leading-relaxed text-hutan/80 dark:text-santan/80">{{ $detail }}</p>
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
+            </section>
+
+            <section aria-labelledby="sehari" class="bg-limau text-hutan" data-test="landing-day">
+                <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
+                    <h2 id="sehari" class="{{ $sectionTitle }}">{{ __('Sehari bersama Wokabulari') }}</h2>
+                    <p class="mt-3 max-w-[38rem] text-lg leading-relaxed">{{ __('Semua kegiatan peserta dicatat dari HP, dan orang tua atau wali bisa ikut memantau.') }}</p>
+                    <ol class="mt-8 grid gap-x-6 gap-y-5 md:grid-cols-5">
+                        @foreach ($day as [$when, $what])
+                            <li class="grid grid-cols-[6.5rem_1fr] gap-x-3 border-t-4 border-hutan pt-3 md:block">
+                                <h3 class="text-xl font-extrabold leading-tight">{{ $when }}</h3>
+                                <p class="leading-relaxed md:mt-2">{{ $what }}</p>
+                            </li>
+                        @endforeach
+                    </ol>
                 </div>
             </section>
 
             <section id="magang" aria-labelledby="magang-judul" class="scroll-mt-4 bg-hutan text-white" data-test="landing-internship">
                 <div class="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
                     <div>
-                        <h2 id="magang-judul" class="text-balance text-3xl font-extrabold leading-tight sm:text-4xl">{{ __('Kelas bahasa untuk magang') }}</h2>
+                        <h2 id="magang-judul" class="{{ $sectionTitle }}">{{ __('Kelas bahasa untuk magang') }}</h2>
                         <p class="mt-4 max-w-[34rem] text-pretty text-lg leading-relaxed text-white/85">
                             {{ __('Calon peserta magang nanti mendaftar kelas bahasa di halaman ini.') }}
                         </p>
@@ -150,7 +245,7 @@
 
             <section aria-labelledby="cerita" data-test="landing-testimonials">
                 <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
-                    <h2 id="cerita" class="text-balance text-3xl font-extrabold leading-tight sm:text-4xl">{{ __('Kata peserta Angkatan 1') }}</h2>
+                    <h2 id="cerita" class="{{ $sectionTitle }}">{{ __('Kata peserta Angkatan 1') }}</h2>
                     <div class="mt-8 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
                         <blockquote class="text-pretty font-display text-[1.65rem] font-bold leading-snug text-woka sm:text-4xl sm:leading-snug dark:text-woka-light">{{ $open.$quotes[0].$close }}</blockquote>
                         <ul class="divide-y divide-woka-200 dark:divide-hutan-800">
@@ -164,11 +259,39 @@
                     </p>
                 </div>
             </section>
+
+            <section aria-labelledby="tanya" class="bg-santan dark:bg-hutan-900" data-test="landing-faq">
+                <div class="mx-auto grid max-w-6xl gap-6 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.35fr] lg:gap-16 lg:py-20">
+                    <h2 id="tanya" class="{{ $sectionTitle }}">{{ __('Yang sering ditanyakan') }}</h2>
+                    <div class="divide-y divide-woka-200 border-y border-woka-200 dark:divide-hutan-800 dark:border-hutan-800">
+                        @foreach ($faqs as [$question, $answer])
+                            <details class="faq group" @if ($loop->first) open @endif>
+                                <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-bold leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-woka">
+                                    {{ $question }}
+                                    <flux:icon.chevron-down class="size-5 shrink-0 text-woka transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-woka-light" />
+                                </summary>
+                                <p class="max-w-[38rem] pb-5 leading-relaxed text-hutan/80 dark:text-santan/80">{{ $answer }}</p>
+                            </details>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+            <section aria-labelledby="mitra" data-test="landing-partners">
+                <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h2 id="mitra" class="{{ $sectionTitle }}">{{ __('Mitra program') }}</h2>
+                        <p class="mt-3 max-w-[30rem] leading-relaxed text-hutan/80 dark:text-santan/80">{{ __('BP3MI Sulawesi Utara — Kementerian Pelindungan Pekerja Migran Indonesia') }}</p>
+                    </div>
+                    <div class="w-fit dark:rounded-xl dark:bg-white dark:p-4">
+                        <img src="{{ asset('images/logos/bp3mi.png') }}" alt="{{ __('BP3MI Sulawesi Utara') }}" width="455" height="157" loading="lazy" class="h-auto w-64 sm:w-80">
+                    </div>
+                </div>
+            </section>
         </main>
 
-        <footer class="border-t border-woka-100 px-5 py-10 dark:border-hutan-800">
-            <x-partner-logos minimal />
-            <p class="mt-6 text-center text-xs leading-relaxed text-hutan/70 dark:text-santan/70">
+        <footer class="border-t border-woka-100 px-5 py-8 dark:border-hutan-800">
+            <p class="text-center text-sm leading-relaxed text-hutan/70 dark:text-santan/70">
                 © {{ \App\Support\Haki::STATEMENT['tahun'] }} Poltekkes Kemenkes Manado
             </p>
         </footer>

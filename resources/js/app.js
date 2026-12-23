@@ -265,6 +265,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localho
     });
 }
 
+// Halaman depan: belanga 3D dimuat terpisah supaya halaman lain tidak ikut berat.
+const landing = document.querySelector('[data-landing-pot]');
+if (landing) {
+    import('./landing.js').then(({ startLanding }) => startLanding(landing));
+}
+
 // Cetak selalu memakai tampilan terang agar teks terbaca di kertas.
 let darkBeforePrint = false;
 window.addEventListener('beforeprint', () => {

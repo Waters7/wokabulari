@@ -222,6 +222,62 @@ body:has([data-offline-inline]) .offline-banner {
     }
 }
 
+/* Belanga 3D: gambar logo tampil sampai adegan siap, lalu bertukar halus. */
+.landing-pot-canvas {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.landing-pot[data-state='ready'] .landing-pot-canvas {
+    opacity: 1;
+}
+
+.landing-pot[data-state='ready'] .landing-pot-still {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+
+.landing-pot:not([data-state='fallback']) .landing-pot-word {
+    display: none;
+}
+
+/* Tombol kata baru berguna setelah skrip berjalan; ruangnya tetap ada supaya halaman tidak bergeser. */
+.landing-pot:not([data-live]) .landing-pot-controls {
+    visibility: hidden;
+}
+
+/* Perjalanan kelas: garis waktu dengan titik kuning kunyit. */
+.journey-step {
+    position: relative;
+    padding: 0 0 1.75rem 2rem;
+    border-left: 3px solid var(--color-woka-200);
+}
+
+.journey-step:last-child {
+    padding-bottom: 0;
+    border-color: transparent;
+}
+
+.journey-step::before {
+    content: '';
+    position: absolute;
+    top: 0.15rem;
+    left: calc(-0.55rem - 1.5px);
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: #f2a81d;
+}
+
+.dark .journey-step:not(:last-child) {
+    border-color: var(--color-hutan-800);
+}
+
+.faq summary::-webkit-details-marker {
+    display: none;
+}
+
 /* Balon percakapan dari logo, berisi aksara bahasa kelas. */
 .class-bubble {
     position: relative;

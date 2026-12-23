@@ -17,6 +17,7 @@
         "leaflet": "^1.9.4",
         "signature_pad": "^5.1.4",
         "tailwindcss": "^4.0.7",
+        "three": "^0.188.0",
         "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
         "vite-plus": "1.4.0"
     },

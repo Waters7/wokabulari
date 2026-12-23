@@ -3,6 +3,12 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.42.0 — 24 Desember 2026
+
+- **Belanga 3D di halaman depan.** Belanga dari logo Wokabulari kini tampil tiga dimensi, dengan kata Mandarin, Jepang, Inggris, dan Jerman yang naik berputar dari kuahnya. Ketuk satu kata untuk membalik balonnya dan melihat artinya, tekan *Dengar* untuk mendengar ucapannya (bila perangkat punya suara bahasa itu), atau geser untuk memutar belanga. Gerakannya bisa dihentikan.
+- **Isi halaman depan lebih lengkap:** perjalanan belajar Angkatan 1, sehari bersama Wokabulari, jumlah hari belajar, dan tanya jawab. Bila tidak ada kelas berjalan, kelas yang terakhir selesai tampil lengkap dengan angkanya.
+- **Logo:** Poltekkes Kemenkes Manado dan *Bergerak, Inovatif, Berdampak* tampil di bagian atas; BP3MI Sulawesi Utara pindah ke bagian *Mitra program*.
+
 ## 1.41.0 — 23 Desember 2026
 
 - **Halaman depan untuk umum.** Alamat utama Wokabulari kini membuka halaman perkenalan, bukan langsung halaman masuk. Pengguna yang sudah masuk tetap langsung ke Beranda.

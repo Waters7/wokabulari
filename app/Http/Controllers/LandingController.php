@@ -26,9 +26,11 @@ class LandingController extends Controller
         }
         Locale::applyLanding($request->session()->get('locale'));
 
+        $current = $overview->classrooms();
+
         return view('landing', [
-            'classrooms' => $overview->classrooms(),
-            'lastFinished' => $overview->lastFinished(),
+            'classrooms' => $current->isNotEmpty() ? $current : $overview->lastFinished(),
+            'hasCurrent' => $current->isNotEmpty(),
         ]);
     }
 }

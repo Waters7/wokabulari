@@ -5,11 +5,13 @@ use App\Models\Batch;
 use App\Models\Classroom;
 use App\Models\Language;
 use App\Models\LearningSession;
+use App\Support\LandingWords;
 use App\Support\Testimonials;
+use Database\Factories\LanguageFactory;
 
-function landingClassroom(array $batch = []): Classroom
+function landingClassroom(array $batch = [], ?LanguageFactory $language = null): Classroom
 {
-    return Classroom::factory()->for(Batch::factory()->state($batch))->for(Language::factory()->mandarin())
+    return Classroom::factory()->for(Batch::factory()->state($batch))->for($language ?? Language::factory()->mandarin())
         ->withParticipants(3)->create(['name' => 'Kelas Rahasia', 'level' => 'Dasar']);
 }
 
@@ -29,13 +31,15 @@ test('halaman depan menampilkan kelas berjalan tanpa nama orang', function () {
     $this->travelTo('2026-12-01 09:00');
     $classroom = landingClassroom(['start_date' => '2026-10-23', 'end_date' => '2027-01-17']);
     $classroom->participants()->first()->update(['is_active' => false]);
-    LearningSession::factory()->count(4)->for($classroom)->create(['status' => SessionStatus::Completed]);
+    foreach (['2026-11-02', '2026-11-03', '2026-11-03', '2026-11-04'] as $date) {
+        LearningSession::factory()->for($classroom)->create(['date' => $date, 'status' => SessionStatus::Completed]);
+    }
     LearningSession::factory()->for($classroom)->create(['status' => SessionStatus::Cancelled]);
 
     $response = $this->get('/')->assertOk()
         ->assertSee('Kelas Bahasa Mandarin')
         ->assertSee('Sedang berjalan sampai 17 Januari 2027.')
-        ->assertSeeInOrder(['Peserta', '2', 'Sesi belajar selesai', '4']);
+        ->assertSeeInOrder(['Peserta</dt>', '>2</dd>', 'Hari belajar</dt>', '>3</dd>', 'Sesi belajar selesai</dt>', '>4</dd>'], false);
 
     foreach ($classroom->participants()->get()->push($classroom->teacher) as $person) {
         $response->assertDontSee($person->name);
@@ -46,23 +50,26 @@ test('kelas yang belum mulai menampilkan tanggal mulai', function () {
     $this->travelTo('2026-12-01 09:00');
     landingClassroom(['start_date' => '2027-02-01', 'end_date' => '2027-04-30']);
 
-    $this->get('/')->assertSee('Dimulai 1 Februari 2027.')->assertDontSee('Sesi belajar selesai');
+    $this->get('/')->assertSee('Dimulai 1 Februari 2027.')->assertDontSee('Hari belajar')->assertDontSee('Sesi belajar selesai');
 });
 
 test('tanpa kelas berjalan, halaman depan menyebut kelas yang terakhir selesai', function () {
     $this->travelTo('2026-12-23 09:00');
-    $this->get('/')->assertSee('Belum ada kelas yang berjalan.')->assertDontSee('Kelas terakhir');
+    $this->get('/')->assertSee('Belum ada kelas yang berjalan')->assertDontSee('Ini kelas yang terakhir selesai.');
 
     landingClassroom(['start_date' => '2026-10-23', 'end_date' => '2026-12-21']);
 
-    $this->get('/')->assertSee('Kelas terakhir, Bahasa Mandarin, selesai pada 21 Desember 2026.')
-        ->assertDontSee('Kelas Bahasa Mandarin');
+    landingClassroom(['start_date' => '2026-01-05', 'end_date' => '2026-03-31'], Language::factory()->english());
+
+    $this->get('/')->assertSee('Ini kelas yang terakhir selesai.')
+        ->assertSee('Kelas Bahasa Mandarin')->assertSee('Selesai pada 21 Desember 2026.')
+        ->assertDontSee('Kelas Bahasa Inggris');
 });
 
 test('angkatan nonaktif tidak tampil sebagai kelas berjalan', function () {
     landingClassroom(['is_active' => false]);
 
-    $this->get('/')->assertSee('Belum ada kelas yang berjalan.');
+    $this->get('/')->assertSee('Belum ada kelas yang berjalan');
 });
 
 test('halaman depan tersedia dalam bahasa Inggris dan Jepang, dan pilihannya diingat', function (string $locale, string $status) {
@@ -98,13 +105,11 @@ test('pilihan Jepang tampil sebagai Inggris di halaman masuk dan tidak mengubah 
 });
 
 test('semua teks halaman depan punya terjemahan Inggris dan Jepang', function () {
-    $source = file_get_contents(resource_path('views/landing.blade.php')).file_get_contents(resource_path('views/components/partner-logos.blade.php'));
-    // Varian penuh logo mitra tidak dipakai di halaman depan.
-    $source = preg_replace('/@else\s*<div \{\{ \$attributes.*$/s', '', $source);
-    preg_match_all("/__\('([^']+)'/", $source, $matches);
+    $source = file_get_contents(resource_path('views/landing.blade.php')).file_get_contents(app_path('Support/LandingWords.php'));
+    preg_match_all("/(?:__|teks)\('([^']+)'/", $source, $matches);
     $keys = array_unique([...$matches[1], ...Testimonials::QUOTES, 'Inggris', 'Mandarin', 'Jepang', 'Jerman', 'Dasar', 'Menengah']);
 
-    expect(count($keys))->toBeGreaterThan(25);
+    expect(count($keys))->toBeGreaterThan(80);
     foreach (['en', 'ja'] as $locale) {
         $lines = json_decode(file_get_contents(lang_path("{$locale}.json")), true);
         expect(array_values(array_diff($keys, array_keys($lines))))->toBe([], "Belum diterjemahkan ke {$locale}");
@@ -118,3 +123,21 @@ test('terjemahan Jepang memakai placeholder yang sama', function () {
         expect(collect($actual[0])->sort()->values()->all())->toBe(collect($expected[0])->sort()->values()->all(), $key);
     }
 });
+
+test('logo Poltekkes dan Bergerak Inovatif Berdampak di atas, BP3MI di bagian mitra', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+    [$header, $main] = explode('</header>', $html);
+
+    expect($header)->toContain('images/logos/poltekkes.png', 'images/logos/bergerak-inovatif-berdampak.webp')->not->toContain('bp3mi')
+        ->and($main)->toContain('data-test="landing-partners"', 'images/logos/bp3mi.png')
+        ->and(public_path('images/logos/bergerak-inovatif-berdampak.webp'))->toBeFile();
+});
+
+test('kata di belanga punya arti dalam ketiga bahasa halaman', function (string $locale) {
+    app()->setLocale($locale);
+
+    foreach (LandingWords::all() as $word) {
+        expect($word['meaning'])->toBeString()->not->toBeEmpty()->not->toBe($word['text'])
+            ->and($word['language'])->not->toBeEmpty();
+    }
+})->with(['id', 'en', 'ja']);

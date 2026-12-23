@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Storage;
  */
 
 beforeEach(function () {
+    // Jam dikunci di dalam waktu pengambilan supaya hasil tes tidak bergantung pada jam tes dijalankan.
+    $this->travelTo(today()->setTime(9, 0));
     Storage::fake('private');
     $this->officer = staff([StaffUnit::Consumption]);
     [$this->planned, $this->actual] = Vendor::factory()->count(2)->create()->all();

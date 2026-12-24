@@ -356,3 +356,7 @@ Acuan: DOCKER.md bagian C–D
 ### Tambahan — 1 Des 2026 (v1.29.0)
 - [x] Pengajuan absen terlambat (swafoto + lokasi + alasan, s.d. 2 hari) dengan persetujuan pengajar kelas/admin program.
 - Test: 401 lulus. Dicek di 360px: halaman Absen peserta (kartu Absen terlambat) dan Pendampingan → Absen Harian (daftar pengajuan).
+
+### Tambahan — 24 Des 2026 (v1.43.0)
+- [x] Formulir pendaftaran kelas magang di halaman depan, cek status, pengaturan periode, seleksi panitia, dan pembuatan akun dari data pendaftar.
+- Test: 546 lulus. Dicek di 360px: formulir (termasuk bagian wali dan dokumen), cek status, daftar pendaftar, rincian pendaftar, dan pengaturan periode; juga dalam bahasa Inggris dan Jepang.

@@ -16,7 +16,7 @@ class IndonesianMobile implements ValidationRule
         $raw = (string) $value;
 
         if (preg_match('/[^0-9+\s().-]/', $raw) || ! preg_match('/^628\d{7,12}$/', (string) Phone::normalize($raw))) {
-            $fail('No. HP tidak valid. Contoh: 081234567890.');
+            $fail(__('No. HP tidak valid. Contoh: 081234567890.'));
         }
     }
 }

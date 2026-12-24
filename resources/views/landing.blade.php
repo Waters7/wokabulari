@@ -1,6 +1,7 @@
+@use('App\Enums\RegistrationPhase')
 @php
     $locale = app()->getLocale();
-    $longDate = fn ($date) => $locale === 'ja' ? $date->locale('ja')->isoFormat('LL') : tanggal($date, 'j F Y');
+    $longDate = \App\Support\Locale::longDate(...);
     $glyphs = ['en' => 'A', 'zh' => '中', 'ja' => 'あ', 'de' => 'Ä'];
     $words = \App\Support\LandingWords::all();
     // Letak kata saat 3D tidak tersedia; urutannya mengikuti LandingWords.
@@ -27,8 +28,17 @@
         [__('Sore'), __('Kerjakan quiz dan tugas, lalu ulangi kosakata hari ini.')],
         [__('Malam'), __('Absen asrama sebelum jam malam.')],
     ];
+    // Pendaftaran kelas magang: keadaannya mengikuti tanggal yang diatur panitia.
+    $phase = $period?->phase();
+    $longDateTime = \App\Support\Locale::longDateTime(...);
+    $registrationAnswer = match ($phase) {
+        RegistrationPhase::Open => __('Sedang dibuka sampai :date. Isi formulirnya di bagian “Kelas bahasa untuk magang”.', ['date' => $longDateTime($period->closes_at)]),
+        RegistrationPhase::Upcoming => __('Dibuka :opens sampai :closes. Formulirnya muncul di halaman ini.', ['opens' => $longDateTime($period->opens_at), 'closes' => $longDateTime($period->closes_at)]),
+        RegistrationPhase::Closed => __('Pendaftaran terakhir ditutup :date. Tanggal berikutnya akan diumumkan di halaman ini.', ['date' => $longDate($period->closes_at)]),
+        default => __('Tanggalnya belum ditentukan. Begitu ada, tanggal dan cara mendaftarnya tampil di halaman ini.'),
+    };
     $faqs = [
-        [__('Kapan pendaftaran kelas magang dibuka?'), __('Tanggalnya belum ditentukan. Begitu ada, tanggal dan cara mendaftarnya tampil di halaman ini.')],
+        [__('Kapan pendaftaran kelas magang dibuka?'), $registrationAnswer],
         [__('Siapa yang bisa masuk ke Wokabulari?'), __('Peserta, pengajar, panitia, dan orang tua atau wali yang akunnya sudah dibuat. Masuk dengan nomor HP, email, atau NIS/NIP.')],
         [__('Bagaimana orang tua atau wali memantau anaknya?'), __('Daftar lewat tautan atau kode undangan dari panitia atau dari anak. Setelah itu kehadiran dan nilai anak bisa dilihat dari HP.')],
         [__('Apakah aplikasinya harus dipasang?'), __('Tidak harus. Wokabulari dibuka lewat browser. Kalau sering dipakai, tambahkan ke layar utama HP agar terbuka seperti aplikasi biasa.')],
@@ -50,34 +60,7 @@
     <body class="min-h-svh overflow-x-clip bg-white text-hutan antialiased dark:bg-hutan-950 dark:text-santan">
         <div aria-hidden="true" class="h-1 bg-kemenkes-stripe"></div>
 
-        <header class="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-3 gap-y-4 px-5 pt-4 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:pt-5">
-            <div class="col-span-2 flex w-fit items-center gap-3 lg:col-span-1 lg:gap-4 dark:rounded-lg dark:bg-white dark:px-3 dark:py-2" data-test="landing-organizer">
-                <img src="{{ asset('images/logos/poltekkes.png') }}" alt="{{ __('Kemenkes Poltekkes Manado') }}" width="720" height="196" class="h-8 w-auto lg:h-10">
-                <span aria-hidden="true" class="h-8 w-px bg-woka-200 lg:h-10"></span>
-                <img src="{{ asset('images/logos/bergerak-inovatif-berdampak.webp') }}" alt="{{ __('Bergerak, Inovatif, Berdampak. Menuju Keunggulan Asia Pasifik 2039') }}" width="840" height="261" class="h-9 w-auto lg:h-12">
-            </div>
-            <a href="{{ route('home') }}" aria-label="{{ __('Wokabulari — beranda') }}">
-                <img src="{{ asset('images/brand/logo-horizontal.svg') }}" alt="" class="h-auto w-32 lg:w-44 dark:hidden">
-                <img src="{{ asset('images/brand/logo-horizontal-dark.svg') }}" alt="" class="hidden h-auto w-32 lg:w-44 dark:block">
-            </a>
-            <nav aria-label="{{ __('Pilih bahasa') }}" class="flex justify-self-end rounded-lg bg-santan-200 p-1 dark:bg-hutan-800" data-test="landing-languages">
-                @foreach (\App\Support\Locale::landingOptions() as $code => $name)
-                    <a href="{{ route('home', ['lang' => $code]) }}" lang="{{ $code }}" hreflang="{{ $code }}" aria-label="{{ $name }}"
-                       @if ($locale === $code) aria-current="true" @endif
-                       @class([
-                           'grid min-h-11 min-w-11 place-items-center rounded-md px-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-woka sm:px-3',
-                           'bg-woka text-white' => $locale === $code,
-                           'text-hutan/75 hover:text-hutan dark:text-santan/75 dark:hover:text-santan' => $locale !== $code,
-                       ])>
-                        @if ($code === 'ja')
-                            {{ $name }}
-                        @else
-                            <span class="sm:hidden">{{ strtoupper($code) }}</span><span class="hidden sm:inline">{{ $name }}</span>
-                        @endif
-                    </a>
-                @endforeach
-            </nav>
-        </header>
+        <x-public-header route="home" />
 
         <main>
             <section class="mx-auto grid max-w-6xl items-center gap-4 px-5 pb-12 pt-8 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-8 lg:pt-0">
@@ -230,15 +213,45 @@
                     <div>
                         <h2 id="magang-judul" class="{{ $sectionTitle }}">{{ __('Kelas bahasa untuk magang') }}</h2>
                         <p class="mt-4 max-w-[34rem] text-pretty text-lg leading-relaxed text-white/85">
-                            {{ __('Calon peserta magang nanti mendaftar kelas bahasa di halaman ini.') }}
+                            {{ $phase === RegistrationPhase::Open ? __('Isi formulir pendaftaran dari HP, lalu simpan kode pendaftarannya untuk melihat hasil seleksi.') : __('Calon peserta magang nanti mendaftar kelas bahasa di halaman ini.') }}
                         </p>
+                        @if ($phase)
+                            <h3 class="mt-7 text-lg font-bold">{{ __('Kelas yang bisa dipilih') }}</h3>
+                            <ul class="mt-2 flex flex-wrap gap-2">
+                                @foreach ($period->languages as $language)
+                                    <li class="rounded-md bg-white/12 px-3 py-1.5 font-semibold">{{ $language->label() }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </div>
                     <div class="lg:pt-2">
-                        <p id="magang-status" class="inline-block rounded-md bg-limau px-3 py-1.5 font-bold text-hutan">{{ __('Pendaftaran belum dibuka') }}</p>
-                        <p class="mt-4 max-w-[30rem] leading-relaxed text-white/85">{{ __('Tanggal pembukaan pendaftaran akan diumumkan di halaman ini.') }}</p>
-                        <button type="button" disabled aria-describedby="magang-status" class="mt-6 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-lg border-2 border-dashed border-white/45 px-7 font-bold text-white/75 sm:w-auto">
-                            {{ __('Daftar kelas magang') }}
-                        </button>
+                        <p id="magang-status" class="inline-block rounded-md bg-limau px-3 py-1.5 font-bold text-hutan">
+                            {{ match ($phase) {
+                                RegistrationPhase::Open => __('Pendaftaran dibuka'),
+                                RegistrationPhase::Closed => __('Pendaftaran sudah ditutup'),
+                                default => __('Pendaftaran belum dibuka'),
+                            } }}
+                        </p>
+                        <p class="mt-4 max-w-[30rem] leading-relaxed text-white/85">
+                            {{ match ($phase) {
+                                RegistrationPhase::Open => __('Terakhir :date.', ['date' => $longDateTime($period->closes_at)]),
+                                RegistrationPhase::Upcoming => __('Dibuka :opens sampai :closes.', ['opens' => $longDateTime($period->opens_at), 'closes' => $longDateTime($period->closes_at)]),
+                                RegistrationPhase::Closed => __('Ditutup :date. Tanggal pendaftaran berikutnya akan diumumkan di halaman ini.', ['date' => $longDate($period->closes_at)]),
+                                default => __('Tanggal pembukaan pendaftaran akan diumumkan di halaman ini.'),
+                            } }}
+                        </p>
+                        <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+                            @if ($phase === RegistrationPhase::Open)
+                                <a href="{{ route('registration.create') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-white px-7 font-bold text-hutan hover:bg-santan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{{ __('Daftar kelas magang') }}</a>
+                            @elseif ($phase !== RegistrationPhase::Closed)
+                                <button type="button" disabled aria-describedby="magang-status" class="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-lg border-2 border-dashed border-white/45 px-7 font-bold text-white/75 sm:w-auto">
+                                    {{ __('Daftar kelas magang') }}
+                                </button>
+                            @endif
+                            @if (in_array($phase, [RegistrationPhase::Open, RegistrationPhase::Closed], true))
+                                <a href="{{ route('registration.status') }}" class="inline-flex min-h-12 items-center justify-center font-bold underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{{ __('Cek status pendaftaran') }}</a>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </section>

@@ -17,6 +17,12 @@ class Language extends Model
         return $this->hasMany(Classroom::class);
     }
 
+    /** Nama lengkap untuk halaman umum, mis. "Bahasa Jepang". */
+    public function label(): string
+    {
+        return teks('Bahasa '.$this->name);
+    }
+
     /** Bahasa dengan aksara non-Latin butuh font CJK. */
     public function isCjk(): bool
     {

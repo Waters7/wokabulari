@@ -3,7 +3,10 @@
 use App\Http\Controllers\BackupDownloadController;
 use App\Http\Controllers\EvaluationResultsExportController;
 use App\Http\Controllers\ParticipantTemplateController;
+use App\Http\Controllers\RegistrationController;
 use App\Models\ProgramEvaluation;
+use App\Models\Registration;
+use App\Models\RegistrationPeriod;
 use Illuminate\Support\Facades\Route;
 
 // Data master & program (admin program, super admin; pimpinan read-only untuk peserta)
@@ -17,6 +20,14 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::livewire('peserta', 'pages::master.participants')->name('participants')->middleware('can:participant.view');
     Route::livewire('peserta/{user}', 'pages::master.participant-show')->name('participants.show')->middleware('can:participant.view');
     Route::get('peserta-template', ParticipantTemplateController::class)->name('participants.template')->middleware(['can:participant.manage', 'locale.document']);
+
+    // Pendaftaran kelas magang dari halaman depan (pimpinan hanya membaca).
+    Route::livewire('pendaftaran', 'pages::master.registrations')->name('registrations')->middleware('can:viewAny,'.Registration::class);
+    Route::livewire('pendaftaran/periode', 'pages::master.registration-periods')->name('registrations.periods')->middleware('can:viewAny,'.RegistrationPeriod::class);
+    Route::get('pendaftaran/periode/{period}/excel', [RegistrationController::class, 'excel'])->name('registrations.excel')->middleware(['can:viewAny,'.Registration::class, 'locale.document']);
+    Route::get('pendaftaran/berkas/{document}', [RegistrationController::class, 'document'])->name('registrations.document')->whereNumber('document');
+    Route::livewire('pendaftaran/{registration}', 'pages::master.registration-show')->name('registrations.show')->middleware('can:view,registration')->whereNumber('registration');
+
     Route::livewire('pengguna', 'pages::master.users')->name('users')->middleware('can:user.manage');
     Route::livewire('asrama', 'pages::master.dormitories')->name('dormitories')->middleware('can:dormitory.manage');
     Route::livewire('asrama/{dormitory}', 'pages::master.dormitory-show')->name('dormitories.show')->middleware('can:dormitory.manage');

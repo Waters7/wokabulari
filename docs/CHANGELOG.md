@@ -3,6 +3,17 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.43.0 — 24 Desember 2026
+
+- **Formulir pendaftaran kelas magang.** Pendaftar mengisi formulir dari halaman depan (`/daftar-magang`) tanpa akun, dalam bahasa Indonesia, Inggris, atau Jepang. Setelah terkirim, pendaftar mendapat kode seperti `MG-7KQ2XR`.
+  - **Isinya:** kelas bahasa dan pengalaman belajarnya, nama, No. HP, email, tanggal lahir, jenis kelamin, asal sekolah/kampus/tempat kerja, jurusan, alasan mendaftar, dan dokumen yang diminta. Pendaftar di bawah 18 tahun wajib mengisi data dan persetujuan orang tua atau wali.
+  - **Cek status** di `/daftar-magang/status` dengan kode dan No. HP: menunggu seleksi, diterima, atau belum diterima.
+- **Menu baru *Program → Pendaftaran Magang*** untuk admin program.
+  - **Atur periode:** nama, tanggal buka dan tutup, kelas bahasa yang dibuka, usia minimal, syarat, dan daftar dokumen (wajib atau opsional). Formulir terbuka dan tertutup sendiri sesuai tanggal. Selama tanggal kosong, halaman depan tetap menulis *Pendaftaran belum dibuka*.
+  - **Seleksi:** cari dan saring pendaftar, buka dokumen, terima atau tolak dengan catatan panitia, dan unduh Excel. Pimpinan bisa melihat, tidak bisa mengubah.
+  - **Buat akun peserta** dengan satu tombol setelah pendaftar diterima: panitia memilih kelas, data lain diambil dari formulir.
+- **Perbaikan keamanan halaman umum.** Isian absen QR tidak bisa lagi terbaca sebagai rumus di Excel, dan isian formulir umum tidak ikut ke alamat halaman bila tombol kirim ditekan sebelum halaman selesai dimuat.
+
 ## 1.42.0 — 24 Desember 2026
 
 - **Belanga 3D di halaman depan.** Belanga dari logo Wokabulari kini tampil tiga dimensi, dengan kata Mandarin, Jepang, Inggris, dan Jerman yang naik berputar dari kuahnya. Ketuk satu kata untuk membalik balonnya dan melihat artinya, tekan *Dengar* untuk mendengar ucapannya (bila perangkat punya suara bahasa itu), atau geser untuk memutar belanga. Gerakannya bisa dihentikan.

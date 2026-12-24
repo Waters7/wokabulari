@@ -1,6 +1,10 @@
 {
     "Log in": "Masuk",
     "Log out": "Keluar",
+    "Choose file": "Pilih berkas",
+    "Choose files": "Pilih berkas",
+    "No file chosen": "Belum ada berkas",
+    "files": "berkas",
     "Email address": "Alamat email",
     "Email": "Email",
     "Password": "Kata sandi",

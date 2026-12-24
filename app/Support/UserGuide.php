@@ -244,6 +244,11 @@ class UserGuide
                         'Centang banyak peserta untuk memindahkan/membagi rata kelas, mengisi kamar otomatis, menandai tidak asrama, atau reset kata sandi massal.',
                         __('Verifikasi hubungan wali di menu Wali.'),
                     ]],
+                    ['title' => __('Pendaftaran magang'), 'steps' => [
+                        __('Pendaftaran Magang → Atur periode: isi tanggal buka dan tutup, kelas bahasa, syarat, dan dokumen. Formulir di halaman depan terbuka dan tertutup sendiri sesuai tanggal itu.'),
+                        __('Buka satu pendaftar untuk membaca data dan dokumennya, lalu pilih Terima atau Belum diterima. Pendaftar melihat hasilnya di halaman cek status dengan kode dan No. HP.'),
+                        __('Setelah diterima, pilih kelas lalu Buat akun peserta. Datanya terisi dari formulir; sampaikan kata sandi awal peserta lewat WhatsApp.'),
+                    ]],
                     ['title' => __('Kegiatan dan poin'), 'steps' => [
                         __('Kelola Pengumuman untuk semua, per role, kelas, atau asrama.'),
                         __('Setujui atau tolak Izin Keluar asrama (bersama pengelola asrama) di Asrama → Izin Keluar.'),

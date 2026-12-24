@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RegistrationPeriod;
 use App\Services\LandingOverview;
 use App\Support\Locale;
 use Illuminate\Contracts\View\View;
@@ -20,17 +21,14 @@ class LandingController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $chosen = $request->query('lang');
-        if (is_string($chosen) && Locale::isLanding($chosen)) {
-            $request->session()->put('locale', $chosen);
-        }
-        Locale::applyLanding($request->session()->get('locale'));
+        Locale::applyPublic($request);
 
         $current = $overview->classrooms();
 
         return view('landing', [
             'classrooms' => $current->isNotEmpty() ? $current : $overview->lastFinished(),
             'hasCurrent' => $current->isNotEmpty(),
+            'period' => RegistrationPeriod::forPublic(),
         ]);
     }
 }

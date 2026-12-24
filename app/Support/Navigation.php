@@ -240,6 +240,7 @@ class Navigation
                 ['label' => 'Angkatan', 'icon' => 'flag', 'route' => 'master.batches', 'can' => 'batch.manage'],
                 ['label' => 'Kelas', 'icon' => 'building-library', 'route' => 'master.classrooms', 'match' => ['master.classrooms*'], 'can' => 'classroom.manage'],
                 ['label' => 'Peserta', 'icon' => 'user-group', 'route' => 'master.participants', 'match' => ['master.participants*'], 'can' => 'participant.view'],
+                ['label' => 'Pendaftaran Magang', 'short' => 'Pendaftaran', 'icon' => 'inbox-arrow-down', 'route' => 'master.registrations', 'match' => ['master.registrations*'], 'can' => ['participant.manage', 'dashboard.leader']],
                 ['label' => 'Pengguna & Tim', 'icon' => 'users', 'route' => 'master.users', 'can' => 'user.manage'],
                 ['label' => 'Wali', 'icon' => 'user-plus', 'route' => 'master.guardians', 'can' => 'guardian.verify'],
                 ['label' => 'Lokasi', 'icon' => 'map-pin', 'route' => 'master.locations', 'can' => 'location.manage'],

@@ -7,6 +7,7 @@ use App\Http\Requests\LearningSessionRequest;
 use App\Models\Classroom;
 use App\Models\LearningSession;
 use App\Models\User;
+use App\Support\BatchArchive;
 use Flux\Flux;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -24,6 +25,10 @@ new #[Title('Sesi belajar')] class extends Component {
     #[Url]
     public ?int $classroom = null;
 
+    /** Arsip yang dibuka; null = angkatan aktif */
+    #[Url(as: 'angkatan')]
+    public ?int $batch = null;
+
     /** Saringan pengajar: 'mine' (sesi saya), 'all' (semua pengajar), atau id pengajar (khusus admin/pimpinan). */
     #[Url]
     public string $show = '';
@@ -37,9 +42,19 @@ new #[Title('Sesi belajar')] class extends Component {
 
     public function mount(): void
     {
-        $this->week = $this->week ?: now()->startOfWeek()->toDateString();
+        $this->batch = BatchArchive::resolve($this->batch, $this->classroom);
+        $this->week = $this->week ?: BatchArchive::startDate($this->batch)->startOfWeek()->toDateString();
         // Admin, pimpinan, dan pengajar utama melihat semua sesi; pengajar lain hanya sesinya.
         $this->show = $this->show ?: ($this->canSeeAll() ? 'all' : 'mine');
+        $this->resetForm();
+    }
+
+    /** Arsip dibuka pada minggu terakhirnya, angkatan aktif pada minggu ini. */
+    public function updatedBatch(): void
+    {
+        $this->classroom = null;
+        $this->week = BatchArchive::startDate($this->batch)->startOfWeek()->toDateString();
+        $this->show = $this->canSeeAll() ? 'all' : 'mine';
         $this->resetForm();
     }
 
@@ -62,7 +77,7 @@ new #[Title('Sesi belajar')] class extends Component {
 
     protected function classrooms()
     {
-        return Classroom::query()->active()->managedBy(auth()->user())->with('language')->orderBy('name')->get();
+        return Classroom::query()->inBatch($this->batch)->managedBy(auth()->user())->with('language')->orderBy('name')->get();
     }
 
     /** Pengajar yang terdaftar di kelas (pengajar utama + tim). */
@@ -149,7 +164,7 @@ new #[Title('Sesi belajar')] class extends Component {
         }
 
         $classroom = $this->classrooms()->firstWhere('id', $this->form['classroom_id']);
-        abort_unless($classroom, 403);
+        abort_unless($classroom && ! $classroom->isArchived(), 403);
 
         $teacherId = filled($this->form['teacher_id'] ?? null) ? (int) $this->form['teacher_id'] : null;
         $coTeacherIds = collect($this->form['co_teacher_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values();
@@ -240,7 +255,7 @@ new #[Title('Sesi belajar')] class extends Component {
             ->when(! $seesAll, fn ($q) => $q->forTeacher(auth()->user()));
 
         $sessions = (clone $visible)
-            ->with(['classroom.language', 'teacher:id,name', 'coTeachers:id,name'])
+            ->with(['classroom.language', 'classroom.batch', 'teacher:id,name', 'coTeachers:id,name'])
             ->withCount(['attendances as present_count' => fn ($q) => $q->whereIn('status', ['present', 'late'])])
             ->when($this->classroom, fn ($q) => $q->where('classroom_id', $this->classroom))
             ->when($this->show === 'mine', fn ($q) => $q->assignedTo(auth()->user()))
@@ -256,6 +271,8 @@ new #[Title('Sesi belajar')] class extends Component {
             'days' => collect(range(0, 6))->map(fn ($i) => $start->copy()->addDays($i)),
             'sessions' => $sessions,
             'classrooms' => $classrooms,
+            'archive' => $archive = new BatchArchive(auth()->user(), $this->batch),
+            'readOnly' => $archive->selected !== null,
             'canSeeAll' => $canSeeAll,
             // Saring per pengajar yang punya sesi dalam batas lihat ini.
             'teacherOptions' => $canSeeAll
@@ -274,11 +291,13 @@ new #[Title('Sesi belajar')] class extends Component {
 <div>
     <x-page-header :title="__('Sesi belajar')" :subtitle="__('Jadwal sesi, kode kehadiran, materi, dan penilaian per sesi.')">
         <x-slot:actions>
-            @can('create', App\Models\LearningSession::class)
+            @if (! $readOnly && auth()->user()->can('create', App\Models\LearningSession::class))
                 <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Jadwalkan sesi') }}</flux:button>
-            @endcan
+            @endif
         </x-slot:actions>
     </x-page-header>
+
+    <x-batch-filter :archive="$archive" />
 
     <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-2">
@@ -346,7 +365,9 @@ new #[Title('Sesi belajar')] class extends Component {
                             </a>
                             <div class="flex shrink-0 items-center gap-1">
                                 <flux:button size="sm" variant="primary" icon:trailing="arrow-right" :href="route('teach.sessions.show', $session)" wire:navigate>{{ __('Buka') }}</flux:button>
-                                @if ($session->status === SessionStatus::Scheduled)
+                                @if ($readOnly)
+                                    {{-- Arsip: hanya bisa dibuka --}}
+                                @elseif ($session->status === SessionStatus::Scheduled)
                                     <flux:dropdown align="end">
                                         <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" :aria-label="__('Aksi')" />
                                         <flux:menu>

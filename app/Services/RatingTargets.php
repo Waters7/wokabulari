@@ -23,6 +23,11 @@ class RatingTargets
      */
     public function vendors(User $participant): Collection
     {
+        // Peserta angkatan lama tidak lagi menerima konsumsi, jadi tidak diminta menilai vendor.
+        if ($participant->isAlumnus()) {
+            return collect();
+        }
+
         $week = SubmitRating::weekStart();
 
         $vendorIds = MealSchedule::query()

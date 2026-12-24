@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Reports\MealReceiptRoll;
 use App\Services\Reports\ReportBuilder;
 use App\Services\Reports\ReportFilter;
+use App\Support\BatchArchive;
 use App\Support\Letterhead;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
@@ -60,9 +61,9 @@ new #[Title('Pusat laporan')] class extends Component {
         abort_if($types === [], 403);
 
         $this->type = ReportType::tryFrom($this->type)?->allows(auth()->user()) ? $this->type : $types[0]->value;
-        $this->date = $this->date ?: today()->toDateString();
+        $this->batchId ??= Batch::latestShown()?->id;
+        $this->date = $this->date ?: BatchArchive::startDate($this->batchId)->toDateString();
         $this->from = $this->from ?: CarbonImmutable::parse($this->date)->startOfMonth()->toDateString();
-        $this->batchId ??= Batch::current()?->id;
         $this->normalizePeriod();
     }
 
@@ -72,9 +73,17 @@ new #[Title('Pusat laporan')] class extends Component {
         $this->normalizePeriod();
     }
 
+    /** Tanggal di luar masa angkatan yang dipilih dipindah ke hari terakhirnya, supaya laporannya tidak kosong. */
     public function updatedBatchId(): void
     {
         $this->classroomId = null;
+        $batch = Batch::query()->find($this->batchId);
+
+        if ($batch && ! CarbonImmutable::parse($this->date)->betweenIncluded($batch->start_date, $batch->end_date)) {
+            $date = BatchArchive::startDate($batch->id);
+            $this->date = $date->toDateString();
+            $this->from = $date->startOfMonth()->max($batch->start_date)->toDateString();
+        }
     }
 
     protected function normalizePeriod(): void

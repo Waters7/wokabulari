@@ -104,7 +104,7 @@ new #[Title('Monitor makan')] class extends Component {
         $schedules = MealSchedule::query()->with(['vendor', 'delivery'])->onDate($date)->orderBy('starts_at')->get();
         $schedule = $this->schedule($schedules);
         // Total mengikuti jenis konsumsi (peserta tidak asrama hanya untuk jenis tertentu).
-        $participants = $roster->recipients($schedule?->meal_type);
+        $participants = $roster->recipients($schedule?->meal_type, $date);
         $receipts = $schedule
             ? MealReceipt::query()->with('proxy')->where('meal_schedule_id', $schedule->id)->latest('received_at')->get()->keyBy('user_id')
             : collect();

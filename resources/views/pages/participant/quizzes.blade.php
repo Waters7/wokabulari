@@ -25,7 +25,7 @@ new #[Title('Quiz & ujian')] class extends Component {
 
         $quizzes = Quiz::query()->visibleTo($user)
             ->withCount('questions')
-            ->with(['attempts' => fn ($q) => $q->where('user_id', $user->id)->latest('id')])
+            ->with(['classroom.batch', 'attempts' => fn ($q) => $q->where('user_id', $user->id)->latest('id')])
             ->orderBy('opens_at')
             ->get();
 

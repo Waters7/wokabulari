@@ -11,6 +11,7 @@ use App\Http\Requests\QuizRequest;
 use App\Models\Classroom;
 use App\Models\LearningSession;
 use App\Models\Quiz;
+use App\Support\BatchArchive;
 use App\Support\Week;
 use Flux\Flux;
 use Illuminate\Support\Facades\Validator;
@@ -28,6 +29,10 @@ new #[Title('Quiz & ujian')] class extends Component {
 
     #[Url]
     public ?int $classroom = null;
+
+    /** Arsip yang dibuka; null = angkatan aktif */
+    #[Url(as: 'angkatan')]
+    public ?int $batch = null;
 
     #[Url]
     public string $type = '';
@@ -68,6 +73,11 @@ new #[Title('Quiz & ujian')] class extends Component {
 
     public function mount(): void
     {
+        $opened = $this->batch;
+        $this->batch = BatchArchive::resolve($this->batch, $this->classroom);
+        if ($this->batch && ! $opened) {
+            $this->tab = 'past';
+        }
         $this->resetForm();
 
         if (! in_array($this->tab, ['current', 'draft', 'past'], true)) {
@@ -168,11 +178,20 @@ new #[Title('Quiz & ujian')] class extends Component {
         }
     }
 
+    /** Quiz arsip semuanya sudah lewat, jadi langsung buka daftar itu. */
+    public function updatedBatch(): void
+    {
+        $this->classroom = null;
+        $this->tab = $this->batch ? 'past' : 'current';
+        $this->resetPage();
+        $this->resetForm();
+    }
+
     protected function classrooms()
     {
         $user = auth()->user();
 
-        return Classroom::query()->active()->with('language')
+        return Classroom::query()->inBatch($this->batch)->with('language')
             ->when(! $user->isSuperAdmin(), fn ($q) => $q->taughtBy($user))
             ->orderBy('name')->get();
     }
@@ -272,7 +291,7 @@ new #[Title('Quiz & ujian')] class extends Component {
         }
 
         $classroom = $this->classrooms()->firstWhere('id', $this->form['classroom_id']);
-        abort_unless($classroom, 403);
+        abort_unless($classroom && ! $classroom->isArchived(), 403);
 
         try {
             $saved = $manage->save($classroom, auth()->user(), $validator->validated(), $quiz);
@@ -338,7 +357,7 @@ new #[Title('Quiz & ujian')] class extends Component {
         }
 
         $classroom = $this->classrooms()->firstWhere('id', (int) $this->importForm['classroom_id']);
-        abort_unless($classroom, 403);
+        abort_unless($classroom && ! $classroom->isArchived(), 403);
 
         $sessionId = filled($this->importForm['learning_session_id'] ?? null) ? (int) $this->importForm['learning_session_id'] : null;
         if ($sessionId && ! $this->sessionsFor($classroom->id, $sessionId)->contains('id', $sessionId)) {
@@ -416,9 +435,11 @@ new #[Title('Quiz & ujian')] class extends Component {
 
         // Berjalan: minggu terdekat di atas. Sudah lewat: yang terakhir di atas.
         // Draf tidak dikelompokkan per minggu; jadwalnya ditentukan pengajar saat menerbitkan.
-        $scope = fn ($q, string $tab) => match ($tab) {
-            'past' => $q->ended(),
-            'draft' => $q->where('status', QuizStatus::Draft),
+        // Arsip: semua quiz terbit sudah lewat, termasuk yang tidak punya waktu tutup.
+        $scope = fn ($q, string $tab) => match (true) {
+            $tab === 'past' => $this->batch ? $q->where('status', '!=', QuizStatus::Draft) : $q->ended(),
+            $tab === 'draft' => $q->where('status', QuizStatus::Draft),
+            $this->batch !== null => $q->whereRaw('1 = 0'),
             default => $q->notEnded()->where('status', QuizStatus::Published),
         };
         $direction = $this->tab === 'current' ? 'asc' : 'desc';
@@ -436,6 +457,8 @@ new #[Title('Quiz & ujian')] class extends Component {
                 : $quizzes->getCollection()->groupBy(fn (Quiz $quiz) => Week::label($quiz->weekDate())),
             'counts' => collect(['current', 'draft', 'past'])->mapWithKeys(fn (string $tab) => [$tab => $scope($base(), $tab)->count()])->all(),
             'classrooms' => $classrooms,
+            'archive' => $archive = new BatchArchive(auth()->user(), $this->batch),
+            'readOnly' => $archive->selected !== null,
             'sessions' => $this->sessionsFor(filled($this->form['classroom_id'] ?? null) ? (int) $this->form['classroom_id'] : null, filled($this->form['learning_session_id'] ?? null) ? (int) $this->form['learning_session_id'] : null),
             'importSessions' => $this->showImport ? $this->sessionsFor(filled($this->importForm['classroom_id'] ?? null) ? (int) $this->importForm['classroom_id'] : null, filled($this->importForm['learning_session_id'] ?? null) ? (int) $this->importForm['learning_session_id'] : null) : collect(),
             'types' => QuizType::cases(),
@@ -451,10 +474,14 @@ new #[Title('Quiz & ujian')] class extends Component {
     <x-page-header :title="__('Quiz & ujian')" :subtitle="__('Quiz, pretest, posttest, dan tryout. Kunci jawaban tidak pernah dikirim ke peserta sebelum dikumpulkan.')">
         <x-slot:actions>
             <flux:button icon="rectangle-stack" :href="route('teach.questions.index')" wire:navigate>{{ __('Bank soal') }}</flux:button>
-            <flux:button icon="arrow-up-tray" wire:click="openImport" data-test="quiz-import-open">{{ __('Import Excel') }}</flux:button>
-            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Quiz baru') }}</flux:button>
+            @unless ($readOnly)
+                <flux:button icon="arrow-up-tray" wire:click="openImport" data-test="quiz-import-open">{{ __('Import Excel') }}</flux:button>
+                <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Quiz baru') }}</flux:button>
+            @endunless
         </x-slot:actions>
     </x-page-header>
+
+    <x-batch-filter :archive="$archive" />
 
     @if (session('status'))
         <flux:callout class="mb-4" icon="check-circle" color="green" :text="session('status')" data-test="quiz-status" />
@@ -502,7 +529,9 @@ new #[Title('Quiz & ujian')] class extends Component {
                                 @if ($quiz->pending_count)<flux:badge size="sm" color="amber">{{ __(':pending_count perlu dinilai', ['pending_count' => $quiz->pending_count]) }}</flux:badge>@endif
                             </div>
                         </a>
-                        <flux:button size="sm" variant="ghost" icon="cog-6-tooth" wire:click="edit({{ $quiz->id }})" :aria-label="__('Pengaturan')" class="shrink-0" />
+                        @unless ($readOnly)
+                            <flux:button size="sm" variant="ghost" icon="cog-6-tooth" wire:click="edit({{ $quiz->id }})" :aria-label="__('Pengaturan')" class="shrink-0" />
+                        @endunless
                     </div>
                 </x-card>
             @endforeach

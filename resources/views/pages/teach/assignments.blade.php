@@ -8,6 +8,7 @@ use App\Http\Requests\AssignmentRequest;
 use App\Models\Assignment;
 use App\Models\Classroom;
 use App\Models\LearningSession;
+use App\Support\BatchArchive;
 use Flux\Flux;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +23,10 @@ new #[Title('Tugas')] class extends Component {
 
     #[Url]
     public ?int $classroom = null;
+
+    /** Arsip yang dibuka; null = angkatan aktif */
+    #[Url(as: 'angkatan')]
+    public ?int $batch = null;
 
     #[Url]
     public string $status = '';
@@ -38,6 +43,14 @@ new #[Title('Tugas')] class extends Component {
 
     public function mount(): void
     {
+        $this->batch = BatchArchive::resolve($this->batch, $this->classroom);
+        $this->resetForm();
+    }
+
+    public function updatedBatch(): void
+    {
+        $this->classroom = null;
+        $this->resetPage();
         $this->resetForm();
     }
 
@@ -45,7 +58,7 @@ new #[Title('Tugas')] class extends Component {
     {
         $user = auth()->user();
 
-        return Classroom::query()->active()->with('language')
+        return Classroom::query()->inBatch($this->batch)->with('language')
             ->when(! $user->isSuperAdmin(), fn ($q) => $q->taughtBy($user))
             ->orderBy('name')->get();
     }
@@ -114,7 +127,7 @@ new #[Title('Tugas')] class extends Component {
         }
 
         $classroom = $this->classrooms()->firstWhere('id', $this->form['classroom_id']);
-        abort_unless($classroom, 403);
+        abort_unless($classroom && ! $classroom->isArchived(), 403);
 
         try {
             $saved = $save->save($classroom, auth()->user(), $validator->validated(), $assignment, $this->attachments);
@@ -170,6 +183,8 @@ new #[Title('Tugas')] class extends Component {
                 ->orderByDesc('due_at')
                 ->paginate(15),
             'classrooms' => $classrooms,
+            'archive' => $archive = new BatchArchive(auth()->user(), $this->batch),
+            'readOnly' => $archive->selected !== null,
             'sessions' => filled($this->form['classroom_id'] ?? null)
                 ? LearningSession::query()->forTeacher(auth()->user())->where('classroom_id', $this->form['classroom_id'])->where('status', '!=', 'cancelled')->orderByDesc('date')->limit(40)->get()
                 : collect(),
@@ -184,9 +199,13 @@ new #[Title('Tugas')] class extends Component {
 <div>
     <x-page-header :title="__('Tugas')" :subtitle="__('Buat tugas harian, terima pengumpulan dari HP, lalu nilai dengan cepat.')">
         <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Tugas baru') }}</flux:button>
+            @unless ($readOnly)
+                <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Tugas baru') }}</flux:button>
+            @endunless
         </x-slot:actions>
     </x-page-header>
+
+    <x-batch-filter :archive="$archive" />
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
         <flux:select wire:model.live="classroom">
@@ -219,6 +238,7 @@ new #[Title('Tugas')] class extends Component {
                             @endif
                         </div>
                     </a>
+                    @unless ($readOnly)
                     <div class="flex shrink-0 items-center gap-1">
                         @if ($assignment->status === AssignmentStatus::Draft)
                             <flux:button size="sm" variant="primary" icon="paper-airplane" wire:click="publish({{ $assignment->id }})">{{ __('Terbitkan') }}</flux:button>
@@ -236,6 +256,7 @@ new #[Title('Tugas')] class extends Component {
                             </flux:menu>
                         </flux:dropdown>
                     </div>
+                    @endunless
                 </div>
             </x-card>
         @empty

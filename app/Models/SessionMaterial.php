@@ -33,6 +33,7 @@ class SessionMaterial extends Model
         ];
     }
 
+    /** @return BelongsTo<LearningSession, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(LearningSession::class, 'learning_session_id');

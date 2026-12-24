@@ -8,6 +8,7 @@ use App\Models\Classroom;
 use App\Models\DailyAttendance;
 use App\Models\LateAttendanceRequest;
 use App\Models\User;
+use App\Support\BatchArchive;
 use Flux\Flux;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,10 @@ new #[Title('Absen harian peserta')] class extends Component {
 
     #[Url]
     public ?int $classroom = null;
+
+    /** Arsip yang dibuka; null = angkatan aktif */
+    #[Url(as: 'angkatan')]
+    public ?int $batch = null;
 
     #[Url]
     public string $filter = '';
@@ -79,13 +84,21 @@ new #[Title('Absen harian peserta')] class extends Component {
 
     public function mount(): void
     {
-        $this->date = $this->date ?: today()->toDateString();
+        $this->batch = BatchArchive::resolve($this->batch, $this->classroom);
+        $this->date = $this->date ?: BatchArchive::startDate($this->batch)->toDateString();
         $this->classroom ??= $this->classrooms()->first()?->id;
+    }
+
+    /** Arsip dibuka pada hari terakhirnya, angkatan aktif pada hari ini. */
+    public function updatedBatch(): void
+    {
+        $this->date = BatchArchive::startDate($this->batch)->toDateString();
+        $this->classroom = $this->classrooms()->first()?->id;
     }
 
     protected function classrooms()
     {
-        return Classroom::query()->active()->managedBy(auth()->user())->with('language')->orderBy('name')->get();
+        return Classroom::query()->inBatch($this->batch)->managedBy(auth()->user())->with('language')->orderBy('name')->get();
     }
 
     public function openMark(int $userId): void
@@ -154,6 +167,7 @@ new #[Title('Absen harian peserta')] class extends Component {
             'lateRequests' => $lateRequests,
             'reviewing' => $this->reviewId ? LateAttendanceRequest::with('user:id,name')->find($this->reviewId) : null,
             'classrooms' => $classrooms,
+            'archive' => new BatchArchive(auth()->user(), $this->batch),
             'rows' => $rows,
             'summary' => [
                 'total' => $participants->count(),
@@ -169,6 +183,8 @@ new #[Title('Absen harian peserta')] class extends Component {
 
 <div>
     <x-page-header :title="__('Absen harian peserta')" :subtitle="__('Pantau absen wajah + lokasi, tinjau yang ditolak, dan tandai manual dengan alasan.')" />
+
+    <x-batch-filter :archive="$archive" />
 
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
         <flux:input type="date" wire:model.live="date" />
@@ -260,7 +276,9 @@ new #[Title('Absen harian peserta')] class extends Component {
                                     <flux:button size="sm" variant="ghost" icon="photo" wire:click="openDetail({{ $record->id }})" :aria-label="__('Lihat selfie')" />
                                 @endif
                                 @if (! $record || ! $record->isAttended())
-                                    <flux:button size="sm" icon="pencil-square" wire:click="openMark({{ $row['user']->id }})">{{ __('Tandai') }}</flux:button>
+                                    @unless ($archive->selected)
+                                        <flux:button size="sm" icon="pencil-square" wire:click="openMark({{ $row['user']->id }})">{{ __('Tandai') }}</flux:button>
+                                    @endunless
                                 @endif
                             </td>
                         </tr>

@@ -46,6 +46,7 @@ class Assignment extends Model
         return LogOptions::defaults()->logOnly(['title', 'due_at', 'max_score', 'status'])->logOnlyDirty()->dontLogEmptyChanges()->useLogName('tugas');
     }
 
+    /** @return BelongsTo<Classroom, $this> */
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(Classroom::class);
@@ -83,6 +84,10 @@ class Assignment extends Model
 
     public function isOpen(): bool
     {
+        if ($this->classroom?->isArchived()) {
+            return false;
+        }
+
         return $this->status === AssignmentStatus::Published && ($this->due_at->isFuture() || $this->allow_late);
     }
 

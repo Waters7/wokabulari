@@ -10,6 +10,7 @@ use App\Models\Classroom;
 use App\Models\User;
 use App\Services\AssessmentSuggester;
 use App\Services\PeriodicAspects;
+use App\Support\BatchArchive;
 use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Support\Collection;
@@ -40,6 +41,10 @@ new #[Title('Penilaian periodik')] class extends Component {
     #[Url]
     public string $status = '';
 
+    /** Arsip yang dibuka; null = angkatan aktif */
+    #[Url(as: 'angkatan')]
+    public ?int $batch = null;
+
     /** @var array<int, array{scores: array<int, string>, feedback: string, visible_to_guardian: bool}> */
     public array $rows = [];
 
@@ -56,8 +61,9 @@ new #[Title('Penilaian periodik')] class extends Component {
 
     public function mount(): void
     {
+        $this->batch = BatchArchive::resolve($this->batch, $this->classroom);
         $this->classroom ??= $this->classrooms()->first()?->id;
-        $this->period = $this->period ?: now()->toDateString();
+        $this->period = $this->period ?: BatchArchive::startDate($this->batch)->toDateString();
         $this->status = array_key_exists($this->status, self::STATES) ? $this->status : '';
         $this->load();
     }
@@ -66,7 +72,7 @@ new #[Title('Penilaian periodik')] class extends Component {
     {
         $user = auth()->user();
 
-        return Classroom::query()->active()->with('language')
+        return Classroom::query()->inBatch($this->batch)->with('language')
             ->when(! $user->isSuperAdmin(), fn ($q) => $q->taughtBy($user))
             ->orderBy('name')->get();
     }
@@ -98,6 +104,12 @@ new #[Title('Penilaian periodik')] class extends Component {
 
     public function updated(string $name): void
     {
+        if ($name === 'batch') {
+            $this->classroom = $this->classrooms()->first()?->id;
+            $this->period = BatchArchive::startDate($this->batch)->toDateString();
+            $this->load();
+        }
+
         if (in_array($name, ['classroom', 'type', 'period'], true)) {
             $this->load();
         }
@@ -137,7 +149,7 @@ new #[Title('Penilaian periodik')] class extends Component {
             return;
         }
 
-        $this->authorize('manage', [Assessment::class, $classroom]);
+        $this->authorize('viewClass', [Assessment::class, $classroom]);
         [$start, $end] = $this->range();
 
         $existing = $this->periodAssessments($classroom);
@@ -316,6 +328,8 @@ new #[Title('Penilaian periodik')] class extends Component {
 
         return [
             'classrooms' => $this->classrooms(),
+            'archive' => $archive = new BatchArchive(auth()->user(), $this->batch),
+            'readOnly' => $archive->selected !== null,
             'current' => $classroom,
             'participants' => $visible,
             'total' => $participants->count(),
@@ -334,6 +348,8 @@ new #[Title('Penilaian periodik')] class extends Component {
 
 <div>
     <x-page-header :title="__('Penilaian periodik')" :subtitle="__('Nilai mingguan/bulanan per aspek. Peserta dan wali hanya melihat penilaian yang sudah terbit.')" />
+
+    <x-batch-filter :archive="$archive" />
 
     {{-- Langkah 1: kelas & periode --}}
     <x-card class="mb-3">
@@ -371,7 +387,9 @@ new #[Title('Penilaian periodik')] class extends Component {
                     <p class="text-xs font-bold uppercase tracking-wide text-woka dark:text-woka-light">{{ __('2 · Aspek yang dinilai') }}</p>
                     <p class="mt-0.5 text-xs text-hutan/60 dark:text-santan/60">{{ __(':value · berlaku untuk semua periode kelas ini.', ['value' => $customized ? __('Dipilih pengajar untuk kelas ini') : __('Memakai aspek bawaan')]) }}</p>
                 </div>
-                <flux:button size="sm" icon="adjustments-horizontal" wire:click="openAspects" class="shrink-0">{{ __('Atur aspek') }}</flux:button>
+                @unless ($readOnly)
+                    <flux:button size="sm" icon="adjustments-horizontal" wire:click="openAspects" class="shrink-0">{{ __('Atur aspek') }}</flux:button>
+                @endunless
             </div>
             <div class="mt-3 flex flex-wrap gap-1.5">
                 @forelse ($aspects as $aspect)
@@ -398,7 +416,9 @@ new #[Title('Penilaian periodik')] class extends Component {
                     <p class="text-xs font-bold uppercase tracking-wide text-woka dark:text-woka-light">{{ __('3 · Isi nilai') }}</p>
                     <p class="mt-0.5 text-sm"><strong>{{ $scoredCount }}/{{ $total }}</strong> {{ __('peserta sudah dinilai ·') }} <strong>{{ $counts['published'] }}</strong> {{ __('terbit') }}</p>
                 </div>
-                <flux:button size="sm" icon="sparkles" wire:click="fillSuggestions" :disabled="$aspects->isEmpty()">{{ __('Isi saran nilai') }}</flux:button>
+                @unless ($readOnly)
+                    <flux:button size="sm" icon="sparkles" wire:click="fillSuggestions" :disabled="$aspects->isEmpty()">{{ __('Isi saran nilai') }}</flux:button>
+                @endunless
             </div>
             <div class="mt-2 h-2 overflow-hidden rounded-full bg-woka-50 dark:bg-hutan-800" role="progressbar" aria-valuenow="{{ $progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ __('Kemajuan penilaian') }}">
                 <div class="h-full rounded-full bg-woka" style="width: {{ $progress }}%"></div>
@@ -461,7 +481,7 @@ new #[Title('Penilaian periodik')] class extends Component {
                                     @if ($participant->username)
                                         <span class="text-xs text-hutan/50 dark:text-santan/50">{{ __('NIS :username', ['username' => $participant->username]) }}</span>
                                     @endif
-                                    @if ($assessment?->isPublished())
+                                    @if ($assessment?->isPublished() && ! $readOnly)
                                         <button type="button" class="text-xs font-semibold text-woka hover:underline dark:text-woka-light" wire:click="unpublish({{ $userId }})">{{ __('Kembalikan ke draf') }}</button>
                                     @endif
                                 </div>
@@ -484,7 +504,7 @@ new #[Title('Penilaian periodik')] class extends Component {
                                 <label class="block min-w-0" wire:key="in-{{ $userId }}-{{ $aspect->id }}">
                                     <span class="block truncate text-xs font-semibold text-hutan/70 dark:text-santan/70" title="{{ $aspect->name }}">{{ $aspect->name }}</span>
                                     <input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off"
-                                           wire:model="rows.{{ $userId }}.scores.{{ $aspect->id }}"
+                                           wire:model="rows.{{ $userId }}.scores.{{ $aspect->id }}" @readonly($readOnly)
                                            placeholder="{{ $suggest !== null ? __('saran :score', ['score' => round($suggest)]) : '0–100' }}"
                                            x-bind:class="bad($wire.rows[{{ $userId }}]?.scores?.[{{ $aspect->id }}]) ? 'border-rica ring-2 ring-rica/40' : 'border-woka-100 dark:border-hutan-800'"
                                            class="mt-1 h-11 w-full rounded-lg border bg-white px-2 text-center font-semibold placeholder:text-xs placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-woka dark:bg-hutan-950">
@@ -497,8 +517,8 @@ new #[Title('Penilaian periodik')] class extends Component {
                             <span x-text="open ? 'Tutup masukan' : '{{ filled($rows[$userId]['feedback'] ?? '') ? 'Lihat masukan' : 'Tulis masukan' }}'"></span>
                         </button>
                         <div x-show="open" x-collapse class="mt-2 space-y-2">
-                            <flux:textarea wire:model="rows.{{ $userId }}.feedback" rows="3" :placeholder="__('Masukan untuk peserta…')" />
-                            <flux:switch wire:model="rows.{{ $userId }}.visible_to_guardian" :label="__('Boleh dilihat wali')" />
+                            <flux:textarea wire:model="rows.{{ $userId }}.feedback" rows="3" :readonly="$readOnly" :placeholder="__('Masukan untuk peserta…')" />
+                            <flux:switch wire:model="rows.{{ $userId }}.visible_to_guardian" :disabled="$readOnly" :label="__('Boleh dilihat wali')" />
                         </div>
                     </x-card>
                 @endforeach
@@ -506,7 +526,7 @@ new #[Title('Penilaian periodik')] class extends Component {
         @endif
 
         {{-- Langkah 4: simpan & terbitkan (selalu terlihat) --}}
-        @if ($total > 0 && $aspects->isNotEmpty())
+        @if ($total > 0 && $aspects->isNotEmpty() && ! $readOnly)
             <div class="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-woka-100 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border dark:border-hutan-800 dark:bg-hutan-900/95">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="hidden text-xs text-hutan/60 sm:block dark:text-santan/60">{{ __('4 · Simpan draf dulu bila belum selesai. Peserta & wali baru melihat nilai setelah') }} <strong>{{ __('Terbitkan') }}</strong>.</p>

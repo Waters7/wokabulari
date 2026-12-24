@@ -82,12 +82,12 @@ new #[Title('Perlu dinilai')] class extends Component {
         }
     }
 
-    /** Quiz yang boleh dinilai pengguna ini. */
+    /** Quiz yang boleh dinilai pengguna ini; quiz angkatan yang diarsipkan tidak dinilai lagi. */
     protected function scopeQuizzes(Builder $query): Builder
     {
         $user = auth()->user();
 
-        return $query->when(! $user->isSuperAdmin(), fn ($q) => $q->where(fn ($q) => $q->where('teacher_id', $user->id)->orWhereHas('classroom', fn ($c) => $c->taughtBy($user))));
+        return $query->whereHas('classroom', fn ($c) => $c->active())->when(! $user->isSuperAdmin(), fn ($q) => $q->where(fn ($q) => $q->where('teacher_id', $user->id)->orWhereHas('classroom', fn ($c) => $c->taughtBy($user))));
     }
 
     protected function gradableQuizzes(): Builder
@@ -144,7 +144,7 @@ new #[Title('Perlu dinilai')] class extends Component {
     {
         $quiz = $this->currentQuiz();
         abort_unless($quiz, 404);
-        $this->authorize('manage', $quiz);
+        $this->authorize('update', $quiz);
         $questionId = $this->currentQuestionId($quiz, $this->pendingPerQuestion($quiz));
         abort_unless($questionId, 404);
         $question = $quiz->questions->firstWhere('id', $questionId);
@@ -282,7 +282,7 @@ new #[Title('Perlu dinilai')] class extends Component {
     public function gradeAttempt(int $attemptId, GradeQuizAnswer $grader): void
     {
         $attempt = $this->pendingAttempts()->with('quiz')->findOrFail($attemptId);
-        $this->authorize('manage', $attempt->quiz);
+        $this->authorize('update', $attempt->quiz);
         $saved = $this->saveGrades($attempt->answers()->whereNull('score')->get(), $grader);
 
         if ($saved === 0 && $this->getErrorBag()->isEmpty()) {

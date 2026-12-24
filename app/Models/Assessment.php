@@ -48,6 +48,7 @@ class Assessment extends Model
             ->logOnlyDirty()->dontLogEmptyChanges()->useLogName('nilai');
     }
 
+    /** @return BelongsTo<Classroom, $this> */
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(Classroom::class);

@@ -19,12 +19,19 @@ class AssessmentPolicy
             return $assessment->isPublished();
         }
 
-        return $user->can('session.view-all') || $this->manage($user, $assessment->classroom);
+        return $user->can('session.view-all')
+            || ($assessment->classroom !== null && $this->viewClass($user, $assessment->classroom));
     }
 
-    /** Pengajar kelas (dengan permission assessment.manage) mengelola penilaian kelasnya. */
-    public function manage(User $user, Classroom $classroom): bool
+    /** Pengajar kelas (dengan permission assessment.manage) membuka penilaian kelasnya, termasuk arsip. */
+    public function viewClass(User $user, Classroom $classroom): bool
     {
         return $user->can('assessment.manage') && $classroom->hasTeacher($user);
+    }
+
+    /** Mengisi dan menerbitkan penilaian; tidak untuk angkatan yang diarsipkan. */
+    public function manage(User $user, Classroom $classroom): bool
+    {
+        return ! $classroom->isArchived() && $this->viewClass($user, $classroom);
     }
 }

@@ -22,6 +22,7 @@ use App\Models\Batch;
 use App\Models\Classroom;
 use App\Models\DormRoom;
 use App\Models\User;
+use App\Support\BatchArchive;
 use App\Support\Phone;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,6 +39,10 @@ new #[Title('Peserta')] class extends Component {
 
     #[Url]
     public ?int $classroom = null;
+
+    /** Arsip yang dibuka; null = angkatan aktif dan peserta yang belum punya kelas */
+    #[Url(as: 'angkatan')]
+    public ?int $batch = null;
 
     #[Url]
     public string $status = '';
@@ -81,6 +86,11 @@ new #[Title('Peserta')] class extends Component {
     public string $newPassword = '';
 
     public bool $passwordMustChange = true;
+
+    public function mount(): void
+    {
+        $this->batch = $this->status === 'no_class' ? null : BatchArchive::resolve($this->batch, $this->classroom);
+    }
 
     protected function modelClass(): string
     {
@@ -322,6 +332,20 @@ new #[Title('Peserta')] class extends Component {
         $this->resetPage();
     }
 
+    /** Peserta yang belum punya kelas tidak ada di arsip mana pun. */
+    public function updatedStatus(): void
+    {
+        if ($this->status === 'no_class') {
+            $this->batch = null;
+        }
+    }
+
+    public function updatedBatch(): void
+    {
+        $this->reset('classroom', 'selected');
+        $this->resetPage();
+    }
+
     public function updatingStatus(): void
     {
         $this->resetPage();
@@ -334,6 +358,9 @@ new #[Title('Peserta')] class extends Component {
         return User::query()
             ->participants()
             ->search($this->search)
+            ->when(! $this->showingDeleted(), fn (Builder $q) => $this->batch
+                ? $q->whereHas('classrooms', fn ($c) => $c->where('batch_id', $this->batch))
+                : $q->withoutAlumni())
             ->when($this->classroom, fn (Builder $q) => $q->whereHas('classrooms', fn ($q) => $q->where('classrooms.id', $this->classroom)))
             ->when($this->status === 'no_class', fn (Builder $q) => $q->whereDoesntHave('classrooms'))
             ->when($this->status === 'no_room', fn (Builder $q) => $q->where('is_active', true)
@@ -512,10 +539,14 @@ new #[Title('Peserta')] class extends Component {
     {
         $batch = Batch::current();
         $classrooms = Classroom::query()->with('language')->withCount('participants')->when($batch, fn ($q) => $q->where('batch_id', $batch->id))->orderBy('name')->get();
+        // Arsip hanya mengubah daftar yang ditampilkan; penempatan kelas selalu ke angkatan aktif.
+        $shown = $this->batch ?? $batch?->id;
 
         return [
+            'archive' => new BatchArchive(auth()->user(), $this->batch),
+            'filterClassrooms' => $this->batch ? Classroom::query()->where('batch_id', $this->batch)->orderBy('name')->get() : $classrooms,
             'participants' => $this->filteredQuery()
-                ->with(['profile', 'currentRoomAssignment.room', 'classrooms' => fn ($q) => $q->when($batch, fn ($q) => $q->where('batch_id', $batch->id))])
+                ->with(['profile', 'currentRoomAssignment.room', 'classrooms' => fn ($q) => $q->when($shown, fn ($q) => $q->where('batch_id', $shown))])
                 ->orderBy('name')
                 ->paginate(25),
             'classrooms' => $classrooms,
@@ -549,11 +580,14 @@ new #[Title('Peserta')] class extends Component {
         @endif
     </x-page-header>
 
+    {{-- Profil dan akun peserta lama tetap bisa diperbaiki, jadi tanpa keterangan "hanya dibaca". --}}
+    <x-batch-filter :archive="$archive" :notice="false" />
+
     <div class="mb-4 grid gap-2 sm:grid-cols-3">
         <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Nama, NIS, atau email…')" />
         <flux:select wire:model.live="classroom">
             <flux:select.option value="">{{ __('Semua kelas') }}</flux:select.option>
-            @foreach ($classrooms as $c)
+            @foreach ($filterClassrooms as $c)
                 <flux:select.option :value="$c->id">{{ $c->label() }}</flux:select.option>
             @endforeach
         </flux:select>

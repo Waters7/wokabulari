@@ -360,3 +360,8 @@ Acuan: DOCKER.md bagian C–D
 ### Tambahan — 24 Des 2026 (v1.43.0)
 - [x] Formulir pendaftaran kelas magang di halaman depan, cek status, pengaturan periode, seleksi panitia, dan pembuatan akun dari data pendaftar.
 - Test: 546 lulus. Dicek di 360px: formulir (termasuk bagian wali dan dokumen), cek status, daftar pendaftar, rincian pendaftar, dan pengaturan periode; juga dalam bahasa Inggris dan Jepang.
+
+### Tambahan — 24 Des 2026 (v1.44.0)
+- [x] Arsip angkatan: ringkasan yang masih terbuka, peserta dicatat keluar asrama, data lama hanya bisa dibaca, dan pilihan Arsip di halaman Sesi, Tugas, Quiz, Penilaian, Rekap Nilai, Absen, Peringkat, dan Peserta.
+- [x] Dasbor pimpinan, Laporan, daftar malam asrama, dan penerima konsumsi mengikuti masa angkatan yang dibuka.
+- Test: 559 lulus. Dicek di 360px (terang, gelap, dan bahasa Inggris): dialog arsip, daftar angkatan, halaman pengajar dan admin saat membuka arsip, serta semua menu peserta angkatan lama.

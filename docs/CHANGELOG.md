@@ -3,6 +3,18 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.44.0 — 24 Desember 2026
+
+- **Arsip angkatan.** Di *Data Master → Angkatan*, admin program bisa mengarsipkan angkatan yang sudah selesai. Tidak ada data kegiatan yang dihapus.
+  - **Sebelum mengarsipkan**, aplikasi menampilkan yang masih terbuka: izin menunggu persetujuan, penilaian draf, tugas atau quiz belum dinilai, dan laporan sakit yang belum ditutup.
+  - **Setelah diarsipkan**, sesi, absen, tugas, quiz, dan penilaian hanya bisa dibaca. Bila ada yang perlu diperbaiki, angkatan bisa diaktifkan lagi.
+  - **Asrama:** peserta dicatat keluar kamar pada tanggal yang dipilih, sehingga kamarnya kosong untuk angkatan berikutnya dan pengingat absen malam berhenti. Catatan malam yang dibuat otomatis sejak tanggal itu dihapus.
+- **Data angkatan lama tetap bisa dibuka.** Halaman Sesi, Tugas, Quiz, Penilaian Periodik, Rekap Nilai, Absen Harian, Peringkat, dan Peserta punya pilihan **Arsip**. Halaman langsung menuju minggu atau hari terakhir angkatan itu. Bila tidak ada angkatan aktif, arsip terakhir langsung tampil.
+  - **Peserta angkatan lama** tetap bisa masuk untuk melihat nilai, hasil quiz, absen, poin, dan peringkat kelasnya.
+  - **Dasbor pimpinan dan Laporan** ikut pindah ke masa angkatan yang dipilih, tidak lagi kosong.
+  - **Rekap rating** punya pilihan *1 tahun terakhir*.
+- **Siap untuk angkatan berikutnya.** Konsumsi, absen malam, dan pengingat rating hanya menghitung peserta angkatan aktif. Riwayat makan dan malam asrama tanggal lama tetap menampilkan peserta pada masa itu.
+
 ## 1.43.0 — 24 Desember 2026
 
 - **Formulir pendaftaran kelas magang.** Pendaftar mengisi formulir dari halaman depan (`/daftar-magang`) tanpa akun, dalam bahasa Indonesia, Inggris, atau Jepang. Setelah terkirim, pendaftar mendapat kode seperti `MG-7KQ2XR`.

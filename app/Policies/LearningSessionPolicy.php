@@ -27,10 +27,10 @@ class LearningSessionPolicy
         return $user->can('session.manage');
     }
 
-    /** Kelola sesi: pengajar kelas atau admin program. */
+    /** Kelola sesi: pengajar kelas atau admin program. Sesi angkatan yang diarsipkan hanya bisa dibaca. */
     public function update(User $user, LearningSession $session): bool
     {
-        return $user->can('session.manage') && ($this->teaches($user, $session) || $user->can('classroom.manage'));
+        return $user->can('session.manage') && ! $session->classroom?->isArchived() && ($this->teaches($user, $session) || $user->can('classroom.manage'));
     }
 
     /** Hanya sesi yang sudah dibatalkan yang bisa dihapus (sesi terjadwal dibatalkan dulu). */
@@ -42,7 +42,7 @@ class LearningSessionPolicy
     /** Input komponen, skor, dan catatan sesi. */
     public function assess(User $user, LearningSession $session): bool
     {
-        return $user->can('assessment.manage') && $this->teaches($user, $session);
+        return $user->can('assessment.manage') && ! $session->classroom?->isArchived() && $this->teaches($user, $session);
     }
 
     /** Pengajar sesi, pengajar pendamping sesi, atau pengajar utama kelas (melihat semua sesi kelasnya). Pengajar tim lain hanya sesinya. */

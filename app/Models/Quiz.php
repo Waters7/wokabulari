@@ -56,6 +56,7 @@ class Quiz extends Model
         return LogOptions::defaults()->logOnly(['title', 'type', 'opens_at', 'closes_at', 'status', 'results_released_at'])->logOnlyDirty()->dontLogEmptyChanges()->useLogName('quiz');
     }
 
+    /** @return BelongsTo<Classroom, $this> */
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(Classroom::class);
@@ -121,6 +122,10 @@ class Quiz extends Model
 
     public function isOpen(): bool
     {
+        if ($this->classroom?->isArchived()) {
+            return false;
+        }
+
         return $this->status === QuizStatus::Published
             && ($this->opens_at === null || $this->opens_at->isPast())
             && ($this->closes_at === null || $this->closes_at->isFuture());
@@ -128,7 +133,9 @@ class Quiz extends Model
 
     public function isClosed(): bool
     {
-        return $this->status === QuizStatus::Closed || ($this->closes_at !== null && $this->closes_at->isPast());
+        // Quiz tanpa waktu tutup ikut tertutup saat angkatannya diarsipkan, jadi hasilnya bisa dilihat.
+        return $this->status === QuizStatus::Closed || ($this->closes_at !== null && $this->closes_at->isPast())
+            || (bool) $this->classroom?->isArchived();
     }
 
     /** Hasil (skor & pembahasan) boleh dilihat peserta. */

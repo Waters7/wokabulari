@@ -78,7 +78,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     protected function run(callable $action, string $message): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
 
         try {
             $action();
@@ -94,7 +94,7 @@ new #[Title('Detail quiz')] class extends Component {
     /** Centang semua soal bank yang belum ada di quiz (atau kosongkan bila sudah tercentang semua). */
     public function toggleAll(): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $ids = $this->bank ? QuestionBank::find($this->bank)?->questions()->whereNotIn('questions.id', $this->quiz->questions()->pluck('questions.id'))->pluck('questions.id')->all() ?? [] : [];
         $this->selected = count($this->selected) === count($ids) ? [] : array_map('strval', $ids);
     }
@@ -117,7 +117,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     public function applyPoints(ManageQuiz $manage): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $this->resetErrorBag();
         $mode = $this->pointMode === 'jenis' ? 'jenis' : 'rata';
         $data = $mode === 'rata' ? ['total' => str_replace(',', '.', $this->pointTotal)] : ['types' => array_map(fn ($v) => $v === '' ? null : str_replace(',', '.', (string) $v), $this->typePoints)];
@@ -188,7 +188,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     public function openWrite(): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $this->resetErrorBag();
         $this->resetQuestionForm();
         $this->showWrite = true;
@@ -222,7 +222,7 @@ new #[Title('Detail quiz')] class extends Component {
     /** Simpan soal ke bank soal lalu langsung masukkan ke quiz ini. $again: form tetap terbuka untuk soal berikutnya. */
     public function saveWrite(bool $again = false): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $this->resetErrorBag();
 
         if ($this->quiz->attempts()->exists()) {
@@ -296,7 +296,7 @@ new #[Title('Detail quiz')] class extends Component {
     /** Reset pengerjaan seorang peserta agar ia boleh mengerjakan ulang. */
     public function resetAttempt(int $attemptId, \App\Actions\Quizzes\ResetQuizAttempt $reset): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $attempt = $this->quiz->attempts()->with('user')->findOrFail($attemptId);
         $reset->handle($attempt, auth()->user());
         $this->quiz->refresh();
@@ -306,7 +306,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     public function deleteQuiz(ManageQuiz $manage): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
 
         try {
             $manage->delete($this->quiz);
@@ -361,7 +361,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     public function openDuplicate(): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $this->authorize('create', Quiz::class);
         $this->resetErrorBag();
         $type = match ($this->quiz->type) {
@@ -389,7 +389,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     public function duplicate(ManageQuiz $manage): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $this->authorize('create', Quiz::class);
         $this->resetErrorBag();
 
@@ -409,7 +409,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     public function openRelocate(): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $this->resetErrorBag();
         $this->relocation = [
             'learning_session_id' => $this->quiz->learning_session_id ?? '',
@@ -426,7 +426,7 @@ new #[Title('Detail quiz')] class extends Component {
 
     public function relocate(ManageQuiz $manage): void
     {
-        $this->authorize('manage', $this->quiz);
+        $this->authorize('update', $this->quiz);
         $this->resetErrorBag();
 
         $validator = Validator::make($this->relocation, QuizRequest::relocateRules(), [], ['title' => __('judul'), 'learning_session_id' => __('sesi')]);
@@ -454,7 +454,8 @@ new #[Title('Detail quiz')] class extends Component {
         $data = [
             'questions' => $questions,
             'totalPoints' => $questions->sum(fn ($q) => $this->quiz->pointsFor($q)),
-            'locked' => $this->quiz->attempts()->exists(),
+            'readOnly' => $readOnly = (bool) $this->quiz->classroom->isArchived(),
+            'locked' => $readOnly || $this->quiz->attempts()->exists(),
             'isCjk' => $this->quiz->classroom->language->isCjk(),
             'tabs' => ['soal' => __('Soal'), 'hasil' => __('Hasil'), 'analisis' => __('Analisis butir')] + (in_array($this->quiz->type, [QuizType::Pretest, QuizType::Posttest], true) ? ['ngain' => 'N-Gain'] : []),
             'sessionOptions' => $this->showDuplicate || $this->showRelocate ? $this->sessionOptions() : collect(),
@@ -498,9 +499,12 @@ new #[Title('Detail quiz')] class extends Component {
         <x-slot:actions>
             <x-status-badge :status="$quiz->type" size="lg" />
             <x-status-badge :status="$quiz->status" size="lg" />
-            <flux:button icon="cog-6-tooth" :href="route('teach.quizzes.index', ['ubah' => $quiz->id])" wire:navigate data-test="quiz-settings">{{ __('Pengaturan') }}</flux:button>
+            @unless ($readOnly)
+                <flux:button icon="cog-6-tooth" :href="route('teach.quizzes.index', ['ubah' => $quiz->id])" wire:navigate data-test="quiz-settings">{{ __('Pengaturan') }}</flux:button>
+            @endunless
             <flux:button icon="printer" :href="route('teach.quizzes.print', ['quiz' => $quiz, 'bagian' => $tab === 'hasil' ? 'hasil' : 'soal'])" wire:navigate data-test="quiz-print">{{ __('Cetak') }}</flux:button>
             <flux:button icon="arrow-down-tray" :href="route('teach.quizzes.excel', $quiz)" data-test="quiz-excel">{{ __('Excel') }}</flux:button>
+            @unless ($readOnly)
             <flux:button icon="document-duplicate" wire:click="openDuplicate" data-test="quiz-duplicate">{{ __('Duplikat') }}</flux:button>
             <flux:button icon="arrows-right-left" wire:click="openRelocate" data-test="quiz-relocate">{{ __('Pindah sesi/jenis') }}</flux:button>
             @if ($quiz->status === QuizStatus::Draft)
@@ -515,8 +519,11 @@ new #[Title('Detail quiz')] class extends Component {
                 <x-confirm-button action="deleteQuiz" :label="__('Hapus')" icon="trash" variant="danger" size="base" data-test="quiz-delete"
                                   :title="__('Hapus quiz ini?')" :message="__('Quiz yang belum dikerjakan siapa pun akan dihapus. Soal-soalnya tetap tersimpan di bank soal.')" :confirmLabel="__('Ya, hapus')" />
             @endif
+            @endunless
         </x-slot:actions>
     </x-page-header>
+
+    <x-archive-notice :batch="$quiz->classroom->batch" class="mb-4" />
 
     @if (session('status'))
         <flux:callout class="mb-4" icon="check-circle" color="green" :text="session('status')" data-test="quiz-show-status" />
@@ -530,7 +537,7 @@ new #[Title('Detail quiz')] class extends Component {
         </a>
     @endif
 
-    @if ($quiz->status === QuizStatus::Draft)
+    @if ($quiz->status === QuizStatus::Draft && ! $readOnly)
         @php
             $hasQuestions = $questions->isNotEmpty();
             $closesPast = (bool) $quiz->closes_at?->isPast();
@@ -579,7 +586,7 @@ new #[Title('Detail quiz')] class extends Component {
     </div>
 
     @if ($tab === 'soal')
-        @if ($locked)
+        @if ($locked && ! $readOnly)
             <flux:callout icon="lock-closed" class="mb-4" :text="__('Soal terkunci karena quiz sudah dikerjakan peserta.')" />
         @endif
         <div class="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -731,9 +738,11 @@ new #[Title('Detail quiz')] class extends Component {
                                 @else – @endif
                             </td>
                             <td class="text-right">
+                                @unless ($readOnly)
                                 <x-confirm-button action="resetAttempt({{ $attempt->id }})" :label="__('Reset')" icon="arrow-path" variant="filled" size="xs" data-test="reset-{{ $attempt->id }}"
                                                   :title="__('Reset pengerjaan :name?', ['name' => $attempt->user->name])"
                                                   :message="__('Jawaban pada pengerjaan ini disembunyikan dan tidak dihitung, lalu peserta boleh mengerjakan ulang selama quiz masih dibuka. Peserta diberi tahu.')" :confirmLabel="__('Ya, reset')" />
+                                @endunless
                             </td>
                         </tr>
                     @endforeach

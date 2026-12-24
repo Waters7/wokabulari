@@ -56,7 +56,7 @@ class AcademicServiceProvider extends ServiceProvider
                 ->with('quiz')->latest('submitted_at')->limit(15)->get()
                 ->filter(fn (QuizAttempt $a) => $a->quiz?->resultsVisible())->values();
 
-            $classroom = $user->activeClassroom();
+            $classroom = $user->recentClassroom();
             $ngain = $classroom ? collect(app(QuizAnalytics::class)->nGain($classroom)['rows'])->firstWhere('user.id', $user->id) : null;
 
             if ($attempts->isEmpty() && ! $ngain) {

@@ -62,7 +62,7 @@ class QuizAnalytics
     /**
      * N-Gain per peserta = (post − pre) / (100 − pre). Kategori: tinggi ≥ 0,7; sedang 0,3–0,7; rendah < 0,3.
      *
-     * @return array{pretest: Quiz|null, posttest: Quiz|null, rows: Collection<int, array<string, mixed>>, average: float|null, pre_avg: float|null, post_avg: float|null}
+     * @return array{pretest: Quiz|null, posttest: Quiz|null, rows: Collection<int, covariant array<string, mixed>>, average: float|null, pre_avg: float|null, post_avg: float|null}
      */
     public function nGain(Classroom $classroom): array
     {

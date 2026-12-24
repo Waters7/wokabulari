@@ -42,7 +42,7 @@ class SessionMaterialPolicy
 
     public function update(User $user, SessionMaterial $material): bool
     {
-        return $user->can('material.manage')
+        return $user->can('material.manage') && ! $material->session?->classroom?->isArchived()
             && ($material->teacher_id === $user->id || $user->can('classroom.manage') || (bool) $material->session?->classroom?->hasTeacher($user));
     }
 

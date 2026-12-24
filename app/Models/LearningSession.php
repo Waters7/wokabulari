@@ -57,6 +57,7 @@ class LearningSession extends Model
         return LogOptions::defaults()->logOnly(['teacher_id', 'date', 'start_time', 'end_time', 'topic', 'status'])->logOnlyDirty()->dontLogEmptyChanges()->useLogName('sesi');
     }
 
+    /** @return BelongsTo<Classroom, $this> */
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(Classroom::class);

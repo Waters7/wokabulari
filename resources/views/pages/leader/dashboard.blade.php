@@ -54,7 +54,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
     public function mount(): void
     {
         abort_unless(auth()->user()->can('dashboard.leader'), 403);
-        $this->batchId ??= Batch::current()?->id;
+        $this->batchId ??= Batch::latestShown()?->id;
         if ($this->from === '' || $this->to === '') {
             $this->preset(14);
         }
@@ -70,6 +70,8 @@ new #[Title('Dashboard eksekutif')] class extends Component {
     {
         $this->classroomId = null;
         $this->participantId = null;
+        // Rentang tanggal ikut pindah ke masa angkatan yang dipilih.
+        $this->preset(14);
     }
 
     /** Rentang cepat: N hari terakhir, atau 0 = sejak awal angkatan. */

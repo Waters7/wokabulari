@@ -40,7 +40,7 @@ class QuizPaper
     /**
      * Hasil semua pengerjaan (urut nilai), peserta yang belum mengerjakan, dan ringkasan.
      *
-     * @return array{rows: Collection<int, array<string, mixed>>, missing: Collection<int, User>, average: ?float, highest: ?float, lowest: ?float, passed: int, graded: int}
+     * @return array{rows: Collection<int, covariant array<string, mixed>>, missing: Collection<int, User>, average: ?float, highest: ?float, lowest: ?float, passed: int, graded: int}
      */
     public function results(Quiz $quiz): array
     {

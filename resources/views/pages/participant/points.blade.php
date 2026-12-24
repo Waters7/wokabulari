@@ -69,7 +69,7 @@ new #[Title('Poin & lencana')] class extends Component {
             'earned' => __('Diraih :earned_at', ['earned_at' => tanggal($badge->pivot->earned_at)]),
             'name' => $user->name,
             'showName' => ! $user->leaderboard_anonymous,
-            'classroom' => $user->activeClassroom()?->name,
+            'classroom' => $user->recentClassroom()?->name,
             'level' => ($level ? __('Level :level · ', ['level' => $level->name]) : '').jumlah(':count poin', $total, ['count' => angka($total)]),
             'program' => 'SMK Go Global · '.setting('program.organizer'),
             'tagline' => 'Kaya Kosakata, Torang Go Global!',

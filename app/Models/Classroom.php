@@ -33,6 +33,7 @@ class Classroom extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty()->dontLogEmptyChanges()->useLogName('kelas');
     }
 
+    /** @return BelongsTo<Batch, $this> */
     public function batch(): BelongsTo
     {
         return $this->belongsTo(Batch::class);
@@ -93,6 +94,7 @@ class Classroom extends Model
         return $this->belongsTo(Location::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withPivot('joined_at')->withTimestamps();
@@ -106,6 +108,22 @@ class Classroom extends Model
     public function scopeActive(Builder $query): void
     {
         $query->whereHas('batch', fn (Builder $query) => $query->where('is_active', true));
+    }
+
+    /**
+     * Kelas dari angkatan tertentu (termasuk arsip), atau angkatan aktif bila tidak disebut.
+     *
+     * @param  Builder<Classroom>  $query
+     */
+    public function scopeInBatch(Builder $query, ?int $batchId): void
+    {
+        $batchId ? $query->where('classrooms.batch_id', $batchId) : $query->active();
+    }
+
+    /** Kelas dari angkatan yang sudah diarsipkan: hanya untuk dibaca. */
+    public function isArchived(): bool
+    {
+        return (bool) $this->batch?->isArchived();
     }
 
     /** Kelas yang boleh dikelola pengguna: semua untuk admin, kelas sendiri untuk pengajar. */

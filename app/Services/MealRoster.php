@@ -31,13 +31,18 @@ class MealRoster
 
     /**
      * Penerima konsumsi; bila jenisnya diberikan, peserta tidak asrama hanya ikut
-     * untuk jenis yang diatur tim konsumsi.
+     * untuk jenis yang diatur tim konsumsi. Dengan tanggal: peserta angkatan yang berjalan pada tanggal itu.
      *
      * @return Collection<int, User>
      */
-    public function participants(?MealType $type = null): Collection
+    public function participants(?MealType $type = null, ?CarbonInterface $date = null): Collection
     {
-        $batch = Batch::current();
+        $batch = $date ? Batch::onDate($date) : Batch::current();
+
+        // Semua angkatan sudah diarsipkan: tidak ada penerima, bukan "semua peserta".
+        if (! $batch && Batch::query()->exists()) {
+            return collect();
+        }
 
         return User::query()
             ->role(Role::Participant->value)
@@ -71,9 +76,9 @@ class MealRoster
      *
      * @return Collection<int, User>
      */
-    public function recipients(?MealType $type = null): Collection
+    public function recipients(?MealType $type = null, ?CarbonInterface $date = null): Collection
     {
-        return $this->participants($type)->concat($this->staff($type))->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+        return $this->participants($type, $date)->concat($this->staff($type))->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
     }
 
     /** Jenis konsumsi untuk tim pengajar/tim kerja penerima konsumsi. @return list<MealType> */
@@ -109,7 +114,8 @@ class MealRoster
             return $user->receives_meals && $user->is_active && $this->servesStaff($type);
         }
 
-        return $user->livesInDorm() || $this->servesNonResidents($type);
+        // Peserta angkatan lama tidak ikut konsumsi angkatan berikutnya.
+        return ! $user->isAlumnus() && ($user->livesInDorm() || $this->servesNonResidents($type));
     }
 
     /**

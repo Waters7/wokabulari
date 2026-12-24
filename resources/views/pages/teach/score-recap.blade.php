@@ -8,6 +8,7 @@ use App\Models\Quiz;
 use App\Services\Reports\QuizCombination;
 use App\Services\Reports\ReportCard;
 use App\Services\Reports\ScoreAnalytics;
+use App\Support\BatchArchive;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Title;
@@ -23,6 +24,10 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
     #[Url(as: 'kelas')]
     public ?int $classroom = null;
 
+    /** Arsip yang dibuka; null = angkatan aktif */
+    #[Url(as: 'angkatan')]
+    public ?int $batch = null;
+
     /** @var list<string> */
     #[Url(as: 'quiz')]
     public array $quizIds = [];
@@ -31,6 +36,7 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
     {
         abort_unless(auth()->user()->can('quiz.manage') || auth()->user()->can('session.view-all'), 403);
         $this->tab = in_array($this->tab, ['gabungan', 'rapor'], true) ? $this->tab : 'gabungan';
+        $this->batch = BatchArchive::resolve($this->batch, $this->classroom);
         $this->classroom = $this->currentClassroom()?->id ?? $this->classrooms()->first()?->id;
 
         if ($this->quizIds === []) {
@@ -41,7 +47,7 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
     /** Kelas yang boleh dilihat: semua (admin/pimpinan) atau kelas yang diajar. */
     protected function classrooms(): Collection
     {
-        return Classroom::query()->active()->with(['language', 'batch'])->orderBy('name')->get()
+        return Classroom::query()->inBatch($this->batch)->with(['language', 'batch'])->orderBy('name')->get()
             ->filter(fn (Classroom $c) => auth()->user()->can('viewScores', $c))->values();
     }
 
@@ -67,6 +73,12 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
         $quizzes = $this->classQuizzes($classroom);
         $type = $quizzes->last(fn (Quiz $q) => in_array($q->type, [QuizType::Pretest, QuizType::Posttest], true))?->type;
         $this->quizIds = $type ? $quizzes->where('type', $type)->pluck('id')->map(fn ($id) => (string) $id)->values()->all() : [];
+    }
+
+    public function updatedBatch(): void
+    {
+        $this->classroom = $this->classrooms()->first()?->id;
+        $this->updatedClassroom();
     }
 
     public function updatedClassroom(): void
@@ -139,7 +151,7 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
     public function with(QuizCombination $combiner, ReportCard $cards): array
     {
         $classroom = $this->currentClassroom();
-        $data = ['classrooms' => $this->classrooms(), 'current' => $classroom];
+        $data = ['classrooms' => $this->classrooms(), 'current' => $classroom, 'archive' => new BatchArchive(auth()->user(), $this->batch)];
 
         if (! $classroom) {
             return $data;
@@ -169,6 +181,8 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
             @endif
         </x-slot:actions>
     </x-page-header>
+
+    <x-batch-filter :archive="$archive" />
 
     <div class="mb-4 grid gap-2 sm:grid-cols-2">
         <flux:radio.group wire:model.live="tab" variant="segmented" :aria-label="__('Jenis rekap')">

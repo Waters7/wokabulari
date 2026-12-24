@@ -21,7 +21,7 @@ class QuizCombination
 
     /**
      * @param  Collection<int, Quiz>  $quizzes
-     * @return array{rows: Collection<int, array<string, mixed>>, average: ?float, highest: ?float, lowest: ?float, complete: int}
+     * @return array{rows: Collection<int, covariant array<string, mixed>>, average: ?float, highest: ?float, lowest: ?float, complete: int}
      */
     public function combine(Classroom $classroom, Collection $quizzes): array
     {

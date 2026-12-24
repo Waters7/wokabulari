@@ -36,19 +36,20 @@ class QuizPolicy
         return $user->can('quiz.manage') && ($quiz->teacher_id === $user->id || (bool) $quiz->classroom?->hasTeacher($user));
     }
 
+    /** Quiz angkatan yang diarsipkan hanya bisa dibaca. */
     public function update(User $user, Quiz $quiz): bool
     {
-        return $this->manage($user, $quiz);
+        return $this->manage($user, $quiz) && ! $quiz->classroom?->isArchived();
     }
 
     public function delete(User $user, Quiz $quiz): bool
     {
-        return $this->manage($user, $quiz) && ! $quiz->attempts()->exists();
+        return $this->update($user, $quiz) && ! $quiz->attempts()->exists();
     }
 
     public function take(User $user, Quiz $quiz): bool
     {
-        return $user->isParticipant() && $this->view($user, $quiz);
+        return $user->isParticipant() && ! $quiz->classroom?->isArchived() && $this->view($user, $quiz);
     }
 
     public function viewAttempt(User $user, QuizAttempt $attempt): bool

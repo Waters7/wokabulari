@@ -19,12 +19,18 @@ use Illuminate\Support\Collection;
  */
 class DormRoster
 {
-    /** @return Collection<int, User> */
-    public function residents(Dormitory $dormitory): Collection
+    /**
+     * Penghuni pada malam tertentu (bawaan: malam ini), termasuk yang sekarang sudah keluar.
+     *
+     * @return Collection<int, User>
+     */
+    public function residents(Dormitory $dormitory, ?CarbonInterface $date = null): Collection
     {
+        $here = fn ($q) => $q->staying($date ?? today())->whereHas('room', fn ($r) => $r->where('dormitory_id', $dormitory->id));
+
         return User::query()->role(Role::Participant->value)->active()
-            ->whereHas('roomAssignments', fn ($q) => $q->whereNull('check_out_date')->whereHas('room', fn ($r) => $r->where('dormitory_id', $dormitory->id)))
-            ->with(['profile', 'currentRoomAssignment.room'])
+            ->whereHas('roomAssignments', $here)
+            ->with(['profile', 'roomAssignments' => fn ($q) => $here($q)->latest('check_in_date')->with('room')])
             ->orderBy('name')
             ->get();
     }
@@ -34,7 +40,7 @@ class DormRoster
      */
     public function night(Dormitory $dormitory, CarbonInterface $date): Collection
     {
-        $residents = $this->residents($dormitory);
+        $residents = $this->residents($dormitory, $date);
         $ids = $residents->pluck('id');
 
         $attendances = DormAttendance::query()->whereIn('user_id', $ids)->whereDate('date', $date)->with('confirmer')->get()->keyBy('user_id');
@@ -53,7 +59,7 @@ class DormRoster
 
             return [
                 'user' => $user,
-                'room' => $user->currentRoomAssignment?->room,
+                'room' => $user->roomAssignments->first()?->room,
                 'attendance' => $attendance,
                 'permit' => $permit,
                 'sick' => $report,

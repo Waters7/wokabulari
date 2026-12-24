@@ -37,19 +37,20 @@ class AssignmentPolicy
             && ($assignment->teacher_id === $user->id || (bool) $assignment->classroom?->hasTeacher($user));
     }
 
+    /** Tugas angkatan yang diarsipkan hanya bisa dibaca. */
     public function update(User $user, Assignment $assignment): bool
     {
-        return $this->manage($user, $assignment);
+        return $this->manage($user, $assignment) && ! $assignment->classroom?->isArchived();
     }
 
     public function delete(User $user, Assignment $assignment): bool
     {
-        return $this->manage($user, $assignment) && ! $assignment->submissions()->exists();
+        return $this->update($user, $assignment) && ! $assignment->submissions()->exists();
     }
 
     public function submit(User $user, Assignment $assignment): bool
     {
-        return $user->isParticipant() && $this->view($user, $assignment);
+        return $user->isParticipant() && ! $assignment->classroom?->isArchived() && $this->view($user, $assignment);
     }
 
     /** Peserta melihat pengumpulannya sendiri; pengajar kelas melihat semua. */

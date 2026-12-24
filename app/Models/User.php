@@ -116,7 +116,11 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasMany(StaffUnitAssignment::class);
     }
 
-    /** Kelas yang diikuti peserta. */
+    /**
+     * Kelas yang diikuti peserta.
+     *
+     * @return BelongsToMany<Classroom, $this>
+     */
     public function classrooms(): BelongsToMany
     {
         return $this->belongsToMany(Classroom::class)->withPivot('joined_at')->withTimestamps();
@@ -315,6 +319,19 @@ class User extends Authenticatable implements HasLocalePreference
             ->first();
     }
 
+    /** Kelas yang ditampilkan ke peserta: kelas aktif, atau kelas terakhirnya bila angkatannya sudah diarsipkan. */
+    public function recentClassroom(): ?Classroom
+    {
+        return $this->activeClassroom() ?? $this->classrooms()->with(['batch', 'language', 'location'])
+            ->orderByDesc(Batch::query()->select('start_date')->whereColumn('batches.id', 'classrooms.batch_id'))->first();
+    }
+
+    /** Peserta angkatan lama: pernah punya kelas, tetapi semuanya sudah diarsipkan. */
+    public function isAlumnus(): bool
+    {
+        return $this->isParticipant() && $this->classrooms()->exists() && $this->classrooms()->whereRelation('batch', 'is_active', true)->doesntExist();
+    }
+
     /** Asrama tempat peserta tinggal saat ini. */
     public function currentDormitory(): ?Dormitory
     {
@@ -333,6 +350,17 @@ class User extends Authenticatable implements HasLocalePreference
     {
         $query->where('is_active', true)
             ->whereHas('staffUnits', fn (Builder $q) => $q->whereIn('unit', array_map(fn (StaffUnit $u) => $u->value, $units)));
+    }
+
+    /**
+     * Tanpa peserta angkatan lama (semua kelasnya sudah diarsipkan); yang belum punya kelas tetap ikut.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeWithoutAlumni(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->whereDoesntHave('classrooms')
+            ->orWhereHas('classrooms.batch', fn (Builder $batch) => $batch->where('is_active', true)));
     }
 
     public function scopeParticipants(Builder $query): void

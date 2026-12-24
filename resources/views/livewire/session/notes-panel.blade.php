@@ -54,6 +54,7 @@ new class extends Component {
     {
         $note = $this->session->notes()->findOrFail($id);
         abort_unless($note->teacher_id === auth()->id() || auth()->user()->isSuperAdmin(), 403);
+        abort_if($this->session->classroom->isArchived(), 403);
         $note->delete();
     }
 
@@ -86,7 +87,7 @@ new class extends Component {
                         </div>
                         <p class="mt-2 whitespace-pre-line text-sm">{{ $note->note }}</p>
                     </div>
-                    @if ($note->teacher_id === auth()->id())
+                    @if ($note->teacher_id === auth()->id() && ! $session->classroom->isArchived())
                         <x-confirm-button action="delete({{ $note->id }})" :title="__('Hapus catatan ini?')" />
                     @endif
                 </div>

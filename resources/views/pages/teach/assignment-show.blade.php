@@ -32,6 +32,7 @@ new #[Title('Detail tugas')] class extends Component {
     public function mount(Assignment $assignment): void
     {
         $this->authorize('manage', $assignment);
+        $this->filter = $assignment->classroom->isArchived() ? 'all' : $this->filter;
         $this->assignment = $assignment->load(['classroom', 'session', 'attachments']);
         $this->loadCurrent();
     }
@@ -85,7 +86,7 @@ new #[Title('Detail tugas')] class extends Component {
 
     public function grade(GradeSubmission $grader): void
     {
-        $this->authorize('manage', $this->assignment);
+        $this->authorize('update', $this->assignment);
         $submission = $this->current();
         abort_unless($submission, 404);
 
@@ -105,7 +106,7 @@ new #[Title('Detail tugas')] class extends Component {
 
     public function requestRevision(GradeSubmission $grader): void
     {
-        $this->authorize('manage', $this->assignment);
+        $this->authorize('update', $this->assignment);
         $submission = $this->current();
         abort_unless($submission, 404);
 
@@ -132,6 +133,7 @@ new #[Title('Detail tugas')] class extends Component {
 
         return [
             'current' => $this->current(),
+            'readOnly' => $this->assignment->classroom->isArchived(),
             'queueCount' => $queue->count(),
             'participants' => $participants,
             'submissions' => $submissions,
@@ -148,6 +150,8 @@ new #[Title('Detail tugas')] class extends Component {
 <div>
     <x-page-header :title="$assignment->title" :back="route('teach.assignments.index')"
                    :subtitle="__(':assignment · tenggat :due_at · maks :max_score', ['assignment' => $assignment->classroom->label(), 'due_at' => tanggal_jam($assignment->due_at), 'max_score' => angka($assignment->max_score)])" />
+
+    <x-archive-notice :batch="$assignment->classroom->batch" class="mb-4" />
 
     <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <x-stat :label="__('Mengumpulkan')" :value="$counts['submitted']" icon="inbox-arrow-down" />
@@ -202,20 +206,24 @@ new #[Title('Detail tugas')] class extends Component {
 
                     <form wire:submit="grade" class="mt-4 space-y-3 border-t border-woka-100 pt-4 dark:border-hutan-800">
                         <div class="flex items-end gap-3">
-                            <flux:input wire:model="score" inputmode="decimal" :label="__('Nilai (0–:max_score)', ['max_score' => angka($assignment->max_score)])" class="w-32" />
+                            <flux:input wire:model="score" inputmode="decimal" :readonly="$readOnly" :label="__('Nilai (0–:max_score)', ['max_score' => angka($assignment->max_score)])" class="w-32" />
                             @if ($current->final_score !== null)
                                 <p class="pb-2 text-sm">{{ __('Nilai akhir:') }} <span class="font-bold">{{ angka($current->final_score, 1) }}</span></p>
                             @endif
                         </div>
-                        <flux:textarea wire:model="feedback" :label="__('Komentar')" rows="2" />
-                        <x-audio-recorder model="voiceNote" :label="__('Voice note (opsional)')" :max-seconds="120" wire:key="vn-{{ $current->id }}" />
+                        <flux:textarea wire:model="feedback" :label="__('Komentar')" rows="2" :readonly="$readOnly" />
+                        @unless ($readOnly)
+                            <x-audio-recorder model="voiceNote" :label="__('Voice note (opsional)')" :max-seconds="120" wire:key="vn-{{ $current->id }}" />
+                        @endunless
                         @if ($current->feedback_audio_path)
                             <audio controls class="w-full" src="{{ $current->feedbackAudioUrl() }}"></audio>
                         @endif
-                        <div class="flex flex-wrap gap-2">
-                            <flux:button type="submit" variant="primary" icon="check">{{ __('Simpan nilai') }}</flux:button>
-                            <flux:button icon="arrow-path" wire:click="requestRevision">{{ __('Minta revisi') }}</flux:button>
-                        </div>
+                        @unless ($readOnly)
+                            <div class="flex flex-wrap gap-2">
+                                <flux:button type="submit" variant="primary" icon="check">{{ __('Simpan nilai') }}</flux:button>
+                                <flux:button icon="arrow-path" wire:click="requestRevision">{{ __('Minta revisi') }}</flux:button>
+                            </div>
+                        @endunless
                     </form>
                 </div>
             @else

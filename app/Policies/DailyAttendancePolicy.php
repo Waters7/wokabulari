@@ -28,10 +28,10 @@ class DailyAttendancePolicy
         return $user->isParticipant();
     }
 
-    /** Persetujuan manual: admin atau pengajar kelas peserta. */
+    /** Persetujuan manual: admin atau pengajar kelas peserta. Peserta angkatan yang diarsipkan tidak diubah lagi. */
     public function approve(User $user, User $participant): bool
     {
-        if (! $user->can('attendance.approve')) {
+        if (! $user->can('attendance.approve') || $participant->isAlumnus()) {
             return false;
         }
 

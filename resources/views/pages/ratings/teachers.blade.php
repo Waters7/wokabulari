@@ -29,6 +29,7 @@ new #[Title('Rekap rating pengajar')] class extends Component {
                 <flux:select.option value="1">{{ __('Minggu ini') }}</flux:select.option>
                 <flux:select.option value="4">{{ __('4 minggu terakhir') }}</flux:select.option>
                 <flux:select.option value="12">{{ __('12 minggu terakhir') }}</flux:select.option>
+                <flux:select.option value="52">{{ __('1 tahun terakhir') }}</flux:select.option>
             </flux:select>
         </x-slot:actions>
     </x-page-header>

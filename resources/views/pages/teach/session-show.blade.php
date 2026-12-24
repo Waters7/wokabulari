@@ -203,6 +203,8 @@ new #[Title('Detail sesi')] class extends Component {
         </x-slot:actions>
     </x-page-header>
 
+    <x-archive-notice :batch="$session->classroom->batch" class="mb-4" />
+
     @if ($teachingStatus)
         <flux:callout class="mb-4" data-test="teaching-status"
                       :icon="$teachingStatus === \App\Enums\TeachingStatus::Present ? 'check-circle' : 'clock'"

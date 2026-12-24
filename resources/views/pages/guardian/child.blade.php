@@ -18,7 +18,7 @@ new #[Title('Ringkasan anak')] class extends Component {
             'children' => $this->children(),
             'child' => $child,
             'summary' => $child ? $overview->summary($child) : null,
-            'classroom' => $child?->activeClassroom(),
+            'classroom' => $child?->recentClassroom(),
             'dormContact' => setting('program.dorm_contact'),
             'pending' => DB::table('guardian_participant')->where('guardian_id', auth()->id())->whereNull('verified_at')->count(),
         ];

@@ -3,6 +3,7 @@
 use App\Models\Batch;
 use App\Models\Classroom;
 use App\Services\Gamification\LeaderboardService;
+use App\Support\BatchArchive;
 use Carbon\CarbonImmutable;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -20,20 +21,42 @@ new #[Title('Peringkat')] class extends Component {
     #[Url(as: 'kelas')]
     public ?int $classroomId = null;
 
+    /** Arsip yang dibuka; null = angkatan aktif */
+    #[Url(as: 'angkatan')]
+    public ?int $batchId = null;
+
     public function mount(): void
     {
         $user = auth()->user();
         abort_unless($user->isParticipant() || $user->isTeacher() || $user->can('gamification.manage') || $user->can('dashboard.leader'), 403);
 
+        // Peserta angkatan lama langsung melihat kelas terakhirnya.
+        $own = $user->isParticipant() ? $user->recentClassroom()?->id : null;
+        $this->batchId = BatchArchive::resolve($this->batchId, $this->classroomId ?? $own);
+        if ($this->batchId) {
+            $this->period = 'all';
+        }
         $this->classroomId ??= $this->classrooms()->first()?->id;
+    }
+
+    /** Arsip tidak punya poin minggu ini, jadi langsung tampilkan total. */
+    public function updatedBatchId(): void
+    {
+        $this->period = $this->batchId ? 'all' : 'week';
+        $this->classroomId = $this->classrooms()->first()?->id;
+    }
+
+    protected function batch(): ?Batch
+    {
+        return $this->batchId ? Batch::query()->find($this->batchId) : Batch::current();
     }
 
     protected function classrooms()
     {
         $user = auth()->user();
-        $batch = Batch::current();
+        $batch = $this->batch();
 
-        // Peserta hanya melihat kelasnya; pengajar kelas yang diajar; admin/pimpinan semua kelas angkatan aktif.
+        // Peserta hanya melihat kelasnya; pengajar kelas yang diajar; admin/pimpinan semua kelas angkatan itu.
         return match (true) {
             $user->isParticipant() => $user->classrooms()->where('batch_id', $batch?->id)->get(),
             $user->isTeacher() && ! $user->can('gamification.manage') => Classroom::query()->where('batch_id', $batch?->id)->taughtBy($user)->get(),
@@ -61,8 +84,9 @@ new #[Title('Peringkat')] class extends Component {
             'classrooms' => $classrooms,
             'classroom' => $classroom,
             'rows' => $this->view === 'kelas' && $classroom ? $leaderboard->classroom($classroom, $from, $to) : collect(),
-            'classRows' => $this->view === 'antarkelas' ? $leaderboard->classes(Batch::current(), $from, $to) : collect(),
-            'best' => $leaderboard->bestOfWeek(),
+            'classRows' => $this->view === 'antarkelas' ? $leaderboard->classes($this->batch(), $from, $to) : collect(),
+            'best' => $this->batchId ? null : $leaderboard->bestOfWeek(),
+            'archive' => new BatchArchive(auth()->user(), $this->batchId),
             'from' => $from,
             'to' => $to,
             'canPrint' => auth()->user()->can('gamification.manage') || auth()->user()->can('dashboard.leader'),
@@ -72,6 +96,8 @@ new #[Title('Peringkat')] class extends Component {
 
 <div class="mx-auto max-w-2xl">
     <x-page-header :title="__('Peringkat')" :subtitle="$from ? tanggal($from, 'j M').' – '.tanggal($to) : __('Sepanjang program')" />
+
+    <x-batch-filter :archive="$archive" model="batchId" />
 
     @if ($best)
         <x-card class="mb-4 bg-kunyit-50! ring-kunyit! dark:bg-hutan-900!">

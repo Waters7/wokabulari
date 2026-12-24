@@ -12,6 +12,9 @@ use App\Models\SessionAttendance;
 use App\Models\SessionCheckin;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /** Sesi acara dengan absen QR yang sedang dibuka. */
 function openCheckinSession(int $participants = 2): LearningSession
@@ -182,6 +185,18 @@ test('pengelola sesi membuka absen QR, melihat daftar hadir, dan mengunduh Excel
 
     $this->actingAs($admin)->get(route('teach.sessions.checkins-excel', $session))->assertOk()->assertDownload();
     $this->actingAs($admin)->get(route('teach.sessions.checkin-poster', $session))->assertOk()->assertSee('Scan untuk absen')->assertSee('jabatan');
+});
+
+test('isian tamu tidak pernah menjadi rumus di Excel daftar hadir', function () {
+    $session = openCheckinSession();
+    SessionCheckin::factory()->for($session, 'session')->create(['name' => '=HYPERLINK("http://contoh.id","klik")']);
+
+    $path = tempnam(sys_get_temp_dir(), 'wk').'.xlsx';
+    file_put_contents($path, Excel::raw(new SessionCheckinsExport($session), Maatwebsite\Excel\Excel::XLSX));
+    $cell = IOFactory::load($path)->getActiveSheet()->getCell('C2');
+    unlink($path);
+
+    expect($cell->getDataType())->toBe(DataType::TYPE_STRING)->and($cell->getValue())->toStartWith('=HYPERLINK');
 });
 
 test('jam tutup harus sesudah jam buka', function () {

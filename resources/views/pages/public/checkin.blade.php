@@ -102,7 +102,7 @@ new #[Layout('layouts::auth')] #[Title('Absen kehadiran')] class extends Compone
                           :heading="$notYet ? __('Absen belum dibuka') : __('Absen sudah ditutup')"
                           :text="__('Absen dibuka :opens sampai :closes WITA.', ['opens' => tanggal_jam($session->public_checkin_opens_at), 'closes' => tanggal_jam($session->public_checkin_closes_at)])" />
         @else
-            <form wire:submit="submit" class="space-y-4">
+            <form wire:submit="submit" method="post" onsubmit="return false" class="space-y-4">
                 <flux:input wire:model="name" :label="__('Nama lengkap')" autocomplete="name" />
                 <flux:input wire:model="institution" :label="__('Instansi')" :placeholder="__('mis. Dinas Kesehatan')" autocomplete="organization" />
                 <flux:input wire:model="position" :label="__('Jabatan')" :placeholder="__('mis. Kepala Seksi, Peserta')" autocomplete="organization-title" />

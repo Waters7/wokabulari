@@ -8,11 +8,16 @@ use App\Support\Phone;
 use Illuminate\Support\Enumerable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use PhpOffice\PhpSpreadsheet\Cell\StringValueBinder;
 
-/** Daftar hadir absen QR tanpa login (dokumen berbahasa Indonesia). */
-class SessionCheckinsExport implements FromCollection, ShouldAutoSize, WithHeadings, WithTitle
+/**
+ * Daftar hadir absen QR tanpa login (dokumen berbahasa Indonesia).
+ * Isian datang dari umum, jadi semua sel ditulis sebagai teks supaya tidak pernah dibaca sebagai rumus.
+ */
+class SessionCheckinsExport extends StringValueBinder implements FromCollection, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithTitle
 {
     public function __construct(public LearningSession $session) {}
 

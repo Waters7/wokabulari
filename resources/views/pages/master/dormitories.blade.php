@@ -51,7 +51,7 @@ new #[Title('Asrama & Kamar')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => __('nama asrama'), 'gender' => 'jenis', 'curfew_time' => __('jam malam'), 'check_window_start' => __('awal jendela absen'), 'check_window_end' => __('akhir jendela absen')];
+        return ['name' => __('nama asrama'), 'gender' => __('jenis'), 'curfew_time' => __('jam malam'), 'check_window_start' => __('awal jendela absen'), 'check_window_end' => __('akhir jendela absen')];
     }
 
     protected function deleteBlockedReason(Model $model): ?string

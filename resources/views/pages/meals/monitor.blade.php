@@ -302,7 +302,7 @@ new #[Title('Monitor makan')] class extends Component {
                     <flux:text>{{ __(':label untuk', ['label' => $schedule->meal_type->label()]) }} <strong>{{ $proxyUser->name }}</strong>{{ __('. Tanda tangan petugas sebagai bukti.') }}</flux:text>
                 </div>
                 <flux:textarea wire:model="proxyNote" :label="__('Catatan')" rows="2" :placeholder="__('Sakit di kamar, makanan diantar petugas')" />
-                <x-signature-pad action="proxyReceive" :args="[$schedule->id, $proxyUser->id]" submit-label="Simpan penerimaan" height="h-40" />
+                <x-signature-pad action="proxyReceive" :args="[$schedule->id, $proxyUser->id]" :submit-label="__('Simpan penerimaan')" height="h-40" />
             </div>
         @endif
     </flux:modal>

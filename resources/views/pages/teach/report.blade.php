@@ -97,7 +97,7 @@ new #[Title('Laporan mengajar')] class extends Component {
                         @if ($codeAt) {{ __('Kode :code_at ·', ['code_at' => $codeAt]) }} @endif {{ __(':attended/:expected peserta hadir', ['attended' => $attended, 'expected' => $expected]) }} @if ($hours > 0) {{ __('· :count jam', ['count' => angka($hours, 1)]) }} @endif
                     </p>
                 </div>
-                <flux:badge size="sm" :color="match ($status) { 'Hadir' => 'green', 'Tidak tercatat' => 'red', 'Belum dimulai' => 'zinc', default => 'amber' }" class="shrink-0">{{ $status }}</flux:badge>
+                <flux:badge size="sm" :color="match ($status) { __('Hadir') => 'green', __('Tidak tercatat') => 'red', __('Belum dimulai') => 'zinc', default => 'amber' }" class="shrink-0">{{ $status }}</flux:badge>
             </div>
         @empty
             <p class="px-4 py-6 text-center text-sm text-hutan/60 dark:text-santan/60">{{ __('Belum ada sesi pada periode ini.') }}</p>

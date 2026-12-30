@@ -275,7 +275,7 @@ new #[Title('Perlu dinilai')] class extends Component {
 
         $left = $this->pendingPerQuestion($quiz)->sum();
         Flux::toast(variant: $this->getErrorBag()->isEmpty() ? 'success' : 'warning',
-            text: __(':saved nilai tersimpan.:value', ['saved' => $saved, 'value' => ($left ? ' '.$left.' jawaban di quiz ini masih menunggu.' : __(' Semua jawaban quiz ini sudah dinilai.'))]));
+            text: __(':saved nilai tersimpan.:value', ['saved' => $saved, 'value' => ($left ? ' '.jumlah(':count jawaban di quiz ini masih menunggu.', $left, ['count' => $left]) : __(' Semua jawaban quiz ini sudah dinilai.'))]));
     }
 
     /** Simpan semua nilai yang sudah diisi untuk satu peserta. */
@@ -293,7 +293,7 @@ new #[Title('Perlu dinilai')] class extends Component {
 
         $left = $attempt->answers()->whereNull('score')->count();
         Flux::toast(variant: $this->getErrorBag()->isEmpty() ? 'success' : 'warning',
-            text: __(':saved nilai tersimpan untuk :attempt.:value', ['saved' => $saved, 'attempt' => $attempt->user->name, 'value' => ($left ? ' '.$left.' jawaban masih menunggu.' : __(' Semua jawaban sudah dinilai.'))]));
+            text: __(':saved nilai tersimpan untuk :attempt.:value', ['saved' => $saved, 'attempt' => $attempt->user->name, 'value' => ($left ? ' '.jumlah(':count jawaban masih menunggu.', $left, ['count' => $left]) : __(' Semua jawaban sudah dinilai.'))]));
     }
 
     public function with(): array
@@ -398,7 +398,7 @@ new #[Title('Perlu dinilai')] class extends Component {
                     <flux:error name="bulkScore" />
 
                     <button type="button" class="mt-3 text-sm font-semibold text-woka hover:underline dark:text-woka-light" x-on:click="open = ! open">
-                        <span x-text="open ? 'Tutup nilai dari kata kunci' : 'Nilai otomatis dari kata kunci…'"></span>
+                        <span x-text="open ? @js(__('Tutup nilai dari kata kunci')) : @js(__('Nilai otomatis dari kata kunci…'))"></span>
                     </button>
                     <div x-show="open" x-collapse class="mt-2 space-y-2">
                         <flux:textarea wire:model="keywords" rows="2" :label="__('Kata kunci (pisahkan dengan koma; alternatif dengan /)')" :placeholder="__('跑步/paobu, 游泳/youyong, 篮球/lanqiu')" />
@@ -495,7 +495,7 @@ new #[Title('Perlu dinilai')] class extends Component {
                                 @if ($answer->audio_path)
                                     <audio controls preload="metadata" class="mt-2 w-full" src="{{ $answer->audioUrl() }}"></audio>
                                 @else
-                                    <p class="mt-2 whitespace-pre-line rounded-xl border border-woka-100 px-3 py-2 text-sm dark:border-hutan-800">{{ $answer->answer['text'] ?? '(kosong)' }}</p>
+                                    <p class="mt-2 whitespace-pre-line rounded-xl border border-woka-100 px-3 py-2 text-sm dark:border-hutan-800">{{ $answer->answer['text'] ?? __('(kosong)') }}</p>
                                 @endif
                                 <div class="mt-2 grid grid-cols-[7rem_1fr] gap-2">
                                     <flux:input wire:model="grades.{{ $answer->id }}.score" inputmode="decimal" :placeholder="'0–'.angka($max, 1)" :aria-label="__('Nilai soal :number', ['number' => $number])" />

@@ -14,7 +14,7 @@
             <div>
                 <p class="text-xs font-semibold uppercase text-hutan/60 dark:text-santan/60">{{ __('N-Gain') }}</p>
                 <p class="font-display text-3xl font-extrabold">{{ $row['gain'] !== null ? angka($row['gain'], 2) : '–' }}</p>
-                @if ($row['category'])<flux:badge size="sm" :color="['Tinggi' => 'green', 'Sedang' => 'amber', 'Rendah' => 'red'][$row['category']]">{{ $row['category'] }}</flux:badge>@endif
+                @if ($row['category'])<flux:badge size="sm" :color="\App\Services\QuizAnalytics::categoryColor($row['gain'])">{{ $row['category'] }}</flux:badge>@endif
             </div>
         </div>
     </x-card>

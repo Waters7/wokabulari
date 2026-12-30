@@ -23,10 +23,20 @@ class Language extends Model
         return teks('Bahasa '.$this->name);
     }
 
-    /** Bahasa dengan aksara non-Latin butuh font CJK. */
+    /** Bahasa dengan aksara non-Latin (hanzi, kana, hangeul) butuh font CJK dan kolom bacaan. */
     public function isCjk(): bool
     {
-        return in_array($this->code, ['zh', 'ja'], true);
+        return in_array($this->code, ['zh', 'ja', 'ko'], true);
+    }
+
+    /** Contoh kalimat untuk isian soal beraksara non-Latin. */
+    public function sampleSentence(): string
+    {
+        return match ($this->code) {
+            'ja' => 'お元気ですか。',
+            'ko' => '잘 지내세요?',
+            default => '你好吗？',
+        };
     }
 
     public function flag(): string
@@ -36,6 +46,7 @@ class Language extends Model
             'zh' => '🇨🇳',
             'ja' => '🇯🇵',
             'de' => '🇩🇪',
+            'ko' => '🇰🇷',
             default => '🌐',
         };
     }

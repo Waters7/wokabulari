@@ -115,6 +115,17 @@ class QuizAnalytics
         };
     }
 
+    /** Warna badge dihitung dari nilainya, bukan dari teks kategori yang mengikuti bahasa tampilan. */
+    public static function categoryColor(?float $gain): string
+    {
+        return match (true) {
+            $gain === null => 'zinc',
+            $gain >= 0.7 => 'green',
+            $gain >= 0.3 => 'amber',
+            default => 'red',
+        };
+    }
+
     protected function latestOfType(Classroom $classroom, QuizType $type): ?Quiz
     {
         return Quiz::query()->where('classroom_id', $classroom->id)->where('type', $type)

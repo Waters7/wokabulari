@@ -10,9 +10,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-    --font-display: var(--font-baloo), 'Baloo 2', var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-    --font-cjk: 'Noto Sans SC', 'Noto Sans JP', var(--font-jakarta), sans-serif;
+    --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: var(--font-baloo), 'Baloo 2', var(--font-jakarta), 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
+    --font-cjk: 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', var(--font-jakarta), sans-serif;
 
     /*
      * Palet mengikuti pedoman identitas Kemenkes untuk UPT Poltekkes (DECISIONS #37).
@@ -95,6 +95,12 @@
 
     :lang(zh), :lang(ja), .text-cjk {
         font-family: var(--font-cjk);
+    }
+
+    /* Bahasa Korea dipisah per kata (spasi), bukan di tengah kata. */
+    :lang(ko) {
+        word-break: keep-all;
+        overflow-wrap: anywhere;
     }
 
     ruby rt {
@@ -319,7 +325,7 @@ body:has([data-offline-inline]) .offline-banner {
 }
 
 @media print {
-    /* Huruf dokumen resmi: jelas dibaca (angka 1 tidak mirip huruf l); teks Mandarin/Jepang tetap Noto */
+    /* Huruf dokumen resmi: jelas dibaca (angka 1 tidak mirip huruf l); teks Mandarin/Jepang/Korea tetap Noto */
     body,
     h1, h2, h3, .font-display {
         font-family: Arial, Helvetica, 'Liberation Sans', sans-serif !important;

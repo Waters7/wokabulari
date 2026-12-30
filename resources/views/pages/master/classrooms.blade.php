@@ -66,7 +66,7 @@ new #[Title('Kelas')] class extends Component {
 
     protected function labels(): array
     {
-        return ['batch_id' => 'angkatan', 'language_id' => 'bahasa', 'name' => __('nama kelas'), 'teacher_id' => 'pengajar', 'co_teacher_ids' => __('pengajar lain'), 'location_id' => 'lokasi'];
+        return ['batch_id' => __('angkatan'), 'language_id' => __('bahasa'), 'name' => __('nama kelas'), 'teacher_id' => __('pengajar'), 'co_teacher_ids' => __('pengajar lain'), 'location_id' => __('lokasi')];
     }
 
     protected function deleteBlockedReason(Model $model): ?string
@@ -117,7 +117,7 @@ new #[Title('Kelas')] class extends Component {
             <x-card wire:key="class-{{ $classroom->id }}">
                 <div class="flex items-start justify-between gap-2">
                     <a href="{{ route('master.classrooms.show', $classroom) }}" wire:navigate class="min-w-0">
-                        <p class="text-sm text-hutan/60 dark:text-santan/60">{{ $classroom->language->flag() }} {{ $classroom->language->name }} · {{ $classroom->batch->name }}</p>
+                        <p class="text-sm text-hutan/60 dark:text-santan/60">{{ $classroom->language->flag() }} {{ __($classroom->language->name) }} · {{ $classroom->batch->name }}</p>
                         <p class="font-display text-lg font-bold hover:text-woka">{{ $classroom->label() }}</p>
                     </a>
                     <div class="flex shrink-0">
@@ -126,13 +126,13 @@ new #[Title('Kelas')] class extends Component {
                     </div>
                 </div>
                 <dl class="mt-3 space-y-1 text-sm">
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Pengajar') }}</dt><dd class="truncate font-semibold">{{ $classroom->teacher?->name ?? __('Belum ditentukan') }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="shrink-0 text-hutan/60 dark:text-santan/60">{{ __('Pengajar') }}</dt><dd class="truncate font-semibold">{{ $classroom->teacher?->name ?? __('Belum ditentukan') }}</dd></div>
                     @php($others = $classroom->teachers->where('id', '!=', $classroom->teacher_id))
                     @if ($others->isNotEmpty())
-                        <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Pengajar lain') }}</dt><dd class="min-w-0 text-end">{{ $others->pluck('name')->join(', ') }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="shrink-0 text-hutan/60 dark:text-santan/60">{{ __('Pengajar lain') }}</dt><dd class="min-w-0 text-end">{{ $others->pluck('name')->join(', ') }}</dd></div>
                     @endif
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Lokasi') }}</dt><dd class="truncate">{{ $classroom->location?->name ?? '–' }}</dd></div>
-                    <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Peserta') }}</dt><dd class="font-semibold">{{ $classroom->participants_count }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="shrink-0 text-hutan/60 dark:text-santan/60">{{ __('Lokasi') }}</dt><dd class="truncate">{{ $classroom->location?->name ?? '–' }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="shrink-0 text-hutan/60 dark:text-santan/60">{{ __('Peserta') }}</dt><dd class="font-semibold">{{ $classroom->participants_count }}</dd></div>
                 </dl>
             </x-card>
         @empty
@@ -152,7 +152,7 @@ new #[Title('Kelas')] class extends Component {
                 </flux:select>
                 <flux:select wire:model="form.language_id" :label="__('Bahasa')" required>
                     @foreach ($languages as $language)
-                        <flux:select.option :value="$language->id">{{ $language->name }}</flux:select.option>
+                        <flux:select.option :value="$language->id">{{ __($language->name) }}</flux:select.option>
                     @endforeach
                 </flux:select>
                 <flux:input wire:model="form.name" :label="__('Nama kelas')" :placeholder="__('Kelas Inggris A')" required />

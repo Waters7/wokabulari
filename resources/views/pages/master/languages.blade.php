@@ -27,7 +27,7 @@ new #[Title('Bahasa')] class extends Component {
 
     protected function labels(): array
     {
-        return ['code' => 'kode', 'name' => __('nama bahasa'), 'exam_format' => __('format ujian'), 'reading_label' => __('label bacaan')];
+        return ['code' => __('kode'), 'name' => __('nama bahasa'), 'exam_format' => __('format ujian'), 'reading_label' => __('label bacaan')];
     }
 
     protected function deleteBlockedReason(Model $model): ?string
@@ -79,8 +79,8 @@ new #[Title('Bahasa')] class extends Component {
                 <flux:input wire:model="form.code" :label="__('Kode')" placeholder="en" required />
                 <flux:input wire:model="form.name" :label="__('Nama')" :placeholder="__('Inggris')" class="col-span-2" required />
             </div>
-            <flux:input wire:model="form.exam_format" :label="__('Format ujian acuan')" :placeholder="__('IELTS/TOEIC, HSK, JFT/JLPT, Goethe')" />
-            <flux:input wire:model="form.reading_label" :label="__('Label bacaan')" :placeholder="__('Pinyin, Romaji')" />
+            <flux:input wire:model="form.exam_format" :label="__('Format ujian acuan')" :placeholder="__('IELTS/TOEIC, HSK, JFT/JLPT, Goethe, TOPIK')" />
+            <flux:input wire:model="form.reading_label" :label="__('Label bacaan')" :placeholder="__('Pinyin, Romaji, Romanisasi')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost">{{ __('Batal') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">{{ __('Simpan') }}</flux:button>

@@ -42,7 +42,7 @@ new #[Title('Rating saya')] class extends Component {
     @endif
 
     <x-card :title="__('Tren rata-rata mingguan')">
-        <div class="h-48" wire:ignore x-data="chart({ type: 'line', data: { labels: @js($trend['labels']), datasets: [{ label: 'Rata-rata', data: @js($trend['values']), spanGaps: true }] }, max: 5 })">
+        <div class="h-48" wire:ignore x-data="chart({ type: 'line', data: { labels: @js($trend['labels']), datasets: [{ label: @js(__('Rata-rata')), data: @js($trend['values']), spanGaps: true }] }, max: 5 })">
             <canvas x-ref="canvas"></canvas>
         </div>
     </x-card>

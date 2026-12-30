@@ -129,9 +129,9 @@ new #[Title('Absen asrama')] class extends Component {
         @if (now()->between($window[0], $lateUntil))
             @if (now()->gt($window[1]))
                 <flux:callout icon="clock" color="amber" class="mb-4" data-test="late-warning" :heading="__('Sudah lewat jam absen asrama')"
-                              :text="__('Jendela absen sampai :time WITA. Absen masih bisa s.d. :time_2, tetapi tercatat TERLAMBAT:value.', ['time' => jam($window[1]), 'time_2' => jam($lateUntil), 'value' => ($penalty ? ' dan poin berkurang ('.$penalty.')' : '')])" />
+                              :text="__('Jendela absen sampai :time WITA. Absen masih bisa s.d. :time_2, tetapi tercatat TERLAMBAT:value.', ['time' => jam($window[1]), 'time_2' => jam($lateUntil), 'value' => ($penalty ? ' '.__('dan poin berkurang (:points)', ['points' => $penalty]) : '')])" />
             @endif
-            <x-face-camera mode="verify" action="submit" :needs-location="true" start-label="Mulai absen asrama" wire:key="dorm-{{ $attempt }}" />
+            <x-face-camera mode="verify" action="submit" :needs-location="true" :start-label="__('Mulai absen asrama')" wire:key="dorm-{{ $attempt }}" />
             <p class="mt-4 text-center text-xs text-hutan/60 dark:text-santan/60">{{ __('Pastikan kamu berada di area asrama dan GPS aktif.') }}</p>
         @else
             <x-empty-state icon="clock" :title="now()->lt($window[0]) ? __('Absen belum dibuka') : __('Jendela absen sudah ditutup')"

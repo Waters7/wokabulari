@@ -32,7 +32,7 @@ new #[Title('Bank soal')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => __('nama bank'), 'language_id' => 'bahasa'];
+        return ['name' => __('nama bank'), 'language_id' => __('bahasa')];
     }
 
     protected function persist(array $data, ?Model $model): void
@@ -72,7 +72,7 @@ new #[Title('Bank soal')] class extends Component {
         <flux:select wire:model.live="language">
             <flux:select.option value="">{{ __('Semua bahasa') }}</flux:select.option>
             @foreach ($languages as $l)
-                <flux:select.option :value="$l->id">{{ $l->name }}</flux:select.option>
+                <flux:select.option :value="$l->id">{{ __($l->name) }}</flux:select.option>
             @endforeach
         </flux:select>
     </div>
@@ -82,7 +82,7 @@ new #[Title('Bank soal')] class extends Component {
             <x-card wire:key="bank-{{ $bank->id }}">
                 <div class="flex items-start justify-between gap-2">
                     <a href="{{ route('teach.questions.bank', $bank) }}" wire:navigate class="min-w-0">
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $bank->language->flag() }} {{ $bank->language->name }} {{ $bank->level ? '· '.$bank->level : '' }}</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $bank->language->flag() }} {{ __($bank->language->name) }} {{ $bank->level ? '· '.$bank->level : '' }}</p>
                         <p class="font-display text-lg font-bold hover:text-woka">{{ $bank->name }}</p>
                         <p class="text-sm text-hutan/60 dark:text-santan/60">{{ __(':questions_count soal · :value · :name', ['questions_count' => $bank->questions_count, 'value' => $bank->topic ?? __('Umum'), 'name' => $bank->teacher?->name]) }}</p>
                     </a>
@@ -106,7 +106,7 @@ new #[Title('Bank soal')] class extends Component {
             <flux:input wire:model="form.name" :label="__('Nama')" :placeholder="__('HSK 1 — Kosakata Rumah Sakit')" />
             <flux:select wire:model="form.language_id" :label="__('Bahasa')">
                 @foreach ($languages as $l)
-                    <flux:select.option :value="$l->id">{{ $l->name }}</flux:select.option>
+                    <flux:select.option :value="$l->id">{{ __($l->name) }}</flux:select.option>
                 @endforeach
             </flux:select>
             <div class="grid grid-cols-2 gap-3">

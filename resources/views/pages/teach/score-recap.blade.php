@@ -231,7 +231,7 @@ new #[Title('Rekap & rapor nilai')] class extends Component {
 
         @if ($result)
             <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-test="combined-summary">
-                @foreach ([[__('Peserta'), $result['rows']->count()], ['Rata-rata', $result['average'] !== null ? angka($result['average'], 1) : '–'], [__('Tertinggi'), $result['highest'] !== null ? angka($result['highest'], 1) : '–'], [__('Lengkap dinilai'), $result['complete'].'/'.$result['rows']->count()]] as [$label, $value])
+                @foreach ([[__('Peserta'), $result['rows']->count()], [__('Rata-rata'), $result['average'] !== null ? angka($result['average'], 1) : '–'], [__('Tertinggi'), $result['highest'] !== null ? angka($result['highest'], 1) : '–'], [__('Lengkap dinilai'), $result['complete'].'/'.$result['rows']->count()]] as [$label, $value])
                     <div class="rounded-2xl bg-white px-3 py-2.5 ring-1 ring-zinc-200/70 dark:bg-hutan-900 dark:ring-hutan-800">
                         <p class="truncate text-xs text-hutan/60 dark:text-santan/60">{{ $label }}</p>
                         <p class="font-display text-xl font-bold">{{ $value }}</p>

@@ -59,12 +59,12 @@ class UserGuide
             'participant' => [
                 'title' => __('Peserta'),
                 'icon' => 'academic-cap',
-                'intro' => 'Semua kegiatan harian ada di menu bawah: Beranda, Absen, Kelas, Asrama/Konsumsi, dan Menu.',
+                'intro' => __('Semua kegiatan harian ada di menu bawah: Beranda, Absen, Kelas, Asrama/Konsumsi, dan Menu.'),
                 'topics' => [
                     ['title' => __('Masuk pertama kali'), 'steps' => [
                         __('Login memakai No. HP, email, atau NIS beserta kata sandi awal dari panitia.'),
                         __('Ganti kata sandi awal, lalu setujui persetujuan penggunaan data pribadi.'),
-                        'Isi nama dan No. HP orang tua/wali (wajib), kemudian kamu masuk ke Beranda.',
+                        __('Isi nama dan No. HP orang tua/wali (wajib), kemudian kamu masuk ke Beranda.'),
                         __('Lengkapi Biodata di menu profil (tempat & tanggal lahir, alamat, sekolah, golongan darah, kontak darurat).'),
                         __('Opsional: tambahkan email di Profil supaya bisa login dengan email.'),
                     ]],
@@ -72,7 +72,7 @@ class UserGuide
                         __('Buka Absen, izinkan akses kamera dan lokasi saat diminta browser.'),
                         __('Pertama kali, daftarkan wajah dengan mengikuti petunjuk di layar.'),
                         __('Pastikan berada di area kampus, lalu ambil foto dan kirim. Absen hanya bisa pada hari & jam yang ditentukan angkatan.'),
-                        'Absen sebelum batas tepat waktu mendapat poin. Lewat batas itu absen tetap bisa, tetapi tercatat Terlambat dan poin berkurang. Bila ditolak, hubungi pengajar/pendamping.',
+                        __('Absen sebelum batas tepat waktu mendapat poin. Lewat batas itu absen tetap bisa, tetapi tercatat Terlambat dan poin berkurang. Bila ditolak, hubungi pengajar/pendamping.'),
                         __('Absen sudah ditutup atau lupa absen? Di halaman Absen tekan Ajukan untuk (tanggal), tulis alasan, lalu ambil swafoto di lokasi. Bisa untuk hari ini setelah absen ditutup dan s.d. 2 hari setelahnya. Bila disetujui pengajar, absen tercatat Terlambat.'),
                     ]],
                     ['title' => __('Kelas: kode sesi, materi, tugas, quiz'), 'steps' => [
@@ -82,7 +82,7 @@ class UserGuide
                         __('Lihat nilai, grafik perkembangan, dan masukan pengajar di Nilai & Masukan.'),
                     ]],
                     ['title' => __('Izin dan sakit'), 'steps' => [
-                        'Tidak bisa ikut kelas? Ajukan di Izin / Sakit beserta alasan dan lampiran (mis. surat dokter).',
+                        __('Tidak bisa ikut kelas? Ajukan di Izin / Sakit beserta alasan dan lampiran (mis. surat dokter).'),
                         __('Merasa tidak enak badan di asrama: buka Lapor Sakit. Untuk keadaan darurat tekan tombol darurat agar petugas segera datang.'),
                     ]],
                     ['title' => __('Konsumsi'), 'steps' => [
@@ -92,13 +92,13 @@ class UserGuide
                     ]],
                     ['title' => __('Asrama (bagi yang tinggal di asrama)'), 'steps' => [
                         __('Absen Asrama setiap malam pada jam yang ditentukan; lewat jendela absen masih bisa sampai batas terlambat, tetapi tercatat Terlambat dan poin berkurang.'),
-                        'Izin Keluar diajukan beberapa jam sebelumnya dan disetujui pengelola asrama atau admin program; pulang/menginap perlu persetujuan wali dulu. Tunjukkan QR izin ke petugas saat keluar dan kembali.',
+                        __('Izin Keluar diajukan beberapa jam sebelumnya dan disetujui pengelola asrama atau admin program; pulang/menginap perlu persetujuan wali dulu. Tunjukkan QR izin ke petugas saat keluar dan kembali.'),
                         __('Sampaikan kerusakan atau kebutuhan kamar di Keluhan Asrama.'),
                     ]],
                     ['title' => __('Poin, rating, dan survei'), 'steps' => [
                         __('Poin bertambah dari absen, kode sesi, tugas, quiz, tanda terima konsumsi, absen asrama, dan poin tambahan dari pengajar; berkurang bila terlambat absen atau melanggar aturan. Lihat di Poin & Lencana (filter Pengurangan) dan Peringkat.'),
                         __('Isi Rating Mingguan untuk vendor makanan dan pengajar, serta Survei yang dibagikan tim kerja.'),
-                        'Bagikan kode di Wali Saya supaya orang tua/wali bisa memantau perkembanganmu.',
+                        __('Bagikan kode di Wali Saya supaya orang tua/wali bisa memantau perkembanganmu.'),
                     ]],
                 ],
             ],
@@ -114,7 +114,7 @@ class UserGuide
                     ]],
                     ['title' => __('Memantau anak'), 'steps' => [
                         __('Ringkasan Anak: kehadiran hari ini, nilai terbaru, dan catatan penting.'),
-                        'Kehadiran: riwayat absen harian dan sesi; Nilai & Catatan: penilaian mingguan/bulanan dan masukan pengajar.',
+                        __('Kehadiran: riwayat absen harian dan sesi; Nilai & Catatan: penilaian mingguan/bulanan dan masukan pengajar.'),
                         __('Notifikasi dikirim saat anak tidak hadir, penilaian terbit, atau ada pengumuman.'),
                     ]],
                     ['title' => __('Persetujuan izin'), 'steps' => [
@@ -133,12 +133,12 @@ class UserGuide
                         __('Tampilkan kode kehadiran (mode proyektor) agar peserta memasukkannya di HP; kode berganti otomatis.'),
                         __('Tandai manual peserta yang hadir tanpa HP, izin, atau sakit, lalu Akhiri sesi.'),
                         __('Kehadiran mengajar Anda tercatat otomatis bila Anda membuat kode sesi dan ada peserta yang masuk. Rekap sesi & jam mengajar ada di Mengajar → Laporan Mengajar (bisa diunduh Excel).'),
-                        'Absen harian peserta yang perlu ditinjau ada di Pendampingan → Absen Harian, termasuk Pengajuan absen terlambat (swafoto, alasan, dan tanda peringatan bila wajah/lokasi tidak cocok): Setujui = tercatat Terlambat, Tolak wajib beralasan.',
+                        __('Absen harian peserta yang perlu ditinjau ada di Pendampingan → Absen Harian, termasuk Pengajuan absen terlambat (swafoto, alasan, dan tanda peringatan bila wajah/lokasi tidak cocok): Setujui = tercatat Terlambat, Tolak wajib beralasan.'),
                     ]],
                     ['title' => __('Penilaian sesi dan periodik'), 'steps' => [
                         __('Di halaman sesi, tambahkan komponen penilaian (aspek, bobot, skor maksimal) atau pakai templat, lalu input skor peserta.'),
                         __('Tulis catatan perkembangan per peserta; pilih apakah wali boleh melihatnya.'),
-                        'Penilaian Periodik: (1) pilih kelas & periode, (2) Atur aspek yang dinilai untuk kelas itu, (3) isi nilai — pakai Isi saran nilai dan filter peserta (Belum dinilai/Draf/Terbit), (4) Simpan draf lalu Terbitkan.',
+                        __('Penilaian Periodik: (1) pilih kelas & periode, (2) Atur aspek yang dinilai untuk kelas itu, (3) isi nilai — pakai Isi saran nilai dan filter peserta (Belum dinilai/Draf/Terbit), (4) Simpan draf lalu Terbitkan.'),
                         __('Aspek yang belum ada (mis. Hanzi, Pengucapan) ditambahkan admin program di Master Data → Aspek Penilaian.'),
                     ]],
                     ['title' => __('Materi, tugas, dan quiz'), 'steps' => [
@@ -146,20 +146,20 @@ class UserGuide
                         __('Buat Tugas dengan tenggat dan aturan terlambat, terbitkan, lalu nilai pengumpulan (bisa dengan umpan balik suara).'),
                         __('Susun soal di Bank Soal (bisa impor templat Excel), buat Quiz & Ujian, dan nilai jawaban esai di Perlu Dinilai. Daftar Quiz & Ujian dikelompokkan per minggu dengan minggu berjalan di atas; draf ada di tombol Draf, dan quiz yang sudah ditutup di tombol Sudah lewat.'),
                         __('Paling cepat dari halaman sesi: buka tab Quiz & test, tekan Pretest, Posttest, Quiz, atau Import Excel. Kelas, sesi, jadwal, dan judul sudah terisi; pengaturan yang jarang diubah ada di Pengaturan lain.'),
-                        'Di halaman quiz, tombol Tulis menambah soal baru langsung ke quiz (pilihan ganda, benar/salah, isian singkat, esai); soalnya juga tersimpan di bank soal. Quiz draf menampilkan langkah Isi soal → Cek poin & jadwal → Terbitkan.',
-                        'Cara cepat membuat pretest/posttest: Quiz & Ujian → Import Excel → Unduh templat. Isi lembar Pengaturan dan Soal, pilih kelas, sesi, dan jadwal, lalu unggah. Quiz dibuat sebagai draf; periksa lalu Terbitkan. Post test dengan soal sama dibuat dengan tombol Duplikat.',
+                        __('Di halaman quiz, tombol Tulis menambah soal baru langsung ke quiz (pilihan ganda, benar/salah, isian singkat, esai); soalnya juga tersimpan di bank soal. Quiz draf menampilkan langkah Isi soal → Cek poin & jadwal → Terbitkan.'),
+                        __('Cara cepat membuat pretest/posttest: Quiz & Ujian → Import Excel → Unduh templat. Isi lembar Pengaturan dan Soal, pilih kelas, sesi, dan jadwal, lalu unggah. Quiz dibuat sebagai draf; periksa lalu Terbitkan. Post test dengan soal sama dibuat dengan tombol Duplikat.'),
                         __('Di detail quiz: Cetak membuka lembar siap cetak (lembar peserta tanpa kunci, lembar pengajar dengan kunci, atau hasil); Excel mengunduh soal + kunci, hasil, nilai per soal, dan jawaban tiap peserta.'),
                         __('Rekap & Rapor: centang beberapa quiz (mis. pretest pilihan ganda + esai) untuk menjumlahkan poinnya jadi satu nilai akhir dan peringkat; tab Rapor peserta berisi akumulasi semua penilaian dan bisa diunduh PDF.'),
                     ]],
                     ['title' => __('Poin peserta'), 'steps' => [
-                        'Mengajar → Poin Peserta: pilih kelas, komponen yang sudah disetujui, peserta, dan (opsional) tugas/quiz terkait, lalu Beri poin.',
+                        __('Mengajar → Poin Peserta: pilih kelas, komponen yang sudah disetujui, peserta, dan (opsional) tugas/quiz terkait, lalu Beri poin.'),
                         __('Butuh komponen baru (mis. "Juara quiz kosakata")? Tekan Ajukan komponen; admin meninjau poinnya sebelum bisa dipakai.'),
                     ]],
                     ['title' => __('Lainnya'), 'steps' => [
                         __('Tinjau pengajuan Izin / Sakit peserta kelas Anda.'),
                         __('Kirim pengumuman ke kelas lewat Kelola Pengumuman.'),
                         __('Lihat rating mingguan dari peserta di Rating Saya dan isi Survei yang ditujukan ke pengajar.'),
-                        'Bila akun Anda ditandai menerima konsumsi, tanda tangan penerimaan makan/snack di Konsumsi Saya, sama seperti peserta.',
+                        __('Bila akun Anda ditandai menerima konsumsi, tanda tangan penerimaan makan/snack di Konsumsi Saya, sama seperti peserta.'),
                     ]],
                 ],
             ],
@@ -170,21 +170,21 @@ class UserGuide
                 'topics' => [
                     ['title' => __('Jadwal makan'), 'steps' => [
                         __('Konsumsi → Jadwal Makan: atur rencana per hari (vendor, menu, jam ambil, porsi). Salin ke minggu depan untuk makan utama.'),
-                        'Isi & ubah massal: pilih rentang tanggal dan hari, centang waktu makan, atur vendor, jam, porsi (otomatis = jumlah penerima), dan menu (satu baris per hari, bergilir), lalu Proses. Jadwal yang sudah ada bisa dilewati atau diperbarui.',
-                        'Di tab Ubah / hapus: pilih jadwal (rentang, waktu makan, vendor), centang perubahan (ganti vendor, geser/atur jam, porsi, menu), lalu Ubah — atau Hapus untuk hari libur. Jadwal yang sudah ada tanda terimanya tidak diubah.',
-                        'Atur jenis konsumsi peserta tidak asrama dan tim pengajar/tim kerja penerima konsumsi lewat tombol Penerima konsumsi.',
+                        __('Isi & ubah massal: pilih rentang tanggal dan hari, centang waktu makan, atur vendor, jam, porsi (otomatis = jumlah penerima), dan menu (satu baris per hari, bergilir), lalu Proses. Jadwal yang sudah ada bisa dilewati atau diperbarui.'),
+                        __('Di tab Ubah / hapus: pilih jadwal (rentang, waktu makan, vendor), centang perubahan (ganti vendor, geser/atur jam, porsi, menu), lalu Ubah — atau Hapus untuk hari libur. Jadwal yang sudah ada tanda terimanya tidak diubah.'),
+                        __('Atur jenis konsumsi peserta tidak asrama dan tim pengajar/tim kerja penerima konsumsi lewat tombol Penerima konsumsi.'),
                     ]],
                     ['title' => __('Input konsumsi saat makanan datang'), 'steps' => [
-                        'Buka Input Konsumsi, pilih Input pada sarapan/makan siang/makan malam hari itu.',
-                        'Pilih vendor, isi jumlah (pcs/dos), menu (satu per baris), jam siap diambil, dan tempat makanan tersedia.',
+                        __('Buka Input Konsumsi, pilih Input pada sarapan/makan siang/makan malam hari itu.'),
+                        __('Pilih vendor, isi jumlah (pcs/dos), menu (satu per baris), jam siap diambil, dan tempat makanan tersedia.'),
                         __('Ambil foto menu dan foto total makanan, lalu Simpan. Peserta diberi tahu tepat pada jam siap.'),
-                        'Snack: tambahkan Snack pagi/Snack sore hanya bila snack tersedia hari itu.',
+                        __('Snack: tambahkan Snack pagi/Snack sore hanya bila snack tersedia hari itu.'),
                         __('Salah input? Buka lagi dan Ubah (sampai 7 hari ke belakang).'),
                     ]],
                     ['title' => __('Monitor dan penerimaan diwakilkan'), 'steps' => [
-                        'Monitor Makan menampilkan porsi diterima vs total dan daftar penerima yang belum mengambil (yang izin/sakit ditandai; tim pengajar/kerja diberi label).',
+                        __('Monitor Makan menampilkan porsi diterima vs total dan daftar penerima yang belum mengambil (yang izin/sakit ditandai; tim pengajar/kerja diberi label).'),
                         __('Untuk peserta sakit atau di kamar, catat penerimaan diwakilkan dengan tanda tangan petugas dan catatan.'),
-                        'Makanan terlambat? Tekan Makanan terlambat di Monitor Makan (atau ikon jam di Jadwal Makan hari ini), pilih +15/+30/+60 menit atau jam baru. Peserta tetap bisa mengambil & tanda tangan sampai jam itu, bahkan setelah waktu ambil ditutup; yang belum mengambil diberi tahu.',
+                        __('Makanan terlambat? Tekan Makanan terlambat di Monitor Makan (atau ikon jam di Jadwal Makan hari ini), pilih +15/+30/+60 menit atau jam baru. Peserta tetap bisa mengambil & tanda tangan sampai jam itu, bahkan setelah waktu ambil ditutup; yang belum mengambil diberi tahu.'),
                         __('Teruskan daftar Alergi & Pantangan ke vendor; pantau Rekap Rating Vendor tiap minggu.'),
                     ]],
                     ['title' => __('Laporan'), 'steps' => [
@@ -205,7 +205,7 @@ class UserGuide
                         __('Peserta yang tidak hadir ditandai; wali bisa diberi tahu otomatis (sesuai pengaturan).'),
                     ]],
                     ['title' => __('Izin keluar'), 'steps' => [
-                        'Setujui atau tolak pengajuan di Izin Keluar; izin pulang/menginap menunggu persetujuan wali terlebih dahulu.',
+                        __('Setujui atau tolak pengajuan di Izin Keluar; izin pulang/menginap menunggu persetujuan wali terlebih dahulu.'),
                         __('Pindai QR Izin saat peserta keluar dan saat kembali; keterlambatan tercatat otomatis.'),
                     ]],
                     ['title' => __('Keluhan, inventaris, dan kesehatan'), 'steps' => [
@@ -235,13 +235,13 @@ class UserGuide
                 'topics' => [
                     ['title' => __('Menyiapkan program'), 'steps' => [
                         __('Angkatan: tanggal program, target kehadiran, nilai lulus, serta hari & jam absen harian.'),
-                        'Lokasi: titik dan radius kampus/asrama untuk validasi absen. Bahasa dan Asrama & Kamar sesuai kebutuhan.',
+                        __('Lokasi: titik dan radius kampus/asrama untuk validasi absen. Bahasa dan Asrama & Kamar sesuai kebutuhan.'),
                         __('Kelas: pilih angkatan, bahasa, pengajar utama, dan pengajar lain.'),
                         __('Pengguna & Tim: buat akun pengajar, tim kerja (pilih unit), dan pimpinan; satu akun boleh punya beberapa role. Aktifkan Menerima konsumsi untuk tim yang ikut makan bersama peserta.'),
                     ]],
                     ['title' => __('Peserta'), 'steps' => [
-                        'Impor peserta dari templat Excel atau tambah satu per satu (wajib kontak orang tua/wali).',
-                        'Centang banyak peserta untuk memindahkan/membagi rata kelas, mengisi kamar otomatis, menandai tidak asrama, atau reset kata sandi massal.',
+                        __('Impor peserta dari templat Excel atau tambah satu per satu (wajib kontak orang tua/wali).'),
+                        __('Centang banyak peserta untuk memindahkan/membagi rata kelas, mengisi kamar otomatis, menandai tidak asrama, atau reset kata sandi massal.'),
                         __('Verifikasi hubungan wali di menu Wali.'),
                     ]],
                     ['title' => __('Pendaftaran magang'), 'steps' => [
@@ -253,14 +253,14 @@ class UserGuide
                         __('Kelola Pengumuman untuk semua, per role, kelas, atau asrama.'),
                         __('Setujui atau tolak Izin Keluar asrama (bersama pengelola asrama) di Asrama → Izin Keluar.'),
                         __('Survei & Evaluasi: pakai templat sarana prasarana, pilih angkatan & responden, tentukan tenggat, lalu lihat hasilnya.'),
-                        'Komponen Poin: ubah poin aturan otomatis termasuk pengurang (terlambat absen harian/asrama, alpa, terlambat kembali), tambah komponen, dan setujui/tolak pengajuan pengajar. Level & lencana di Gamifikasi.',
+                        __('Komponen Poin: ubah poin aturan otomatis termasuk pengurang (terlambat absen harian/asrama, alpa, terlambat kembali), tambah komponen, dan setujui/tolak pengajuan pengajar. Level & lencana di Gamifikasi.'),
                         __('Aspek Penilaian (Master Data): tambah aspek penilaian periodik, umum atau khusus satu bahasa; tandai Bawaan agar otomatis dipakai kelas yang belum memilih. Aspek yang sudah berisi nilai hanya bisa dinonaktifkan.'),
                     ]],
                     ['title' => __('Memantau dan melapor'), 'steps' => [
                         __('Dashboard Eksekutif: grafik kehadiran, nilai, dan konsumsi dengan filter angkatan, kelas, dan rentang tanggal, serta daftar peserta yang perlu perhatian.'),
                         __('Pusat Laporan: absen harian, absen per sesi, konsumsi, input konsumsi, rekap nilai, dan laporan mengajar tiap pengajar; unduh Excel, Unduh PDF berkop (kop Poltekkes, tanggal & jam cetak di tiap halaman), atau Unduh semua laporan sekaligus dalam satu berkas.'),
                         __('Hapus peserta: centang peserta di Program → Peserta, lalu menu ⋮ di bilah bawah → Hapus peserta. Riwayatnya tetap tersimpan; pilih status Terhapus lalu Pulihkan bila salah hapus. NIS peserta terhapus bisa dipakai lagi.'),
-                        'Data dipotong sampai tanggal yang dipilih: bulanan dengan tanggal 6 Nov = 1–6 Nov. Butuh rentang lain? Pilih periode Rentang lalu isi Dari dan Sampai.',
+                        __('Data dipotong sampai tanggal yang dipilih: bulanan dengan tanggal 6 Nov = 1–6 Nov. Butuh rentang lain? Pilih periode Rentang lalu isi Dari dan Sampai.'),
                     ]],
                 ],
             ],
@@ -276,7 +276,7 @@ class UserGuide
                         __('Pilih satu peserta untuk melihat grafik kehadiran dan nilainya per minggu.'),
                     ]],
                     ['title' => __('Laporan'), 'steps' => [
-                        'Pusat Laporan: pilih jenis laporan dan periode (harian, mingguan, bulanan, rentang); data diambil sampai tanggal yang dipilih. Unduh Excel, Unduh PDF berkop untuk dicetak/dikirim, atau Unduh semua laporan untuk semua jenis sekaligus.',
+                        __('Pusat Laporan: pilih jenis laporan dan periode (harian, mingguan, bulanan, rentang); data diambil sampai tanggal yang dipilih. Unduh Excel, Unduh PDF berkop untuk dicetak/dikirim, atau Unduh semua laporan untuk semua jenis sekaligus.'),
                         __('Rekap Rating Pengajar dan hasil Survei & Evaluasi juga bisa dibuka.'),
                         __('Rekap & Rapor Nilai: gabungan beberapa quiz per kelas dan rapor tiap peserta (Excel dan PDF).'),
                     ]],

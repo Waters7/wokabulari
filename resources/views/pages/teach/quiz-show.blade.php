@@ -148,7 +148,7 @@ new #[Title('Detail quiz')] class extends Component {
     {
         $pivot = $this->pivots[$questionId] ?? [];
         $points = is_numeric($pivot['points'] ?? null) ? (float) $pivot['points'] : null;
-        $this->run(fn () => $manage->updatePivot($this->quiz, $questionId, $points, $pivot['section'] ?? null), 'Tersimpan.');
+        $this->run(fn () => $manage->updatePivot($this->quiz, $questionId, $points, $pivot['section'] ?? null), __('Tersimpan.'));
     }
 
     protected function resetQuestionForm(?string $type = null, ?string $bank = null): void
@@ -797,7 +797,7 @@ new #[Title('Detail quiz')] class extends Component {
                             <td class="font-bold">{{ $row['gain'] !== null ? angka($row['gain'], 2) : '–' }}</td>
                             <td>
                                 @if ($row['category'])
-                                    <flux:badge size="sm" :color="['Tinggi' => 'green', 'Sedang' => 'amber', 'Rendah' => 'red'][$row['category']]">{{ $row['category'] }}</flux:badge>
+                                    <flux:badge size="sm" :color="\App\Services\QuizAnalytics::categoryColor($row['gain'])">{{ $row['category'] }}</flux:badge>
                                 @endif
                             </td>
                         </tr>
@@ -879,7 +879,7 @@ new #[Title('Detail quiz')] class extends Component {
                         </flux:select>
                         <flux:input wire:model="qform.points" type="number" step="0.5" min="0.5" :label="__('Poin')" />
                     </div>
-                    <flux:textarea wire:model="qform.body" :label="__('Pertanyaan')" rows="3" :placeholder="$isCjk ? __('Contoh: 你好吗？') : __('Tulis pertanyaan…')" />
+                    <flux:textarea wire:model="qform.body" :label="__('Pertanyaan')" rows="3" :placeholder="$isCjk ? __('Contoh: :value', ['value' => $quiz->classroom->language->sampleSentence()]) : __('Tulis pertanyaan…')" />
                     @if ($isCjk)
                         <flux:input wire:model="qform.reading" :label="__('Bacaan (:value)', ['value' => ($quiz->classroom->language->reading_label ?? 'opsional')])" />
                     @endif

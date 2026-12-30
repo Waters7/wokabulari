@@ -3,6 +3,16 @@
 Versi ditampilkan di halaman login dan menu aplikasi (`config/wokabulari.php` → `version`).
 Aturan penomoran: **patch** (1.0.x) perbaikan, **minor** (1.x.0) fitur baru, **major** (x.0.0) perubahan besar.
 
+## 1.45.0 — 30 Desember 2026
+
+- **Kelas bahasa Korea.** Korea kini ada di daftar bahasa bersama Inggris, Mandarin, Jepang, dan Jerman, dengan ujian acuan TOPIK/EPS-TOPIK dan bacaan romanisasi di atas hangeul. Admin program bisa membuat kelasnya di *Data Master → Kelas*, dan pendaftaran magang bisa membuka kelas Korea.
+  - **Kosakata harian Korea** langsung terisi 133 kata awal (salam, angka, keluarga, tubuh, rumah sakit, merawat lansia, tempat kerja) dan bisa ditambah atau diubah di *Bank Kosakata*. Tombol dengar memakai suara Korea bila perangkat punya.
+  - **Nilai otomatis** kini mengenali huruf Korea dan Jepang. Sebelumnya kata kunci esai berhuruf hangeul atau kana tidak pernah cocok.
+- **Tampilan bahasa Korea (한국어).** Pilihan bahasa di *Pengaturan → Tampilan* dan di halaman masuk kini Indonesia, English, dan 한국어. Halaman depan dan formulir pendaftaran magang tersedia dalam empat bahasa. Tanggal, jam, dan durasi mengikuti cara tulis Korea. Laporan PDF dan Excel tetap berbahasa Indonesia.
+- **Halaman Nilai dan tab N-Gain** tidak lagi gagal terbuka di tampilan bahasa Inggris bila peserta sudah punya hasil pretest dan posttest.
+- **Pilihan mode *Perangkat*** di *Pengaturan → Tampilan* kini tersimpan. Sebelumnya tampilan kembali ke mode terang setelah halaman dimuat ulang.
+- **Perbaikan bahasa.** Beberapa potongan teks yang masih berbahasa Indonesia di tampilan Inggris sudah diterjemahkan (isi halaman Panduan, tombol kamera absen, grafik dasbor pimpinan, pengurangan poin, nama pengajar pendamping, dan nama isian pada pesan galat). Undangan untuk orang tua atau wali selalu dikirim dalam bahasa Indonesia, apa pun bahasa tampilan pengirimnya.
+
 ## 1.44.0 — 24 Desember 2026
 
 - **Arsip angkatan.** Di *Data Master → Angkatan*, admin program bisa mengarsipkan angkatan yang sudah selesai. Tidak ada data kegiatan yang dihapus.

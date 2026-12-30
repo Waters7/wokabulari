@@ -2,7 +2,7 @@
 @php
     $locale = app()->getLocale();
     $longDate = \App\Support\Locale::longDate(...);
-    $glyphs = ['en' => 'A', 'zh' => '中', 'ja' => 'あ', 'de' => 'Ä'];
+    $glyphs = ['en' => 'A', 'zh' => '中', 'ja' => 'あ', 'de' => 'Ä', 'ko' => '한'];
     $words = \App\Support\LandingWords::all();
     // Letak kata saat 3D tidak tersedia; urutannya mengikuti LandingWords.
     $places = [
@@ -53,7 +53,7 @@
         @foreach (\App\Support\Locale::landingOptions() as $code => $name)
             <link rel="alternate" hreflang="{{ $code }}" href="{{ route('home', ['lang' => $code]) }}">
         @endforeach
-        @if ($locale === 'ja')
+        @if (in_array($locale, ['ja', 'ko'], true))
             <x-cjk-fonts />
         @endif
     </head>

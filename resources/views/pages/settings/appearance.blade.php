@@ -40,7 +40,7 @@ new #[Title('Tampilan')] class extends Component {
             </flux:radio.group>
 
             {{-- Tandai bahwa pengguna sudah memilih sendiri agar bawaan "terang" tidak menimpa pilihan "Perangkat". --}}
-            <flux:radio.group x-data :label="__('Mode')" variant="segmented" x-model="$flux.appearance" x-on:click="try { localStorage.setItem('wokabulari.appearance-chosen', '1') } catch (e) {}">
+            <flux:radio.group x-data :label="__('Mode')" variant="segmented" x-model="$flux.appearance" x-on:click="localStorage.setItem('wokabulari.appearance-chosen', '1')">
                 <flux:radio value="light" icon="sun">{{ __('Terang') }}</flux:radio>
                 <flux:radio value="dark" icon="moon">{{ __('Gelap') }}</flux:radio>
                 <flux:radio value="system" icon="computer-desktop">{{ __('Perangkat') }}</flux:radio>

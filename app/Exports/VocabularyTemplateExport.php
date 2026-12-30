@@ -100,6 +100,11 @@ class VocabularyTemplateExport implements Export, WithMultipleSheets
                 ['die Pflegekraft', '', 'Tenaga perawat', 'Kesehatan', '', '', 2, 'ya'],
                 ['danke', '', 'Terima kasih', 'Sapaan', '', '', 3, 'ya'],
             ],
+            'ko' => [
+                ['의사', 'uisa', 'Dokter', 'Kesehatan', '그분은 의사예요.', 'Beliau seorang dokter.', 1, 'ya'],
+                ['간호사', 'ganhosa', 'Perawat', 'Kesehatan', '저는 간호사예요.', 'Saya seorang perawat.', 2, 'ya'],
+                ['감사합니다', 'gamsahamnida', 'Terima kasih', 'Sapaan', '', '', 3, 'ya'],
+            ],
             default => [
                 ['doctor', '/ˈdɒktə/', 'Dokter', 'Kesehatan', 'She is a doctor.', 'Dia seorang dokter.', 1, 'ya'],
                 ['nurse', '/nɜːs/', 'Perawat', 'Kesehatan', '', '', 2, 'ya'],

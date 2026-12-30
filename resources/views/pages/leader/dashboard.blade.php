@@ -228,7 +228,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
-            @foreach ([7 => '7 hari', 14 => '14 hari', 30 => '30 hari', 0 => __('Sejak awal angkatan')] as $days => $label)
+            @foreach ([7 => jumlah(':count hari', 7, ['count' => 7]), 14 => jumlah(':count hari', 14, ['count' => 14]), 30 => jumlah(':count hari', 30, ['count' => 30]), 0 => __('Sejak awal angkatan')] as $days => $label)
                 <flux:button size="xs" variant="ghost" wire:click="preset({{ $days }})">{{ $label }}</flux:button>
             @endforeach
         </div>
@@ -325,7 +325,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                         <x-chart class="h-64" :label="__('Grafik kehadiran harian')" :config="[
                             'type' => 'line', 'palette' => 'validated', 'max' => 100, 'unit' => '%',
                             'data' => ['labels' => $charts['attendance']['labels'], 'datasets' => [
-                                ['label' => 'Kehadiran', 'data' => $charts['attendance']['values'], 'fill' => true],
+                                ['label' => __('Kehadiran'), 'data' => $charts['attendance']['values'], 'fill' => true],
                                 ['label' => __('Target :percent%', ['percent' => angka($data['target'])]), 'data' => array_fill(0, count($charts['attendance']['labels']), $data['target']), 'reference' => true],
                             ]],
                         ]" />
@@ -360,9 +360,9 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                         <x-chart class="h-72" :label="__('Kehadiran dan nilai per kelas')" :config="[
                             'type' => 'bar', 'palette' => 'validated', 'max' => 100,
                             'data' => ['labels' => array_column($charts['classes'], 'name'), 'datasets' => [
-                                ['label' => 'Kehadiran harian (%)', 'data' => array_column($charts['classes'], 'attendance')],
-                                ['label' => 'Kehadiran sesi (%)', 'data' => array_column($charts['classes'], 'sessions')],
-                                ['label' => 'Rata-rata nilai', 'data' => array_column($charts['classes'], 'score')],
+                                ['label' => __('Kehadiran harian (%)'), 'data' => array_column($charts['classes'], 'attendance')],
+                                ['label' => __('Kehadiran sesi (%)'), 'data' => array_column($charts['classes'], 'sessions')],
+                                ['label' => __('Rata-rata nilai'), 'data' => array_column($charts['classes'], 'score')],
                             ]],
                         ]" />
                     </div>
@@ -377,7 +377,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                     <x-chart class="h-64" :label="__('Tren nilai mingguan')" :config="[
                         'type' => 'line', 'palette' => 'validated', 'max' => 100,
                         'data' => ['labels' => $charts['weekly']['labels'], 'datasets' => [
-                            ['label' => 'Rata-rata nilai', 'data' => $charts['weekly']['values']],
+                            ['label' => __('Rata-rata nilai'), 'data' => $charts['weekly']['values']],
                             ['label' => __('Batas lulus :score', ['score' => angka($data['passing'])]), 'data' => array_fill(0, count($charts['weekly']['labels']), $data['passing']), 'reference' => true],
                         ]],
                     ]" />
@@ -387,7 +387,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                     <x-chart class="h-56" :label="__('Rata-rata nilai per sumber')" :config="[
                         'type' => 'bar', 'palette' => 'validated', 'max' => 100, 'options' => ['indexAxis' => 'y'],
                         'data' => ['labels' => array_column($charts['sources'], 'label'), 'datasets' => [
-                            ['label' => 'Rata-rata', 'data' => array_column($charts['sources'], 'value')],
+                            ['label' => __('Rata-rata'), 'data' => array_column($charts['sources'], 'value')],
                         ]],
                     ]" />
                 </div>
@@ -396,7 +396,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                     <x-chart class="h-56" :label="__('Jumlah peserta per predikat')" :config="[
                         'type' => 'bar', 'palette' => 'validated',
                         'data' => ['labels' => array_keys($charts['grades']), 'datasets' => [
-                            ['label' => 'Peserta', 'data' => array_values($charts['grades'])],
+                            ['label' => __('Peserta'), 'data' => array_values($charts['grades'])],
                         ]],
                     ]" />
                     <div class="mt-2 flex flex-wrap gap-1">
@@ -418,9 +418,9 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                         <x-chart class="h-64" :label="__('Porsi konsumsi per hari')" :config="[
                             'type' => 'bar', 'palette' => 'validated',
                             'data' => ['labels' => $charts['meals']['labels'], 'datasets' => [
-                                ['label' => 'Dipesan', 'data' => $charts['meals']['ordered']],
-                                ['label' => 'Diterima dari vendor', 'data' => $charts['meals']['delivered']],
-                                ['label' => 'Tanda terima', 'data' => $charts['meals']['received']],
+                                ['label' => __('Dipesan'), 'data' => $charts['meals']['ordered']],
+                                ['label' => __('Diterima dari vendor'), 'data' => $charts['meals']['delivered']],
+                                ['label' => __('Tanda terima'), 'data' => $charts['meals']['received']],
                             ]],
                         ]" />
                     @endif
@@ -433,7 +433,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                         <x-chart class="h-64" :label="__('Serapan konsumsi per jenis')" :config="[
                             'type' => 'bar', 'palette' => 'validated', 'max' => 100, 'unit' => '%', 'options' => ['indexAxis' => 'y'],
                             'data' => ['labels' => array_column($charts['mealTypes'], 'label'), 'datasets' => [
-                                ['label' => 'Serapan', 'data' => array_column($charts['mealTypes'], 'rate')],
+                                ['label' => __('Serapan'), 'data' => array_column($charts['mealTypes'], 'rate')],
                             ]],
                         ]" />
                     @endif
@@ -493,7 +493,7 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                             <x-chart class="h-48" :label="__('Kehadiran peserta per minggu')" :config="[
                                 'type' => 'bar', 'palette' => 'validated', 'max' => 100, 'unit' => '%',
                                 'data' => ['labels' => array_column($detail['weeks'], 'label'), 'datasets' => [
-                                    ['label' => 'Kehadiran', 'data' => array_column($detail['weeks'], 'attendance')],
+                                    ['label' => __('Kehadiran'), 'data' => array_column($detail['weeks'], 'attendance')],
                                 ]],
                             ]" />
                         </div>
@@ -502,8 +502,8 @@ new #[Title('Dashboard eksekutif')] class extends Component {
                             <x-chart class="h-48" :label="__('Nilai peserta per minggu')" :config="[
                                 'type' => 'line', 'palette' => 'validated', 'max' => 100,
                                 'data' => ['labels' => array_column($detail['weeks'], 'label'), 'datasets' => [
-                                    ['label' => 'Peserta', 'data' => array_column($detail['weeks'], 'score')],
-                                    ['label' => 'Rata-rata kelas', 'data' => array_column($detail['weeks'], 'class')],
+                                    ['label' => __('Peserta'), 'data' => array_column($detail['weeks'], 'score')],
+                                    ['label' => __('Rata-rata kelas'), 'data' => array_column($detail['weeks'], 'class')],
                                 ]],
                             ]" />
                         </div>

@@ -197,12 +197,16 @@ test('menebak kode dibatasi', function () {
     expect(fn () => app(FindRegistration::class)->handle('MG-222222', '081234567890', '10.0.0.1'))->toThrow(InvalidArgumentException::class, 'Terlalu banyak percobaan');
 });
 
-test('formulir tersedia dalam bahasa Inggris dan Jepang, termasuk pesan galat setelah dikirim', function () {
+test('formulir tersedia dalam bahasa Inggris, Jepang, dan Korea, termasuk pesan galat setelah dikirim', function () {
     openPeriod();
 
     $this->get(route('registration.create', ['lang' => 'en']))->assertOk()->assertSee('lang="en"', false)->assertSee('Send registration');
     $this->get(route('registration.create', ['lang' => 'ja']))->assertOk()->assertSee('lang="ja"', false)->assertSee('申し込みを送信')->assertSee('2027年1月31日');
     $this->get(route('registration.status'))->assertSee('申し込み状況を確認');
+    $this->get(route('registration.create', ['lang' => 'ko']))->assertOk()->assertSee('lang="ko"', false)->assertSee('지원서 보내기')->assertSee('2027년 1월 31일');
+
+    session()->put('locale', 'ko');
+    filledForm(['name' => ''])->call('submit')->assertHasErrors('name')->assertSee('성명: 필수 항목입니다.');
 
     session()->put('locale', 'ja');
     filledForm(['name' => ''])->call('submit')->assertHasErrors('name')->assertSee('氏名を入力してください。');
@@ -211,14 +215,14 @@ test('formulir tersedia dalam bahasa Inggris dan Jepang, termasuk pesan galat se
     expect(Registration::query()->sole()->locale)->toBe('ja');
 });
 
-test('semua teks formulir dan cek status punya terjemahan Inggris dan Jepang', function () {
+test('semua teks formulir dan cek status punya terjemahan Inggris, Jepang, dan Korea', function () {
     $files = ['resources/views/pages/public/registration.blade.php', 'resources/views/pages/public/registration-status.blade.php', 'app/Http/Requests/RegistrationRequest.php',
         'app/Actions/Registrations/SubmitRegistration.php', 'app/Actions/Registrations/FindRegistration.php', 'app/Enums/RegistrationStatus.php', 'app/Enums/LanguageExperience.php'];
     preg_match_all("/__\('([^']+)'[,)]/", implode("\n", array_map(fn ($file) => file_get_contents(base_path($file)), $files)), $matches);
     $keys = array_unique($matches[1]);
 
     expect(count($keys))->toBeGreaterThan(80);
-    foreach (['en', 'ja'] as $locale) {
+    foreach (['en', 'ja', 'ko'] as $locale) {
         $lines = json_decode(file_get_contents(lang_path("{$locale}.json")), true);
         expect(array_values(array_diff($keys, array_keys($lines), ['email'])))->toBe([], "Belum diterjemahkan ke {$locale}");
     }

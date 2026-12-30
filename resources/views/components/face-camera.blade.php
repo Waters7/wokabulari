@@ -1,5 +1,5 @@
 {{-- Kamera wajah + liveness. mode: enroll (3 sampel) atau verify (absen). --}}
-@props(['mode' => 'verify', 'action' => 'submit', 'needsLocation' => false, 'samples' => 3, 'startLabel' => 'Buka kamera'])
+@props(['mode' => 'verify', 'action' => 'submit', 'needsLocation' => false, 'samples' => 3, 'startLabel' => null])
 
 @php($allowSkip = ! config('wokabulari.face_verification_enabled'))
 
@@ -37,7 +37,7 @@
     </div>
 
     <div class="mx-auto mt-4 flex max-w-sm flex-col gap-2">
-        <flux:button variant="primary" icon="camera" class="w-full" x-show="state === 'idle'" x-on:click="start()">{{ $startLabel }}</flux:button>
+        <flux:button variant="primary" icon="camera" class="w-full" x-show="state === 'idle'" x-on:click="start()">{{ $startLabel ?? __('Buka kamera') }}</flux:button>
         <flux:button icon="arrow-path" class="w-full" x-show="state === 'error'" x-on:click="retry()">{{ __('Coba lagi') }}</flux:button>
         <template x-if="allowSkip && ['challenge','frontal','sampling','error'].includes(state) && mode === 'verify'">
             <flux:button variant="subtle" size="sm" class="w-full" x-on:click="skip()">{{ __('Lewati verifikasi wajah (mode uji)') }}</flux:button>

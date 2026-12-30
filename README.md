@@ -5,7 +5,7 @@ Kelas Bahasa SMK Go Global · Poltekkes Kemenkes Manado</p>
 
 ---
 
-Wokabulari adalah aplikasi web kelas bahasa (Inggris, Mandarin, Jepang, Jerman) untuk program **SMK Go Global**. Mobile-first dan dapat di-install sebagai PWA.
+Wokabulari adalah aplikasi web kelas bahasa (Inggris, Mandarin, Jepang, Jerman, Korea) untuk program **SMK Go Global**. Mobile-first dan dapat di-install sebagai PWA.
 
 - Spesifikasi: [`docs/SPEC.md`](docs/SPEC.md)
 - Rencana & progres: [`docs/PLAN.md`](docs/PLAN.md)

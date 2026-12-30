@@ -157,7 +157,7 @@ new #[Title('Bank kosakata')] class extends Component {
         return [
             'languages' => Language::query()->orderBy('name')->get(),
             'language' => $language,
-            'cjk' => in_array($language?->code, ['zh', 'ja'], true),
+            'cjk' => $language?->isCjk() ?? false,
             'today' => $language ? $daily->words($language, today()) : collect(),
             'total' => VocabularyWord::query()->where('language_id', $this->languageId)->active()->count(),
             'words' => VocabularyWord::query()->where('language_id', $this->languageId)->search($this->search)
@@ -181,7 +181,7 @@ new #[Title('Bank kosakata')] class extends Component {
     <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <flux:select wire:model.live="languageId" :label="__('Bahasa')">
             @foreach ($languages as $option)
-                <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
+                <flux:select.option :value="$option->id">{{ __($option->name) }}</flux:select.option>
             @endforeach
         </flux:select>
         <flux:input wire:model.live.debounce.300ms="search" :label="__('Cari')" icon="magnifying-glass" :placeholder="__('Kata, arti, atau topik')" />
@@ -190,7 +190,7 @@ new #[Title('Bank kosakata')] class extends Component {
     <x-card class="mb-4">
         <p class="text-sm font-semibold">{{ __('Kartu hari ini (:count kata aktif, satu putaran ± :count_b hari)', ['count' => angka($total), 'count_b' => angka((int) ceil($total / \App\Services\DailyVocabulary::PER_DAY))]) }}</p>
         @if ($today->isEmpty())
-            <p class="mt-1 text-sm text-hutan/60 dark:text-santan/60">{{ __('Bank :name masih kosong; peserta kelas ini sementara melihat kosakata Mandarin.', ['name' => $language?->name]) }}</p>
+            <p class="mt-1 text-sm text-hutan/60 dark:text-santan/60">{{ __('Bank :name masih kosong; peserta kelas ini sementara melihat kosakata Mandarin.', ['name' => __($language?->name)]) }}</p>
         @else
             <div class="mt-2 flex flex-wrap gap-2">
                 @foreach ($today as $word)
@@ -229,7 +229,7 @@ new #[Title('Bank kosakata')] class extends Component {
             </div>
             <flux:select wire:model.live="importLanguageId" :label="__('Bahasa')">
                 @foreach ($languages as $option)
-                    <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
+                    <flux:select.option :value="$option->id">{{ __($option->name) }}</flux:select.option>
                 @endforeach
             </flux:select>
             <flux:button size="sm" icon="arrow-down-tray" :href="route('manage.words.template', ['bahasa' => $importLanguageId])">{{ __('Unduh template') }}</flux:button>
@@ -260,7 +260,7 @@ new #[Title('Bank kosakata')] class extends Component {
             <flux:heading size="lg">{{ $editingId ? __('Ubah kata') : __('Kata baru') }}</flux:heading>
             <flux:select wire:model="form.language_id" :label="__('Bahasa')">
                 @foreach ($languages as $option)
-                    <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
+                    <flux:select.option :value="$option->id">{{ __($option->name) }}</flux:select.option>
                 @endforeach
             </flux:select>
             <div class="grid grid-cols-2 gap-3">

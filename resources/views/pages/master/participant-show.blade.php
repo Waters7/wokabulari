@@ -61,7 +61,7 @@ new #[Title('Profil peserta')] class extends Component {
                     'Jenis kelamin' => $user->profile?->gender?->label() ?? '–',
                     'Tempat, tanggal lahir' => collect([$user->profile?->birth_place, $user->profile?->birth_date ? tanggal($user->profile->birth_date) : null])->filter()->join(', ') ?: '–',
                     'Alamat' => $user->profile?->address ?: '–',
-                    'Kelas · jurusan' => collect([$user->profile?->school_grade, $user->profile?->major])->filter()->join(' · ') ?: '–',
+                    'Kelas · jurusan' => collect([$user->profile?->school_grade ? __($user->profile->school_grade) : null, $user->profile?->major])->filter()->join(' · ') ?: '–',
                     'Ukuran baju' => $user->profile?->shirt_size ?? '–',
                     'Biodata' => __(':percent% lengkap', ['percent' => $user->profile?->biodataCompletion() ?? 0]),
                     'Asrama' => $user->profile?->lives_in_dorm === false
@@ -97,7 +97,7 @@ new #[Title('Profil peserta')] class extends Component {
                 <dl class="space-y-2 text-sm">
                     <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Alergi / pantangan') }}</dt><dd class="font-semibold">{{ $user->profile?->allergies ?: __('Tidak ada') }}</dd></div>
                     @if ($canSeeHealth)
-                        <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Golongan darah') }}</dt><dd class="font-semibold">{{ $user->profile?->blood_type ?: '–' }}</dd></div>
+                        <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Golongan darah') }}</dt><dd class="font-semibold">{{ $user->profile?->blood_type ? __($user->profile->blood_type) : '–' }}</dd></div>
                         <div><dt class="text-hutan/60 dark:text-santan/60">{{ __('Riwayat penyakit') }}</dt><dd class="font-semibold">{{ $user->profile?->medical_history ?: __('Tidak ada') }}</dd></div>
                     @else
                         <flux:text class="text-xs">{{ __('Riwayat penyakit hanya untuk petugas kesehatan/asrama.') }}</flux:text>
@@ -109,7 +109,7 @@ new #[Title('Profil peserta')] class extends Component {
         <div class="space-y-4">
             <x-card :title="__('Akun')">
                 <dl class="space-y-2 text-sm">
-                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Status') }}</dt><dd>{!! $user->is_active ? '<span class="font-semibold text-woka">Aktif</span>' : '<span class="font-semibold text-rica">Nonaktif</span>' !!}</dd></div>
+                    <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Status') }}</dt><dd>{!! $user->is_active ? '<span class="font-semibold text-woka">'.e(__('Aktif')).'</span>' : '<span class="font-semibold text-rica">'.e(__('Nonaktif')).'</span>' !!}</dd></div>
                     <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Kata sandi') }}</dt><dd class="font-semibold">{{ $user->must_change_password ? __('Masih sandi awal') : __('Sudah diganti') }}</dd></div>
                     <div class="flex justify-between"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Persetujuan data') }}</dt><dd class="font-semibold">{{ $user->consented_at ? tanggal($user->consented_at) : __('Belum') }}</dd></div>
                 </dl>

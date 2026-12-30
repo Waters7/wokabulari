@@ -29,7 +29,7 @@ new #[Title('Nilai & masukan')] class extends Component {
 <div class="mx-auto max-w-4xl" x-init="setTimeout(() => $wire.markRead(), 1500)">
     <x-page-header :title="__('Nilai & masukan')" :subtitle="__('Perkembangan per aspek, penilaian periodik, dan catatan pengajar.')" />
 
-    <div class="grid gap-4 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <x-card class="text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-hutan/60 dark:text-santan/60">{{ __('Penilaian terakhir') }}</p>
             @if ($latest)

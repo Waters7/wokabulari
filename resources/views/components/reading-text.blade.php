@@ -1,12 +1,17 @@
-{{-- Teks dengan bacaan (pinyin/romaji). display: ruby | hidden | tap --}}
+{{-- Teks dengan bacaan (pinyin/romaji/romanisasi). display: ruby | hidden | tap --}}
 @props(['text', 'reading' => null, 'display' => 'ruby', 'as' => 'span'])
 
 @php
     $display = $display instanceof \App\Enums\ReadingDisplay ? $display->value : $display;
-    $isCjk = (bool) preg_match('/[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}]/u', (string) $text);
+    $script = match (true) {
+        (bool) preg_match('/\p{Hangul}/u', (string) $text) => 'ko',
+        (bool) preg_match('/[\x{3040}-\x{30FF}]/u', (string) $text) => 'ja',
+        (bool) preg_match('/[\x{4E00}-\x{9FFF}]/u', (string) $text) => 'zh',
+        default => null,
+    };
 @endphp
 
-<{{ $as }} {{ $attributes->class(['text-cjk' => $isCjk]) }} @if ($isCjk) lang="{{ preg_match('/[\x{3040}-\x{30FF}]/u', (string) $text) ? 'ja' : 'zh' }}" @endif>
+<{{ $as }} {{ $attributes->class(['text-cjk' => $script !== null]) }} @if ($script) lang="{{ $script }}" @endif>
     @if (blank($reading) || $display === 'hidden')
         {{ $text }}
     @elseif ($display === 'ruby')

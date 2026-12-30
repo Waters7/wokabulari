@@ -28,7 +28,7 @@ class ReceiveMeal
         }
 
         if (! $this->roster->isEligible($participant, $schedule->meal_type)) {
-            throw new InvalidArgumentException(__(':schedule tidak termasuk konsumsi :value.', ['schedule' => $schedule->meal_type->label(), 'value' => ($participant->isParticipant() ? __('peserta tidak asrama') : 'tim pengajar/tim kerja')]));
+            throw new InvalidArgumentException(__(':schedule tidak termasuk konsumsi :value.', ['schedule' => $schedule->meal_type->label(), 'value' => ($participant->isParticipant() ? __('peserta tidak asrama') : __('tim pengajar/tim kerja'))]));
         }
 
         if ($proxy) {

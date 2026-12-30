@@ -514,7 +514,7 @@ new #[Title('Penilaian periodik')] class extends Component {
 
                         <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-woka hover:underline dark:text-woka-light" x-on:click="open = !open">
                             <flux:icon.chat-bubble-left-ellipsis variant="mini" />
-                            <span x-text="open ? 'Tutup masukan' : '{{ filled($rows[$userId]['feedback'] ?? '') ? 'Lihat masukan' : 'Tulis masukan' }}'"></span>
+                            <span x-text="open ? @js(__('Tutup masukan')) : @js(filled($rows[$userId]['feedback'] ?? '') ? __('Lihat masukan') : __('Tulis masukan'))"></span>
                         </button>
                         <div x-show="open" x-collapse class="mt-2 space-y-2">
                             <flux:textarea wire:model="rows.{{ $userId }}.feedback" rows="3" :readonly="$readOnly" :placeholder="__('Masukan untuk peserta…')" />
@@ -553,7 +553,7 @@ new #[Title('Penilaian periodik')] class extends Component {
                         <input type="checkbox" value="{{ $aspect->id }}" wire:model="chosenAspects" class="mt-0.5 size-5 shrink-0 accent-woka">
                         <span class="min-w-0">
                             <span class="font-semibold">{{ $aspect->name }}</span>
-                            <span class="ms-1 text-xs text-hutan/50 dark:text-santan/50">{{ $aspect->language ? __('Khusus :aspect', ['aspect' => $aspect->language->name]) : __('Semua bahasa') }}{{ $aspect->is_default ? __(' · bawaan') : '' }}</span>
+                            <span class="ms-1 text-xs text-hutan/50 dark:text-santan/50">{{ $aspect->language ? __('Khusus :aspect', ['aspect' => __($aspect->language->name)]) : __('Semua bahasa') }}{{ $aspect->is_default ? __(' · bawaan') : '' }}</span>
                             @if ($aspect->description)
                                 <span class="block text-xs text-hutan/70 dark:text-santan/70">{{ $aspect->description }}</span>
                             @endif

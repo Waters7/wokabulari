@@ -71,7 +71,7 @@ new class extends Component {
 
         $this->open = false;
         $this->dispatch('meal-window-extended');
-        Flux::toast(variant: 'success', text: __(':this bisa diambil & ditandatangani sampai :ends_at.:value', ['this' => $this->schedule->meal_type->label(), 'ends_at' => jam($this->schedule->fresh()->ends_at), 'value' => ($notified ? ' '.$notified.' penerima diberi tahu.' : '')]));
+        Flux::toast(variant: 'success', text: __(':this bisa diambil & ditandatangani sampai :ends_at.:value', ['this' => $this->schedule->meal_type->label(), 'ends_at' => jam($this->schedule->fresh()->ends_at), 'value' => ($notified ? ' '.jumlah(':count penerima diberi tahu.', $notified, ['count' => $notified]) : '')]));
     }
 }; ?>
 

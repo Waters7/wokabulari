@@ -60,7 +60,7 @@ new #[Title('Detail kelas')] class extends Component {
 
 <div>
     <x-page-header :title="$classroom->label()" :back="route('master.classrooms')"
-                   :subtitle="__(':classroom · :classroom_2 · Pengajar: :value', ['classroom' => $classroom->language->name, 'classroom_2' => $classroom->batch->name, 'value' => ($classroom->teachers->sortByDesc(fn ($t) => $t->id === $classroom->teacher_id)->pluck('name')->join(', ') ?: '–')])" />
+                   :subtitle="__(':classroom · :classroom_2 · Pengajar: :value', ['classroom' => __($classroom->language->name), 'classroom_2' => $classroom->batch->name, 'value' => ($classroom->teachers->sortByDesc(fn ($t) => $t->id === $classroom->teacher_id)->pluck('name')->join(', ') ?: '–')])" />
 
     <div class="grid gap-4 lg:grid-cols-3">
         <x-card class="lg:col-span-2" :title="__('Peserta (:count)', ['count' => $participants->count()])">

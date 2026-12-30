@@ -144,7 +144,7 @@ new #[Title('Bank materi')] class extends Component {
         <flux:select wire:model.live="language">
             <flux:select.option value="">{{ __('Semua bahasa') }}</flux:select.option>
             @foreach ($languages as $l)
-                <flux:select.option :value="$l->id">{{ $l->name }}</flux:select.option>
+                <flux:select.option :value="$l->id">{{ __($l->name) }}</flux:select.option>
             @endforeach
         </flux:select>
         <flux:select wire:model.live="level">
@@ -164,7 +164,7 @@ new #[Title('Bank materi')] class extends Component {
                     </span>
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold">{{ $material->title }}</p>
-                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $material->language?->name ?? '–' }} {{ $material->level ? '· '.$material->level : '' }} · {{ $material->topic ?? '–' }}</p>
+                        <p class="text-xs text-hutan/60 dark:text-santan/60">{{ __($material->language?->name) ?? '–' }} {{ $material->level ? '· '.$material->level : '' }} · {{ $material->topic ?? '–' }}</p>
                         <p class="text-xs text-hutan/60 dark:text-santan/60">{{ $material->session ? __('Sesi :date', ['date' => tanggal($material->session->date)]) : __('Bank') }} · {{ $material->teacher?->name }}</p>
                     </div>
                 </div>
@@ -222,7 +222,7 @@ new #[Title('Bank materi')] class extends Component {
             <div class="grid gap-3 sm:grid-cols-3">
                 <flux:select wire:model="form.language_id" :label="__('Bahasa')">
                     @foreach ($languages as $l)
-                        <flux:select.option :value="$l->id">{{ $l->name }}</flux:select.option>
+                        <flux:select.option :value="$l->id">{{ __($l->name) }}</flux:select.option>
                     @endforeach
                 </flux:select>
                 <flux:input wire:model="form.level" :label="__('Level')" :placeholder="__('HSK 1, N5, A1')" />

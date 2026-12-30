@@ -209,7 +209,7 @@ class ExecutiveDashboard
 
         $belowTarget = $people->filter(fn ($p) => in_array(__('Kehadiran di bawah target'), $p['flags'], true))->count();
         if ($belowTarget > 0) {
-            $notes[] = ['tone' => 'warning', 'text' => $belowTarget.' peserta kehadirannya di bawah target; lihat daftar Perlu perhatian untuk tindak lanjut wali/pendamping.'];
+            $notes[] = ['tone' => 'warning', 'text' => jumlah(':count peserta kehadirannya di bawah target; lihat daftar Perlu perhatian untuk tindak lanjut wali/pendamping.', $belowTarget, ['count' => $belowTarget])];
         }
 
         if ($sessionRate !== null) {

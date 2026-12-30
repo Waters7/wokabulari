@@ -20,6 +20,7 @@ class ProductionSeeder extends Seeder
             ['code' => 'zh', 'name' => 'Mandarin', 'exam_format' => 'HSK', 'reading_label' => 'Pinyin'],
             ['code' => 'ja', 'name' => 'Jepang', 'exam_format' => 'JFT-Basic/JLPT', 'reading_label' => 'Romaji'],
             ['code' => 'de', 'name' => 'Jerman', 'exam_format' => 'Goethe-Zertifikat', 'reading_label' => 'Pelafalan'],
+            ['code' => 'ko', 'name' => 'Korea', 'exam_format' => 'TOPIK/EPS-TOPIK', 'reading_label' => 'Romanisasi'],
         ] as $language) {
             Language::query()->updateOrCreate(['code' => $language['code']], $language);
         }

@@ -1,9 +1,9 @@
 {{-- Perekam suara; hasil rekaman diunggah ke properti Livewire yang disebut di "model". --}}
-@props(['model', 'label' => 'Rekam suara', 'maxSeconds' => 300])
+@props(['model', 'label' => null, 'maxSeconds' => 300])
 
 <div x-data="audioRecorder({ model: @js($model), maxSeconds: {{ (int) $maxSeconds }} })" wire:ignore
      {{ $attributes->class('rounded-xl bg-santan p-3 ring-1 ring-woka-100 dark:bg-hutan-950 dark:ring-hutan-800') }}>
-    <p class="mb-2 text-sm font-semibold">{{ $label }}</p>
+    <p class="mb-2 text-sm font-semibold">{{ $label ?? __('Rekam suara') }}</p>
 
     <template x-if="!supported">
         <p class="text-sm text-rica">{{ __('Perangkat/browser ini belum mendukung perekaman suara. Unggah berkas audio sebagai gantinya.') }}</p>

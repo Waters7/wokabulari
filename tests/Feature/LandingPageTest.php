@@ -72,7 +72,7 @@ test('angkatan nonaktif tidak tampil sebagai kelas berjalan', function () {
     $this->get('/')->assertSee('Belum ada kelas yang berjalan');
 });
 
-test('halaman depan tersedia dalam bahasa Inggris dan Jepang, dan pilihannya diingat', function (string $locale, string $status) {
+test('halaman depan tersedia dalam bahasa Inggris, Jepang, dan Korea, dan pilihannya diingat', function (string $locale, string $status) {
     $this->get(route('home', ['lang' => $locale]))->assertOk()
         ->assertSee('lang="'.$locale.'"', false)
         ->assertSee($status);
@@ -81,13 +81,15 @@ test('halaman depan tersedia dalam bahasa Inggris dan Jepang, dan pilihannya dii
 })->with([
     'Inggris' => ['en', 'Registration is not open yet'],
     'Jepang' => ['ja', '申し込みはまだ始まっていません'],
+    'Korea' => ['ko', '아직 지원 기간이 아닙니다'],
 ]);
 
-test('tanggal di halaman Jepang memakai format Jepang', function () {
+test('tanggal di halaman Jepang dan Korea memakai format bahasanya', function () {
     $this->travelTo('2026-12-01 09:00');
     landingClassroom(['start_date' => '2026-10-23', 'end_date' => '2027-01-17']);
 
     $this->get('/?lang=ja')->assertSee('中国語クラス')->assertSee('2027年1月17日');
+    $this->get('/?lang=ko')->assertSee('중국어 반')->assertSee('2027년 1월 17일');
 });
 
 test('bahasa yang tidak didukung diabaikan', function (mixed $lang) {
@@ -104,13 +106,23 @@ test('pilihan Jepang tampil sebagai Inggris di halaman masuk dan tidak mengubah 
     expect($user->fresh()->locale)->toBe('id');
 });
 
-test('semua teks halaman depan punya terjemahan Inggris dan Jepang', function () {
+test('pilihan Korea tetap berbahasa Korea di halaman masuk dan tersimpan ke akun', function () {
+    $user = participant();
+
+    $this->get('/?lang=ko');
+    $this->get(route('login'))->assertOk()->assertSee('lang="ko"', false)->assertSee('로그인 상태 유지');
+    $this->post(route('login.store'), ['login' => $user->username, 'password' => 'password'])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->locale)->toBe('ko');
+});
+
+test('semua teks halaman depan punya terjemahan Inggris, Jepang, dan Korea', function () {
     $source = file_get_contents(resource_path('views/landing.blade.php')).file_get_contents(app_path('Support/LandingWords.php'));
     preg_match_all("/(?:__|teks)\('([^']+)'/", $source, $matches);
-    $keys = array_unique([...$matches[1], ...Testimonials::QUOTES, 'Inggris', 'Mandarin', 'Jepang', 'Jerman', 'Dasar', 'Menengah']);
+    $keys = array_unique([...$matches[1], ...Testimonials::QUOTES, 'Inggris', 'Mandarin', 'Jepang', 'Jerman', 'Korea', 'Dasar', 'Menengah']);
 
     expect(count($keys))->toBeGreaterThan(80);
-    foreach (['en', 'ja'] as $locale) {
+    foreach (['en', 'ja', 'ko'] as $locale) {
         $lines = json_decode(file_get_contents(lang_path("{$locale}.json")), true);
         expect(array_values(array_diff($keys, array_keys($lines))))->toBe([], "Belum diterjemahkan ke {$locale}");
     }
@@ -133,11 +145,11 @@ test('logo Poltekkes dan Bergerak Inovatif Berdampak di atas, BP3MI di bagian mi
         ->and(public_path('images/logos/bergerak-inovatif-berdampak.webp'))->toBeFile();
 });
 
-test('kata di belanga punya arti dalam ketiga bahasa halaman', function (string $locale) {
+test('kata di belanga punya arti dalam setiap bahasa halaman', function (string $locale) {
     app()->setLocale($locale);
 
     foreach (LandingWords::all() as $word) {
         expect($word['meaning'])->toBeString()->not->toBeEmpty()->not->toBe($word['text'])
             ->and($word['language'])->not->toBeEmpty();
     }
-})->with(['id', 'en', 'ja']);
+})->with(['id', 'en', 'ja', 'ko']);

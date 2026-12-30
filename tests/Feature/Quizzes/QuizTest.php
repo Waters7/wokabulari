@@ -25,6 +25,7 @@ use App\Services\EssayKeywordScorer;
 use App\Services\QuizAnalytics;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -200,6 +201,22 @@ test('N-Gain pretest–posttest per peserta dan kategori', function () {
         ->and($result['rows']->first()['category'])->toBe('Sedang')
         ->and($result['average'])->toBe(0.6);
 });
+
+test('N-Gain dan rapor nilai terbuka di setiap bahasa tampilan', function (string $locale, string $category) {
+    $classroom = Classroom::factory()->withParticipants(1)->create();
+    $participant = $classroom->participants->first();
+    foreach ([[QuizType::Pretest, 50.0], [QuizType::Posttest, 80.0]] as [$type, $percentage]) {
+        $quiz = Quiz::factory()->for($classroom)->type($type)->create();
+        $quiz->attempts()->create(['user_id' => $participant->id, 'started_at' => now(), 'expires_at' => now(), 'submitted_at' => now(), 'status' => AttemptStatus::Graded, 'percentage' => $percentage, 'score' => $percentage, 'max_score' => 100]);
+    }
+    $classroom->teacher->update(['locale' => $locale]);
+    $participant->update(['locale' => $locale]);
+    App::setLocale($locale);
+
+    Livewire::actingAs($classroom->teacher)->test('pages::teach.quiz-show', ['quiz' => $quiz])->set('tab', 'ngain')->assertOk()->assertSee($category);
+    $this->actingAs($classroom->teacher)->get(route('teach.report-card', [$classroom, $participant]))->assertOk();
+    $this->actingAs($participant)->get(route('grades.index'))->assertOk()->assertSee($category);
+})->with([['id', 'Sedang'], ['en', 'Moderate'], ['ko', '보통']]);
 
 test('analisis butir menghitung tingkat kesukaran', function () {
     [$classroom, $quiz, $q] = quizWithAllTypes();

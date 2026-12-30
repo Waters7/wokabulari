@@ -1,6 +1,6 @@
 # WOKABULARI — Panduan Proyek untuk Claude Code
 
-Aplikasi web kelas bahasa (Inggris, Mandarin, Jepang, Jerman) untuk program **SMK Go Global**, diselenggarakan oleh **Poltekkes Kemenkes Manado**. Mobile-first, dapat di-install sebagai PWA.
+Aplikasi web kelas bahasa (Inggris, Mandarin, Jepang, Jerman, Korea) untuk program **SMK Go Global**, diselenggarakan oleh **Poltekkes Kemenkes Manado**. Mobile-first, dapat di-install sebagai PWA.
 
 Nama "Wokabulari" adalah plesetan dari *woku* (masakan khas Manado) dan *vocabulary*. Tagline: **"Kaya Kosakata, Torang Go Global!"**
 
@@ -57,7 +57,7 @@ Alamat lokal: aplikasi `http://localhost:8080`, Mailpit `http://localhost:8025`,
 
 ## Konvensi kode
 
-- **Bahasa:** teks UI Bahasa Indonesia; nama kelas, tabel, kolom, dan variabel dalam Bahasa Inggris; komentar singkat Bahasa Indonesia.
+- **Bahasa:** teks UI Bahasa Indonesia lewat `__()`, dengan terjemahan di `lang/en.json` dan `lang/ko.json` (halaman umum juga `lang/ja.json`); nama kelas, tabel, kolom, dan variabel dalam Bahasa Inggris; komentar singkat Bahasa Indonesia.
 - **Enum:** semua status memakai PHP backed enum (nilai Bahasa Inggris) dengan method `label()` untuk teks Bahasa Indonesia dan `color()` untuk badge.
 - **Struktur:** logika bisnis di `app/Actions` atau `app/Services`; controller dan komponen Livewire tetap tipis. Gamifikasi dan notifikasi lewat Event + Listener. Ekspor besar dan notifikasi lewat Job antrean (Redis).
 - **Otorisasi:** Policy untuk setiap model; middleware role/permission di route. Role pimpinan selalu read-only.

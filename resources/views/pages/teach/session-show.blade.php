@@ -185,7 +185,7 @@ new #[Title('Detail sesi')] class extends Component {
 
 <div>
     <x-page-header :title="$session->topic" :back="route('teach.sessions.index')"
-                   :subtitle="__(':date · :time_range · :session · Pengajar: :value:value_2', ['date' => tanggal_panjang($session->date), 'time_range' => $session->timeRange(), 'session' => $session->classroom->label(), 'value' => ($session->teacher?->name ?? __('belum ditentukan')), 'value_2' => ($session->coTeachers->isNotEmpty() ? ' · Pendamping: '.$session->coTeachers->pluck('name')->implode(', ') : '')])">
+                   :subtitle="__(':date · :time_range · :session · Pengajar: :value:value_2', ['date' => tanggal_panjang($session->date), 'time_range' => $session->timeRange(), 'session' => $session->classroom->label(), 'value' => ($session->teacher?->name ?? __('belum ditentukan')), 'value_2' => ($session->coTeachers->isNotEmpty() ? __(' · Pendamping: :names', ['names' => $session->coTeachers->pluck('name')->implode(', ')]) : '')])">
         <x-slot:actions>
             <x-status-badge :status="$session->status" size="lg" />
             @if ($canManage)

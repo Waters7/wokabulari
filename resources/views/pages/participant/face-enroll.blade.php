@@ -59,7 +59,7 @@ new #[Title('Wajah referensi')] class extends Component {
                 <flux:callout icon="exclamation-triangle" color="red" :text="$error" />
             @endif
 
-            <x-face-camera mode="enroll" action="enroll" :samples="3" start-label="Mulai daftarkan wajah" wire:key="enroll-{{ $error ? md5($error) : 'cam' }}" />
+            <x-face-camera mode="enroll" action="enroll" :samples="3" :start-label="__('Mulai daftarkan wajah')" wire:key="enroll-{{ $error ? md5($error) : 'cam' }}" />
         @endif
     </div>
 </div>

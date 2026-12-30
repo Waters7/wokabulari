@@ -46,7 +46,7 @@ new #[Title('Lokasi')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => __('nama lokasi'), 'type' => 'jenis', 'radius_m' => 'radius'];
+        return ['name' => __('nama lokasi'), 'type' => __('jenis'), 'radius_m' => __('radius')];
     }
 
     protected function deleteBlockedReason(Model $model): ?string

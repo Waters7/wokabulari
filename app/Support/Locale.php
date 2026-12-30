@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 
 /**
- * Bahasa antarmuka Wokabulari. Kunci terjemahan memakai teks Indonesia (lang/en.json berisi padanan Inggris).
+ * Bahasa antarmuka Wokabulari. Kunci terjemahan memakai teks Indonesia (lang/en.json dan lang/ko.json berisi padanannya).
  */
 class Locale
 {
@@ -60,6 +60,30 @@ class Locale
         }
 
         return self::applyLanding(session('locale') ?? $request->user()?->locale);
+    }
+
+    /**
+     * Susunan tanggal untuk bahasa aktif. Bahasa Korea menulis tahun, bulan, lalu hari (2026년 10월 24일 토요일);
+     * bahasa lain memakai susunan Indonesia apa adanya.
+     */
+    public static function dateFormat(string $format): string
+    {
+        if (App::getLocale() !== 'ko') {
+            return $format;
+        }
+
+        return match ($format) {
+            'j M', 'j F' => 'n월 j일',
+            'j M Y', 'j F Y' => 'Y년 n월 j일',
+            'j M Y H.i' => 'Y년 n월 j일 H:i',
+            'D, j M' => 'n월 j일 (D)',
+            'D, j M Y' => 'Y년 n월 j일 (D)',
+            'l, j M', 'l, j F' => 'n월 j일 l',
+            'l, j M Y', 'l, j F Y' => 'Y년 n월 j일 l',
+            'F Y', 'M Y' => 'Y년 n월',
+            'H.i' => 'H:i',
+            default => $format,
+        };
     }
 
     /** Tanggal lengkap di halaman umum, mis. 24 Oktober 2026 / 2026年10月24日. */

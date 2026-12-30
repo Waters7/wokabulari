@@ -34,7 +34,7 @@ new #[Title('Nilai & catatan anak')] class extends Component {
 
         @php($latest = $report['latest'])
         <div class="mb-4 grid grid-cols-2 gap-3">
-            <x-stat :label="__('Nilai')" :value="$latest ? angka($latest->average).' · '.$latest->grade : '–'" :hint="$latest ? 'terakhir' : __('belum ada')" icon="chart-bar" />
+            <x-stat :label="__('Nilai')" :value="$latest ? angka($latest->average).' · '.$latest->grade : '–'" :hint="$latest ? __('terakhir') : __('belum ada')" icon="chart-bar" />
             <x-stat :label="__('Tugas')" :hint="__('masuk')" :value="$assignmentRate !== null ? $assignmentRate.'%' : '–'" icon="clipboard-document-check" tone="kunyit" />
         </div>
 

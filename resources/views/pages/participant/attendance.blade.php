@@ -197,7 +197,7 @@ new #[Title('Absen harian')] class extends Component {
                 <flux:icon.map-pin class="size-6 shrink-0 text-woka" />
                 <div>
                     <p class="font-semibold">{{ $classroom->label() }}</p>
-                    <p class="text-hutan/60 dark:text-santan/60">{{ __(':value · tepat waktu s.d. :time:value_b WITA', ['value' => $classroom->location?->name ?? __('Lokasi kelas'), 'time' => jam($schedule->lateAfter), 'value_b' => $schedule->closesAt ? ', ditutup '.jam($schedule->closesAt) : '']) }}</p>
+                    <p class="text-hutan/60 dark:text-santan/60">{{ __(':value · tepat waktu s.d. :time:value_b WITA', ['value' => $classroom->location?->name ?? __('Lokasi kelas'), 'time' => jam($schedule->lateAfter), 'value_b' => $schedule->closesAt ? __(', ditutup :time', ['time' => jam($schedule->closesAt)]) : '']) }}</p>
                 </div>
             </div>
         </x-card>
@@ -215,7 +215,7 @@ new #[Title('Absen harian')] class extends Component {
             <flux:callout icon="exclamation-triangle" color="red" class="mb-4" :text="$error" />
         @endif
 
-        <x-face-camera mode="verify" action="submit" :needs-location="true" start-label="Mulai absen" wire:key="absen-{{ $attempt }}" />
+        <x-face-camera mode="verify" action="submit" :needs-location="true" :start-label="__('Mulai absen')" wire:key="absen-{{ $attempt }}" />
 
         <p class="mt-4 text-center text-xs text-hutan/60 dark:text-santan/60">
             {{ __('Pastikan GPS aktif dan kamu berada di area kelas. Selfie disimpan privat dan hanya dilihat petugas.') }}
@@ -244,7 +244,7 @@ new #[Title('Absen harian')] class extends Component {
                         <flux:callout icon="exclamation-triangle" color="red" class="mt-3" :text="$lateError" />
                     @endif
                     <div class="mt-3">
-                        <x-face-camera mode="verify" action="submitLate" :needs-location="true" start-label="Ambil swafoto & kirim" wire:key="late-{{ $lateAttempt }}" />
+                        <x-face-camera mode="verify" action="submitLate" :needs-location="true" :start-label="__('Ambil swafoto & kirim')" wire:key="late-{{ $lateAttempt }}" />
                     </div>
                 @endif
                 <flux:button variant="ghost" class="mt-2 w-full" wire:click="cancelLate">{{ __('Batal') }}</flux:button>

@@ -38,6 +38,7 @@ const PLATES = {
     ja: { color: '#c8312a', ink: '#ffffff' },
     en: { color: '#1abbcb', ink: HUTAN },
     de: { color: '#d5e022', ink: HUTAN },
+    ko: { color: '#007d71', ink: '#ffffff' },
 };
 const PLATE_HEIGHT = 0.54;
 const PLATE_DEPTH = 0.09;

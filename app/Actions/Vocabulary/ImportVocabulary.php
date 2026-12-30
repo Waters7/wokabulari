@@ -21,7 +21,7 @@ class ImportVocabulary
 
     /** Nama kolom lain yang juga diterima. */
     protected const ALIASES = [
-        'word' => 'kata', 'bacaan' => 'cara_baca', 'pinyin' => 'cara_baca', 'romaji' => 'cara_baca', 'reading' => 'cara_baca',
+        'word' => 'kata', 'bacaan' => 'cara_baca', 'pinyin' => 'cara_baca', 'romaji' => 'cara_baca', 'romanisasi' => 'cara_baca', 'reading' => 'cara_baca',
         'meaning' => 'arti', 'topic' => 'topik', 'example' => 'contoh', 'example_meaning' => 'arti_contoh', 'sort_order' => 'urutan', 'active' => 'aktif',
     ];
 

@@ -70,6 +70,7 @@ class DailyVocabulary
             'zh' => 'zh-CN',
             'ja' => 'ja-JP',
             'de' => 'de-DE',
+            'ko' => 'ko-KR',
             default => 'en-US',
         };
     }

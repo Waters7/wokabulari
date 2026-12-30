@@ -136,7 +136,7 @@ new #[Title('Survei & Evaluasi')] class extends Component {
 
                     <dl class="mt-3 space-y-1 text-sm">
                         <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Angkatan') }}</dt><dd class="min-w-0 truncate text-end font-semibold">{{ $evaluation->batches->pluck('name')->join(', ') ?: '–' }}</dd></div>
-                        <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Responden') }}</dt><dd class="text-end">{{ collect(['Peserta' => $evaluation->target_participants, 'Pengajar' => $evaluation->target_teachers])->filter()->keys()->join(' & ') }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Responden') }}</dt><dd class="text-end">{{ collect([__('Peserta') => $evaluation->target_participants, __('Pengajar') => $evaluation->target_teachers])->filter()->keys()->join(' & ') }}</dd></div>
                         <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Tenggat') }}</dt><dd class="text-end">{{ tanggal_jam($evaluation->closes_at) }}</dd></div>
                         <div class="flex justify-between gap-2"><dt class="text-hutan/60 dark:text-santan/60">{{ __('Pertanyaan') }}</dt><dd>{{ $evaluation->questions_count }}</dd></div>
                     </dl>

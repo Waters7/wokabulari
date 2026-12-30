@@ -7,7 +7,7 @@
     @php
         $vocabLanguage = $vocabulary['language'];
         $vocabCards = $vocabulary['words'];
-        $cjk = in_array($vocabLanguage->code, ['zh', 'ja'], true);
+        $cjk = $vocabLanguage->isCjk();
     @endphp
     @if ($cjk)
         <x-cjk-fonts />
@@ -31,7 +31,7 @@
              }">
         <div class="mb-2 flex items-end justify-between gap-2">
             <div class="min-w-0">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Kosakata hari ini · :name', ['name' => $vocabLanguage->name]) }}</h2>
+                <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Kosakata hari ini · :name', ['name' => teks($vocabLanguage->name)]) }}</h2>
                 <p class="text-xs text-hutan/50 dark:text-santan/50">{{ __('Geser untuk kartu berikutnya, ketuk untuk melihat arti. Berganti tiap hari.') }}</p>
             </div>
             <span class="shrink-0 text-xs font-semibold tabular-nums text-hutan/60 dark:text-santan/60"><span x-text="index + 1">1</span>/{{ $vocabCards->count() }}</span>

@@ -35,7 +35,7 @@ new #[Title('Aspek penilaian')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => __('nama aspek'), 'language_id' => 'bahasa', 'description' => 'petunjuk', 'source_aspect' => __('sumber saran nilai'), 'sort_order' => 'urutan'];
+        return ['name' => __('nama aspek'), 'language_id' => __('bahasa'), 'description' => __('petunjuk'), 'source_aspect' => __('sumber saran nilai'), 'sort_order' => __('urutan')];
     }
 
     protected function fillFrom(Model $model): array
@@ -106,7 +106,7 @@ new #[Title('Aspek penilaian')] class extends Component {
     </x-card>
 
     <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        @foreach (['' => __('Semua'), 'general' => __('Semua bahasa')] + $languages->mapWithKeys(fn ($l) => [(string) $l->id => $l->name])->all() as $value => $label)
+        @foreach (['' => __('Semua'), 'general' => __('Semua bahasa')] + $languages->mapWithKeys(fn ($l) => [(string) $l->id => __($l->name)])->all() as $value => $label)
             <button type="button" wire:click="$set('languageFilter', '{{ $value }}')" wire:key="lf-{{ $value ?: 'all' }}"
                     @class(['shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition',
                         'border-woka bg-woka text-white' => $languageFilter === (string) $value,
@@ -123,7 +123,7 @@ new #[Title('Aspek penilaian')] class extends Component {
                     <div class="min-w-0">
                         <p class="font-display text-lg font-bold leading-tight">{{ $aspect->name }}</p>
                         <div class="mt-1 flex flex-wrap gap-1">
-                            <flux:badge size="sm" color="{{ $aspect->language ? 'sky' : 'zinc' }}">{{ $aspect->language?->name ?? __('Semua bahasa') }}</flux:badge>
+                            <flux:badge size="sm" color="{{ $aspect->language ? 'sky' : 'zinc' }}">{{ __($aspect->language?->name) ?? __('Semua bahasa') }}</flux:badge>
                             @if ($aspect->is_default)<flux:badge size="sm" color="green">{{ __('Bawaan') }}</flux:badge>@endif
                             @unless ($aspect->is_active)<flux:badge size="sm" color="red">{{ __('Nonaktif') }}</flux:badge>@endunless
                         </div>
@@ -160,7 +160,7 @@ new #[Title('Aspek penilaian')] class extends Component {
             <flux:select wire:model="form.language_id" :label="__('Berlaku untuk')">
                 <flux:select.option value="">{{ __('Semua bahasa') }}</flux:select.option>
                 @foreach ($languages as $language)
-                    <flux:select.option :value="(string) $language->id">{{ __('Khusus :name', ['name' => $language->name]) }}</flux:select.option>
+                    <flux:select.option :value="(string) $language->id">{{ __('Khusus :name', ['name' => __($language->name)]) }}</flux:select.option>
                 @endforeach
             </flux:select>
             <flux:textarea wire:model="form.description" :label="__('Petunjuk penilaian (opsional)')" rows="2" :placeholder="__('Apa yang dinilai pada aspek ini')" />

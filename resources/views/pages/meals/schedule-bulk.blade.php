@@ -189,7 +189,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
             return;
         }
 
-        $this->result = ['mode' => 'hapus', 'text' => __(':deleted jadwal dihapus:value', ['deleted' => $result['deleted'], 'value' => ($result['skipped'] ? ', '.$result['skipped'].' dilewati karena sudah ada penerimaan.' : '.')]), 'from' => $this->range['from']];
+        $this->result = ['mode' => 'hapus', 'text' => __(':deleted jadwal dihapus:value', ['deleted' => $result['deleted'], 'value' => ($result['skipped'] ? __(', :count dilewati karena sudah ada penerimaan.', ['count' => $result['skipped']]) : '.')]), 'from' => $this->range['from']];
         Flux::toast(text: $this->result['text']);
     }
 
@@ -252,7 +252,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
             <flux:input type="date" wire:model.live.debounce.400ms="range.to" :label="__('Sampai')" />
         </div>
         <div class="mt-2 flex flex-wrap gap-1.5">
-            @foreach (['this_week' => __('Minggu ini'), 'next_week' => __('Minggu depan'), 'two_weeks' => '2 minggu ke depan', 'this_month' => __('Bulan ini'), 'next_month' => __('Bulan depan')] as $key => $text)
+            @foreach (['this_week' => __('Minggu ini'), 'next_week' => __('Minggu depan'), 'two_weeks' => __('2 minggu ke depan'), 'this_month' => __('Bulan ini'), 'next_month' => __('Bulan depan')] as $key => $text)
                 <flux:button size="xs" variant="ghost" wire:click="preset('{{ $key }}')">{{ $text }}</flux:button>
             @endforeach
         </div>
@@ -330,7 +330,7 @@ new #[Title('Isi & ubah massal jadwal makan')] class extends Component {
                                 <div class="sm:col-span-2">
                                     <flux:textarea wire:model="meals.{{ $type->value }}.menu" rows="3" :label="__('Menu (opsional)')"
                                                    :placeholder="__('Nasi kuning, telur, sambal Nasi, ikan woku, kangkung …')"
-                                                   description="Satu baris = menu satu hari, dipakai bergilir. Satu baris saja = menu sama setiap hari. Kosong = &quot;Menu menyusul&quot;." />
+                                                   :description="__('Satu baris = menu satu hari, dipakai bergilir. Satu baris saja = menu sama setiap hari. Kosong = Menu menyusul.')" />
                                 </div>
                             </div>
                         @endif

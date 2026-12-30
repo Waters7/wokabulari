@@ -1,16 +1,19 @@
 {{-- Tombol dengan modal konfirmasi. Contoh: <x-confirm-button action="delete(5)" /> --}}
 @props([
     'action',
-    'title' => 'Hapus data ini?',
-    'message' => 'Tindakan ini tidak dapat dibatalkan.',
+    'title' => null,
+    'message' => null,
     'label' => null,
-    'confirmLabel' => 'Ya, hapus',
+    'confirmLabel' => null,
     'icon' => 'trash',
     'variant' => 'danger',
     'size' => 'sm',
 ])
 
 @php
+    $title ??= __('Hapus data ini?');
+    $message ??= __('Tindakan ini tidak dapat dibatalkan.');
+    $confirmLabel ??= __('Ya, hapus');
     // "submit" → "submit()" agar aksi tanpa argumen benar-benar dipanggil.
     $call = str_contains($action, '(') ? $action : $action.'()';
 @endphp

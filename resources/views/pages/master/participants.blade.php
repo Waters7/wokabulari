@@ -120,7 +120,7 @@ new #[Title('Peserta')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => 'nama', 'username' => 'NIS', 'phone' => __('nomor HP'), 'classroom_id' => 'kelas', 'school_name' => __('asal sekolah'),
+        return ['name' => __('nama'), 'username' => 'NIS', 'phone' => __('nomor HP'), 'classroom_id' => __('kelas'), 'school_name' => __('asal sekolah'),
             'guardian_name' => 'nama orang tua/wali', 'guardian_phone' => 'HP orang tua/wali', 'guardian_relationship' => 'hubungan'];
     }
 
@@ -264,7 +264,7 @@ new #[Title('Peserta')] class extends Component {
             return;
         }
 
-        $who = $count === 1 ? User::query()->find($data['user_ids'][0])?->name : "{$count} peserta";
+        $who = $count === 1 ? User::query()->find($data['user_ids'][0])?->name : jumlah(':count peserta', $count, ['count' => $count]);
         $message = ($custom ? __('Kata sandi baru :who disimpan', ['who' => $who]) : __('Kata sandi :who dikembalikan ke sandi awal', ['who' => $who]))
             .($mustChange ? __('; wajib diganti saat login berikutnya.') : '.');
 
@@ -795,7 +795,7 @@ new #[Title('Peserta')] class extends Component {
         <flux:modal wire:model.self="showPassword" class="w-full max-w-lg">
             <form wire:submit="applyPassword" class="space-y-4" data-test="password-form">
                 <div>
-                    <flux:heading size="lg">{{ __('Atur kata sandi :value', ['value' => $passwordTargetName ?? count($passwordTargets).' peserta']) }}</flux:heading>
+                    <flux:heading size="lg">{{ __('Atur kata sandi :value', ['value' => $passwordTargetName ?? jumlah(':count peserta', count($passwordTargets), ['count' => count($passwordTargets)])]) }}</flux:heading>
                     <flux:text class="mt-1">{{ __('Sampaikan kata sandi kepada peserta secara langsung atau lewat pesan pribadi.') }}</flux:text>
                 </div>
                 <flux:error name="selected" />

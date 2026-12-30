@@ -119,7 +119,7 @@ new #[Title('Biodata')] class extends Component {
                 <div class="grid grid-cols-2 gap-4">
                     <flux:select wire:model="form.school_grade" :label="__('Kelas')" :placeholder="__('Pilih')">
                         @foreach ($grades as $grade)
-                            <flux:select.option :value="$grade">{{ $grade }}</flux:select.option>
+                            <flux:select.option :value="$grade">{{ __($grade) }}</flux:select.option>
                         @endforeach
                     </flux:select>
                     <flux:input wire:model="form.major" :label="__('Jurusan')" :placeholder="__('Keperawatan')" />
@@ -130,7 +130,7 @@ new #[Title('Biodata')] class extends Component {
                 <legend class="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-hutan/45 dark:text-santan/45">{{ __('Kesehatan') }}</legend>
                 <flux:select wire:model="form.blood_type" :label="__('Golongan darah')" :placeholder="__('Pilih')">
                     @foreach ($bloodTypes as $bloodType)
-                        <flux:select.option :value="$bloodType">{{ $bloodType }}</flux:select.option>
+                        <flux:select.option :value="$bloodType">{{ __($bloodType) }}</flux:select.option>
                     @endforeach
                 </flux:select>
                 <flux:textarea wire:model="form.allergies" :label="__('Alergi / pantangan makanan')" rows="2" :placeholder="__('Udang, kacang tanah (kosongkan bila tidak ada)')" :description="__('Diteruskan ke tim konsumsi.')" />

@@ -38,7 +38,7 @@ new #[Title('Pengguna & Tim')] class extends Component {
 
     protected function labels(): array
     {
-        return ['name' => 'nama', 'roles' => 'role', 'units' => __('unit tim kerja'), 'username' => 'NIP', 'password' => __('kata sandi')];
+        return ['name' => __('nama'), 'roles' => __('role'), 'units' => __('unit tim kerja'), 'username' => 'NIP', 'password' => __('kata sandi')];
     }
 
     protected function findModel(int $id): Model
@@ -173,7 +173,7 @@ new #[Title('Pengguna & Tim')] class extends Component {
                 <flux:input wire:model="form.email" :label="__('Email')" type="email" required />
                 <flux:input wire:model="form.username" :label="__('NIP (opsional)')" />
                 <flux:input wire:model="form.phone" :label="__('No. HP')" type="tel" />
-                <flux:input wire:model="form.password" label="{{ $editingId ? 'Kata sandi baru (opsional)' : 'Kata sandi awal' }}" type="password" viewable autocomplete="new-password" />
+                <flux:input wire:model="form.password" :label="$editingId ? __('Kata sandi baru (opsional)') : __('Kata sandi awal')" type="password" viewable autocomplete="new-password" />
             </div>
 
             <flux:checkbox.group wire:model.live="form.roles" :label="__('Role')"

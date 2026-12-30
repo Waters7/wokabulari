@@ -16,7 +16,7 @@
         <flux:sidebar sticky collapsible="mobile" class="border-e border-woka-100 bg-white dark:border-hutan-800 dark:bg-hutan-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
-                <flux:sidebar.collapse class="lg:hidden" />
+                <flux:sidebar.collapse class="lg:hidden" :tooltip="__('Toggle sidebar')" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>

@@ -365,3 +365,10 @@ Acuan: DOCKER.md bagian C–D
 - [x] Arsip angkatan: ringkasan yang masih terbuka, peserta dicatat keluar asrama, data lama hanya bisa dibaca, dan pilihan Arsip di halaman Sesi, Tugas, Quiz, Penilaian, Rekap Nilai, Absen, Peringkat, dan Peserta.
 - [x] Dasbor pimpinan, Laporan, daftar malam asrama, dan penerima konsumsi mengikuti masa angkatan yang dibuka.
 - Test: 559 lulus. Dicek di 360px (terang, gelap, dan bahasa Inggris): dialog arsip, daftar angkatan, halaman pengajar dan admin saat membuka arsip, serta semua menu peserta angkatan lama.
+
+### Tambahan — 30 Des 2026 (v1.45.0)
+- [x] Bahasa Korea sebagai bahasa kelas: data bahasa, 133 kata awal, font Noto Sans KR, romanisasi, suara `ko-KR`, dan kata kunci esai berhuruf hangeul/kana.
+- [x] Tampilan bahasa Korea di seluruh aplikasi, halaman depan, dan formulir pendaftaran magang (dokumen tetap Indonesia).
+- [x] Perbaikan: halaman Nilai dan tab N-Gain di tampilan selain Indonesia, isi Panduan dan label lain yang belum diterjemahkan, undangan wali selalu berbahasa Indonesia.
+- Test: 578 lulus. Dicek di 360px dalam bahasa Korea: halaman depan, formulir, masuk, 28 halaman peserta, 33 halaman admin, 18 halaman pengajar, dan portal wali.
+- [ ] Terjemahan dan bank kosakata Korea diperiksa penutur asli.

@@ -41,10 +41,11 @@ class ManageGuardians
             'created_by' => $by->id,
         ]);
 
-        // Penerima belum punya akun: kirim on-demand ke email/WhatsApp yang diisi.
+        // Penerima belum punya akun: kirim on-demand ke email/WhatsApp yang diisi, selalu dalam bahasa Indonesia
+        // (bukan bahasa tampilan pengirimnya).
         if ($invitation->phone || $invitation->email) {
             Notification::route('mail', $invitation->email)->route('whatsapp', $invitation->phone)
-                ->notify(new GuardianInvitationNotification($invitation->load('participant')));
+                ->notify((new GuardianInvitationNotification($invitation->load('participant')))->locale('id'));
         }
 
         return $invitation;

@@ -34,7 +34,7 @@ Pastikan kontras teks minimal 4.5:1 (jangan memakai teks kuning di atas latar te
 ### 1.3 Huruf (Google Fonts, self-host lewat Vite bila memungkinkan)
 - **Baloo 2** (700/800): logo dan judul
 - **Plus Jakarta Sans** (500/600/700): teks aplikasi
-- **Noto Sans SC** dan **Noto Sans JP**: hanya dimuat di halaman yang menampilkan teks Mandarin/Jepang
+- **Noto Sans SC**, **Noto Sans JP**, dan **Noto Sans KR**: hanya dimuat di halaman yang menampilkan teks Mandarin/Jepang/Korea
 
 ### 1.4 Pola UI
 - Mobile-first, diuji di lebar 360px. Bottom navigation (maks. 5 item) untuk peserta, wali, dan tim kerja di HP; sidebar untuk admin, pengajar, dan pimpinan di desktop (berubah menjadi drawer di HP).
@@ -67,7 +67,7 @@ Gunakan permission granular (contoh: `attendance.confirm-dorm`, `meal.manage`, `
 
 ### 3.1 Master Data & Pengaturan
 - **Angkatan (batch):** nama, tanggal mulai–selesai, target kehadiran (default 80%), nilai minimal lulus (default 70).
-- **Bahasa:** Inggris (`en`), Mandarin (`zh`), Jepang (`ja`), Jerman (`de`); tabel sendiri agar bahasa baru mudah ditambah. Simpan format ujian acuan (mis. IELTS/TOEIC, HSK, JFT/JLPT, Goethe).
+- **Bahasa:** Inggris (`en`), Mandarin (`zh`), Jepang (`ja`), Jerman (`de`), Korea (`ko`, sejak v1.45.0); tabel sendiri agar bahasa baru mudah ditambah. Simpan format ujian acuan (mis. IELTS/TOEIC, HSK, JFT/JLPT, Goethe, TOPIK/EPS-TOPIK).
 - **Kelas (classroom):** angkatan, bahasa, nama, level, pengajar utama, lokasi.
 - **Peserta:** import dari Excel (template tersedia untuk diunduh), profil lengkap, foto wajah referensi (diambil lewat kamera saat onboarding, minimal 3 sampel → descriptor rata-rata).
 - **Lokasi:** kelas dan asrama, dengan latitude, longitude, radius (meter). Pilih titik di peta (Leaflet + OpenStreetMap).

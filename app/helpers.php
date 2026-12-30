@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\SettingService;
+use App\Support\Locale;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -51,7 +52,7 @@ if (! function_exists('tanggal')) {
 
         $date = $date instanceof CarbonInterface ? $date : Carbon::parse($date);
 
-        return $date->locale(app()->getLocale())->translatedFormat($format);
+        return $date->locale(app()->getLocale())->translatedFormat(Locale::dateFormat($format));
     }
 }
 
@@ -77,7 +78,7 @@ if (! function_exists('tanggal_jam')) {
 
 if (! function_exists('jam')) {
     /**
-     * Format jam Indonesia, contoh: 07.45.
+     * Format jam Indonesia, contoh: 07.45 (ko: 07:45).
      */
     function jam(CarbonInterface|string|null $time): string
     {
@@ -85,7 +86,7 @@ if (! function_exists('jam')) {
             return '–';
         }
 
-        return ($time instanceof CarbonInterface ? $time : Carbon::parse($time))->format('H.i');
+        return ($time instanceof CarbonInterface ? $time : Carbon::parse($time))->format(Locale::dateFormat('H.i'));
     }
 }
 
@@ -96,7 +97,7 @@ if (! function_exists('angka')) {
     function angka(int|float|null $value, int $decimals = 0): string
     {
         // Indonesia: 1.234,5 · Inggris: 1,234.5
-        [$decimal, $thousands] = in_array(app()->getLocale(), ['en', 'ja'], true) ? ['.', ','] : [',', '.'];
+        [$decimal, $thousands] = app()->getLocale() === 'id' ? [',', '.'] : ['.', ','];
 
         return number_format((float) $value, $decimals, $decimal, $thousands);
     }
@@ -108,7 +109,7 @@ if (! function_exists('poin')) {
      */
     function poin(int|float|null $value): string
     {
-        return rtrim(rtrim(angka($value, 2), '0'), app()->getLocale() === 'en' ? '.' : ',');
+        return rtrim(rtrim(angka($value, 2), '0'), app()->getLocale() === 'id' ? ',' : '.');
     }
 }
 
@@ -121,9 +122,14 @@ if (! function_exists('durasi')) {
         $hours = intdiv(max(0, $minutes), 60);
         $rest = max(0, $minutes) % 60;
 
-        [$h, $m] = app()->getLocale() === 'en' ? ['h', 'min'] : ['j', 'mnt'];
+        // Satuan Korea ditulis menempel pada angka: 3시간 32분.
+        [$h, $m] = match (app()->getLocale()) {
+            'en' => [' h', ' min'],
+            'ko' => ['시간', '분'],
+            default => [' j', ' mnt'],
+        };
 
-        return $hours > 0 ? trim("{$hours} {$h}".($rest > 0 ? " {$rest} {$m}" : '')) : "{$rest} {$m}";
+        return $hours > 0 ? $hours.$h.($rest > 0 ? " {$rest}{$m}" : '') : $rest.$m;
     }
 }
 

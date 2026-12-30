@@ -5,7 +5,7 @@
 <html lang="{{ app()->getLocale() }}">
     <head>
         @include('partials.head')
-        @if (app()->getLocale() === 'ja')
+        @if (in_array(app()->getLocale(), ['ja', 'ko'], true))
             <x-cjk-fonts />
         @endif
     </head>

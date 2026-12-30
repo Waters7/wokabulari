@@ -1,4 +1,4 @@
-@props(['title' => 'Belum ada data', 'description' => null, 'icon' => null])
+@props(['title' => null, 'description' => null, 'icon' => null])
 
 <div {{ $attributes->class('flex flex-col items-center justify-center rounded-2xl border border-dashed border-woka-200 bg-white/60 px-6 py-10 text-center dark:border-hutan-800 dark:bg-hutan-900/40') }}>
     @if ($icon)
@@ -14,7 +14,7 @@
             <path d="M22 36c10 4 26 4 36 0" stroke="#f5fbfa" stroke-width="3" stroke-linecap="round" opacity=".7"/>
         </svg>
     @endif
-    <p class="font-display text-lg font-bold text-hutan dark:text-santan">{{ $title }}</p>
+    <p class="font-display text-lg font-bold text-hutan dark:text-santan">{{ $title ?? __('Belum ada data') }}</p>
     @if ($description)
         <p class="mt-1 max-w-sm text-sm text-hutan/60 dark:text-santan/60">{{ $description }}</p>
     @endif

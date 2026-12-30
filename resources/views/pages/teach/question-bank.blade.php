@@ -194,7 +194,7 @@ new #[Title('Soal')] class extends Component {
     @if ($isCjk)<x-cjk-fonts />@endif
 
     <x-page-header :title="$bank->name" :back="route('teach.questions.index')"
-                   :subtitle="$bank->language->name.($bank->level ? ' · '.$bank->level : '').' · '.__(':count soal', ['count' => $questions->count()])">
+                   :subtitle="__($bank->language->name).($bank->level ? ' · '.$bank->level : '').' · '.__(':count soal', ['count' => $questions->count()])">
         @if ($canEdit)
             <x-slot:actions>
                 <flux:button icon="arrow-up-tray" wire:click="$set('showImport', true)">{{ __('Import Excel') }}</flux:button>
@@ -262,8 +262,8 @@ new #[Title('Soal')] class extends Component {
                 </flux:select>
                 <flux:input wire:model="form.points" type="number" step="0.5" min="0.5" :label="__('Poin')" />
             </div>
-            <flux:textarea wire:model="form.body" :label="__('Pertanyaan')" rows="3" :placeholder="$isCjk ? __('Contoh: :value', ['value' => '你好吗？']) : __('Tulis pertanyaan…')" />
-            <flux:input wire:model="form.reading" :label="__('Bacaan (:value)', ['value' => $bank->language->reading_label ?? __('opsional')])" placeholder="nǐ hǎo ma? / konnichiwa" />
+            <flux:textarea wire:model="form.body" :label="__('Pertanyaan')" rows="3" :placeholder="$isCjk ? __('Contoh: :value', ['value' => $bank->language->sampleSentence()]) : __('Tulis pertanyaan…')" />
+            <flux:input wire:model="form.reading" :label="__('Bacaan (:value)', ['value' => $bank->language->reading_label ?? __('opsional')])" placeholder="nǐ hǎo ma? / konnichiwa / annyeonghaseyo" />
 
             <div>
                 <flux:input type="file" wire:model="media" :accept="in_array($form['type'], ['listening', 'speaking'], true) ? 'audio/*,image/*' : 'image/*'"
